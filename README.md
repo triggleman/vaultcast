@@ -1,0 +1,276 @@
+# OneFeed ♛
+
+**Every chat. One feed.**
+
+One chat overlay for **Twitch, YouTube, Kick, TikTok and Rumble**, styled in the Vault Broadcast look, with a plug-in folder for add-ons.
+
+*Made by ToadFx*
+
+---
+
+## The desktop app (recommended)
+
+OneFeed installs like any other program. It opens in its own window and sits in your system tray, so there's no black command window and no Node.js to install.
+
+- **Install:** run `OneFeed-Setup-1.0.0.exe` (Windows), `OneFeed-1.0.0.dmg` (Mac) or `OneFeed-1.0.0.AppImage` (Linux).
+- **Closing the window** keeps OneFeed running in the tray, so your OBS overlays keep working. Right-click the tray icon (the crown) to copy overlay links, turn on **Start with my computer**, open your OneFeed folder, or **Quit**.
+- **Your stuff** (settings, logins, uploaded sounds, your own add-ons) is saved in your user folder, not the install folder, so updates never wipe it:
+  - Windows: `%APPDATA%\OneFeed`
+  - Mac: `~/Library/Application Support/OneFeed`
+  - Linux: `~/.config/OneFeed`
+- **OBS links still say `http://localhost:3000/...`.** That's normal. It's how OBS talks to any app running on your PC (StreamElements' desktop tools and others work the same way). Nobody outside your PC can reach it.
+
+### Making installers for other people (GitHub)
+
+The project already includes everything needed to build installers automatically on GitHub, for free:
+
+1. Create a repo called `onefeed` on your GitHub (`triggleman`) and push this folder to it.
+2. Tag a version and push it:
+   ```
+   git tag v1.0.0
+   git push --tags
+   ```
+3. GitHub Actions builds the Windows, Mac and Linux installers (about 10 minutes) and attaches them to a **Release** on your repo. Share that Releases page, and people download and install.
+4. For the next version, bump `"version"` in `package.json`, then tag `v1.0.1` and push.
+
+You can also build on your own PC with `npm install` then `npm run dist:win` (Windows), `npm run dist:mac` (Mac) or `npm run dist:linux`. Installers land in the `dist` folder.
+
+**Heads-up about warnings:** the installers aren't code-signed yet, so Windows shows "Windows protected your PC" (people click **More info → Run anyway**), and Mac asks them to right-click → **Open** the first time. Signing removes these warnings but costs money: a Windows code-signing certificate, plus an Apple Developer account at $99/yr. It's worth it once you have users.
+
+To try the app from this folder without installing: `npm install`, then `npm run app`.
+
+---
+
+## Running from the folder (developer way)
+
+1. Install **Node.js 20 or newer** from nodejs.org (the LTS button).
+2. Unzip this folder somewhere you'll keep it, e.g. `Documents\OneFeed`.
+3. Double-click **`start.bat`** (Windows). The first run installs everything, then starts the app.
+   - Mac/Linux: open a terminal in the folder and run `npm install` once, then `npm start`.
+4. Your browser opens the dashboard at **http://localhost:3000**. Check your channel names under **Platforms** and hit **Save & reconnect**.
+5. In OBS, add a **Browser Source**:
+   - URL: `http://localhost:3000/overlay.html` (or copy it from the dashboard after picking your options)
+   - Width `500`, Height `900` (adjust to taste)
+   - Leave "Shutdown source when not visible" **off**
+
+Hit **Send test message** in the dashboard to see it move in OBS.
+
+Keep the OneFeed window open while you stream. That's the app running.
+
+---
+
+## App themes
+
+Use the color dots or the dropdown in the top-right of the dashboard to recolor the control panel. The options are Gold (default), Dark, Light, Groove (Spotify-style green), Twilight (purple), Midnight (blurple), Sunset, Ocean and Mono (high contrast). Your choice is remembered in that browser. These only change the dashboard, not your on-stream overlays. To make your own theme, copy one of the `[data-theme="…"]` blocks at the top of `public/dashboard.html`, then add it to `APP_THEMES` and the dropdown.
+
+## Platforms
+
+| Platform | What you need | Notes |
+|---|---|---|
+| Twitch | Channel name | Connects right away, even when you're offline. Deleted messages, bans and timeouts are removed from the overlay automatically. Shows cheers, subs, gift subs and raids. |
+| YouTube | Your handle (`@toadfxx`) | No API key needed. Connects only while you're live, checking once a minute. If it can't find your stream, paste the live video's ID (the part after `watch?v=`) into *Live video ID*. Shows Super Chats and memberships. |
+| Kick | Channel name | The app tries to find your Chatroom ID on its own. Kick sometimes blocks that lookup. If the status says so, open `https://kick.com/api/v2/channels/toadfx` in your browser, find `"chatroom":{"id":12345678` and paste the number into **Chatroom ID**. You only do this once. |
+| TikTok | Username | Connects only while you're LIVE. Shows chat, gifts and follows; likes are optional. Under heavy use, get a free key from eulerstream.com and paste it into the dashboard. |
+| Rumble | Your Live Stream API URL (Accounts → Rumble) | Uses Rumble's official API. Get the URL at rumble.com/account/livestream-api. Shows chat, Rants, follows, subs and gifted subs. It checks every 3 seconds while you're live and every 15 seconds otherwise. |
+
+Reading chat never needs a login (except Rumble's API URL). Logging in is what lets OneFeed **post** in your chats.
+
+---
+
+## Accounts (logging in)
+
+The **Accounts** section of the dashboard is where you connect your own accounts. Once you're connected:
+
+- the **Send to chat** box posts a message to one chat, or to all of your logged-in chats at once
+- add-ons can reply in chat. For example, Chat Commands answers `!socials` in whichever chat it was typed in
+- YouTube asks your account directly whether you're live, which is faster and more reliable than finding your stream by handle
+- blank channel names fill in from your account
+
+| Platform | How you log in | Can post? |
+|---|---|---|
+| Twitch | Log in with Twitch | ✔ |
+| YouTube | Log in with Google | ✔ (while you're live) |
+| Kick | Log in with Kick | ✔ |
+| Rumble | Paste your Live Stream API URL | ✘ Rumble has no posting API |
+| TikTok | No official login exists | ✘ |
+
+### One-time setup: developer app keys
+
+Twitch, YouTube and Kick only show a login page to apps they know about. So each one needs a free "app" registered once. Under **Accounts → Developer app keys**, each platform shows the exact **Redirect URL** to paste in.
+
+- **Twitch**: dev.twitch.tv/console/apps → *Register Your Application*. Category: Chat Bot. Client type: Confidential. Add the redirect URL, then copy the Client ID and create a New Secret.
+- **YouTube**: console.cloud.google.com → create a project → enable **YouTube Data API v3** → *OAuth consent screen* (External, add yourself as a test user) → *Credentials → Create OAuth client ID → Web application* → add the redirect URL.
+- **Kick**: kick.com/settings/developer → create an app → add the redirect URL → copy the Client ID and Secret.
+
+Paste each ID and Secret into the dashboard, click **Save app keys**, then click **Log in**.
+
+Your logins are saved in `data/accounts.json` on your PC. App keys are saved in `config.json`. **Don't share either file**, and keep them out of GitHub (`.gitignore` already does this). Logging out also cancels the login with the platform.
+
+### Turning this into an app for everyone
+
+The login system is already built to be multi-user:
+
+- Every account call takes a `userId`. Right now it's always `"local"`.
+- Logins are saved through a small store (`src/accounts/store.js`) with four methods. To go multi-user, swap the file store for a database.
+- You register the developer apps **once**, under the OneFeed name. Your users never see app keys. They only click "Log in with Twitch".
+
+The path from here to a hosted app:
+
+1. Put it on a server with a real domain (HTTPS) and change the redirect URLs to that domain.
+2. Add sign-in for OneFeed itself, so each user has an id.
+3. Give each user their own hub, connectors and overlay link (e.g. `/overlay/<user-key>`).
+4. Get the apps approved: Google needs OAuth verification to let the public use the YouTube scope, and Twitch/Kick apps need their details filled in.
+
+---
+
+## Overlay options
+
+The dashboard builds the URL for you, but these are the knobs:
+
+| Option | Example | What it does |
+|---|---|---|
+| `max` | `max=8` | Most messages on screen |
+| `fade` | `fade=30` | Seconds before a message fades (`0` = never) |
+| `scale` | `scale=1.3` | Size |
+| `style` | `style=fade` | The look: `vault` (default gold notched cards), `fade` (platform color fading to transparent), `pill` (rounded one-line bubbles), `glass` (frosted see-through panels), `outline` (thin platform-colored frame), `minimal` (one clean line, no box), `plain` (text with a shadow) |
+| `logo` | `logo=0` | Hide the platform logo |
+| `avatars` | `avatars=1` | Profile pictures (YouTube/TikTok) |
+| `platforms` | `platforms=twitch,kick` | Only show some platforms (handy for a second overlay) |
+| `events` | `events=0` | Hide subs/gifts/Super Chats |
+| `align` | `align=top` | Newest at the top |
+| `toast` | `toast=bottom` | Put command banners at the bottom |
+| `status` | `status=1` | Little connection lights in the corner |
+
+---
+
+## Widgets (separate OBS sources)
+
+Each widget is its own Browser Source, so you can place and size it anywhere in your scene. You'll find the links and controls under **Widgets** in the dashboard.
+
+| Widget | URL | OBS size | What it does |
+|---|---|---|---|
+| Alert box | `/widgets/alerts.html` | 800 × 450 | Big alert with sound for subs, gift subs, members, follows, TikTok gifts, cheers, Super Chats, Rants and raids, from every platform. Alerts queue up so none overlap. |
+| Goal bar | `/widgets/goal.html` | 800 × 90 | One bar counting across all platforms: subs (incl. members and gift subs), follows, tips in $, or any supporter. Survives restarts. |
+| Pinned message | `/widgets/pinned.html` | 600 × 200 | Pin any chat message from any platform, or your own text. |
+
+**Alert box**
+
+- **Themes:** there are 7 alert looks. Pick one under Widgets → Alert box, or open `/widgets/alert-gallery.html` to see them all playing and click "Use this". Your OBS source keeps the same link, and its theme switches on its own.
+  - `toadfx`: ToadFx Molten Plate, with your crown logo
+  - `card`: Clean Card, a white card with a timer bar
+  - `glass`: Frosted Glass, a see-through blurred panel
+  - `neon`: Neon, glowing outline in the platform's color
+  - `pill`: Pill Banner, a slim capsule that slides across
+  - `esports`: Esports Split, a skewed two-tone wipe
+  - `pop`: Pop Bubble, a bouncy rounded card with confetti
+  - Add `?theme=neon` (or any name above) to a link to lock that source to one theme, e.g. a second alert box for a different scene.
+  - Theme files: `public/widgets/alert-themes.css`. To add your own, copy one of the `.t-…` blocks, then add the name in `alerts.html` → `THEMES`. Themes marked `logo: true` are where a paid custom-logo feature could plug in later.
+- The ToadFx theme is the molten-gold plate. A seam opens, the plate drops down, your crown (`public/icons/crown.webp`) pours in, and then the name rises. Cheers use a pink accent, raids white, and Super Chats/Rants green.
+- To swap the crown for another logo, replace `public/icons/crown.webp`.
+- Add `?demo=1` to the URL to loop through sample alerts. The older card style is still at `/widgets/alerts-classic.html`.
+
+- Test every alert type with the buttons in the dashboard.
+- **Sounds:** OneFeed comes with 7 original alert sounds in `public/sounds/library/`: Chime, Level Up, Gift Shower, Coin Cascade, Raid Horn, Cha-Ching and Bubble Pop. They're synthesized from scratch, so they're free to use on stream. Pick which sound each alert type plays under **Widgets → Alert box → Alert sounds**, where ▶ previews them. `make_sounds.py` in that folder is the script that generated them. 
+- **Volume:** under Alert sounds, the master volume slider sets the level for every alert, and each alert type also has its own slider, so you can turn down one that's too loud. The ▶ preview plays at the level the alert will. Adding `?volume=0.5` to the alert URL overrides the dashboard for that one OBS source.
+- **Your own sounds:** under Alert sounds → *Add your own sound*, click **Upload file…** to pick an mp3/wav/ogg/m4a from your PC, or paste a **direct link** to an audio file and click **Add link**. Links get downloaded once and kept in `public/sounds/custom`, so they keep working even if the website goes down. A link to a YouTube video or a web page won't work; it has to point at the audio file itself. Files can be up to 15 MB. Your sounds then appear under "Your sounds" in every dropdown.
+- Whatever you pick in the dropdown is exactly what plays. Old-style files in `public/sounds` (like `sub.mp3`) are only used if a type is left without a pick. For a sound of your own, put `.mp3` files in `public/sounds/`: `sub.mp3`, `giftsub.mp3`, `follow.mp3`, `rant.mp3`, `superchat.mp3`, `cheer.mp3`, `raid.mp3`, `gift.mp3`, `member.mp3`, or a single `alert.mp3` for everything.
+- **URL options:** `?sound=0` turns sound off, `?icon=0` hides the platform logo, `?volume=0.4` sets the volume, `?scale=1.2` changes the size and `?logo=0` hides the platform logo.
+- In OBS, check **Control audio via OBS** on the source if you want the alert sound on your stream mixer.
+- Pick which alerts show, minimum bits or dollars, and how long each alert stays under **Add-ons → Alert Box**.
+
+**Goal bar**
+
+- Set the title, what it counts and the target in the dashboard.
+- Use the +1/+5/−1/Set/Reset buttons to fix the count by hand.
+- When the goal is reached, the bar glows and a banner pops on the chat overlay.
+- **Follows** only count where platforms send them to OneFeed (TikTok and Rumble). Twitch, YouTube and Kick don't share follows in chat, so use +1 or "Manual" for those.
+- **Tips** add up Super Chats, Rants and bits (100 bits = $1). TikTok gifts aren't counted as dollars.
+
+**Pinned message**
+
+- Click **Pin** next to any message under *Recent chat*, or pin your own text.
+- Mods and you can type `!pin username` in any chat to pin that person's latest message, `!pin some text` to pin text, and `!unpin` to clear it.
+- To have pins clear on their own, set `autoUnpinMinutes` under **Add-ons → Pinned Message**.
+- URL options: `?align=bottom` and `?logo=0`.
+
+---
+
+## Add-ons
+
+Add-ons live in the `addons/` folder. Each one is a folder with an `index.js`, and they load in alphabetical order. Turn them on or off and edit their settings in the dashboard.
+
+Included (the three widgets above are add-ons too: Alert Box, Goal Bar, Pinned Message):
+
+- **Chat Commands**: when a viewer types `!socials`, `!controller` and so on, on any platform, a banner pops on the overlay. If you're logged in to that platform, it also replies in that chat. You can edit the commands in the dashboard.
+- **Chat Filter**: hides bots (Nightbot, StreamElements…) and `!commands`, masks blocked words, and can hide links from non-mods.
+- **Highlights**: puts a FIRST tag on a viewer's first message of the stream, and highlights messages that mention you or your keywords.
+
+### Making your own
+
+1. Copy `addons/_template` and rename the copy, e.g. `addons/hype-train`. Folders starting with `_` are skipped.
+2. Edit `index.js`. The template walks through everything.
+3. Hit **Reload from disk** in the dashboard. You don't need to restart.
+
+What an add-on can do:
+
+```js
+ctx.onMessage(msg => { ...; return msg; })   // change a message, or return null to hide it
+ctx.onFinal(msg => { ... })                  // react after all add-ons ran (stats, sounds, logging)
+ctx.onIncoming(msg => { ... })               // see every message first, even ones another add-on hides
+ctx.setState(data)                           // widget state, sent to widget pages (and on reconnect)
+ctx.store.get() / ctx.store.save(data)       // small storage that survives restarts
+ctx.action('name', body => { ... })          // callable from the dashboard: POST /api/addon/<folder>/<name>
+ctx.reply(msg, 'text')                       // reply in the chat the message came from (logged-in platforms)
+ctx.sendChat('all', 'text')                  // post to every logged-in chat
+ctx.toast({ title, text, duration })         // banner on the overlay
+ctx.say('text')                              // system line in the chat feed
+ctx.broadcast('type', data)                  // custom data to your own overlay widget
+ctx.settings                                 // your defaults + whatever was saved in the dashboard
+```
+
+Every message looks the same no matter which platform it came from:
+
+```js
+{
+  platform: 'twitch' | 'youtube' | 'kick' | 'tiktok' | 'rumble',
+  kind: 'chat' | 'event',
+  user: { name, color, avatar, roles: { owner, mod, vip, sub, member } },
+  text: 'plain text',
+  parts: [{ type: 'text', text }, { type: 'emote', url, name }],
+  event: { type: 'sub' | 'gift' | 'cheer' | 'superchat' | 'rant' | 'raid' | 'follow', label, amount },
+  tags: ['FIRST'],
+  highlight: false
+}
+```
+
+Ideas for later: a combined alert box for subs and gifts across all platforms, a chat-vote/poll widget, a "top chatters" leaderboard, text-to-speech for Super Chats, Rants and gifts, and sound effects on keywords.
+
+---
+
+## Files
+
+```
+server.js            starts everything (web server + websockets)
+src/hub.js           the shared message pipeline
+src/connectors/      one file per platform (reading chat)
+src/accounts/        logins: one provider per platform + the token store
+src/addons.js        add-on loader
+addons/              your add-ons
+public/overlay.html  the OBS overlay
+public/widgets/      alert box, goal bar and pinned widgets
+public/sounds/       your custom alert sounds (optional)
+public/icons/        platform icons (twitch.png, youtube.png, kick.png, tiktok.png, rumble.png). Swap a file to change it
+public/dashboard.html the control panel
+config.json          your settings + app keys (created on first run, keep private)
+data/accounts.json   your logins (keep private)
+data/addons/         saved add-on data (goal count, pinned message)
+```
+
+## Troubleshooting
+
+- **Login says "redirect_uri mismatch"**: the Redirect URL in that platform's app has to match the one in the dashboard exactly (`http://localhost:3000/auth/<platform>/callback`).
+- **The dashboard won't open from your phone or another PC**: that's on purpose, because the dashboard can post to your chats. Set `"allowLan": true` in `config.json` if you really want it.
+- **Port 3000 in use**: OneFeed is probably already open in another window. You can also change `"port"` in `config.json`.
+- **Overlay is blank in OBS**: make sure the OneFeed window is running, then right-click the source and choose *Refresh*.
+- **YouTube says "not live" while you're live**: paste the live video ID into the dashboard.
+- **TikTok won't connect**: it only works while you're LIVE. If it keeps failing, add a free Euler Stream key.

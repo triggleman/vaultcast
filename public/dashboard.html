@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneFeed — Dashboard</title>
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('vc-theme') || 'vault'; } catch { document.documentElement.dataset.theme = 'vault'; }</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── App themes (picker in the header). Each theme only sets colors. ── */
+  :root, [data-theme="vault"] {
+    --vault:#0b0b0d; --panel:#141418; --card:#101013; --card2:#0f0f12; --input:#0b0b0d; --line:#26262d; --line2:#1c1c21;
+    --ghost:#26262d; --gold:#F7C948; --ink:#0b0b0d; --bone:#EFE9DC; --dim:#8f897c; --header:#17140a;
+    --check1:#18181c; --check2:#121215; --ok:#4fd18b; --ok-bg:#173b28; --bad:#ff6b6b; --bad-bg:#2a1212;
+    --twitch:#9146FF; --youtube:#FF0033; --kick:#53FC18; --tiktok:#25F4EE; --rumble:#85C742; color-scheme: dark; }
+  [data-theme="dark"] {
+    --vault:#0f1115; --panel:#171a21; --card:#1c2029; --card2:#151820; --input:#0f1115; --line:#2a303c; --line2:#232834;
+    --ghost:#2a303c; --gold:#5B8CFF; --ink:#ffffff; --bone:#e6e9ef; --dim:#8b93a5; --header:#151a26;
+    --check1:#1a1e27; --check2:#13161d; --ok-bg:#12301f; }
+  [data-theme="light"] {
+    --vault:#f4f5f7; --panel:#ffffff; --card:#f8f9fb; --card2:#f1f3f6; --input:#ffffff; --line:#dfe3ea; --line2:#e9ecf1;
+    --ghost:#e9ecf1; --gold:#2563EB; --ink:#ffffff; --bone:#111827; --dim:#6b7280; --header:#e8eefc;
+    --check1:#e9ecf1; --check2:#dde1e8; --ok:#16a34a; --ok-bg:#dcfce7; --bad:#dc2626; --bad-bg:#fee2e2; color-scheme: light; }
+  [data-theme="groove"] {   /* Spotify-style: green on black */
+    --vault:#121212; --panel:#181818; --card:#1f1f1f; --card2:#1a1a1a; --input:#121212; --line:#2a2a2a; --line2:#242424;
+    --ghost:#2a2a2a; --gold:#1DB954; --ink:#000000; --bone:#ffffff; --dim:#b3b3b3; --header:#0d2a17;
+    --check1:#1c1c1c; --check2:#141414; --ok:#1ed760; --ok-bg:#103b20; }
+  [data-theme="twilight"] { /* purple */
+    --vault:#0e0e10; --panel:#18181b; --card:#1f1f23; --card2:#1a1a1d; --input:#0e0e10; --line:#2f2f35; --line2:#26262b;
+    --ghost:#2f2f35; --gold:#A970FF; --ink:#ffffff; --bone:#efeff1; --dim:#adadb8; --header:#1e1330;
+    --check1:#1c1c20; --check2:#141417; }
+  [data-theme="midnight"] { /* blurple on charcoal */
+    --vault:#1e1f22; --panel:#2b2d31; --card:#313338; --card2:#2b2d31; --input:#1e1f22; --line:#3f4147; --line2:#383a40;
+    --ghost:#404249; --gold:#5865F2; --ink:#ffffff; --bone:#f2f3f5; --dim:#b5bac1; --header:#23263a;
+    --check1:#2b2d31; --check2:#232428; --ok:#23a55a; }
+  [data-theme="sunset"] {
+    --vault:#170d18; --panel:#22121f; --card:#2a1626; --card2:#24121f; --input:#170d18; --line:#3d2236; --line2:#32192c;
+    --ghost:#3d2236; --gold:#FF7A59; --ink:#1a0b10; --bone:#ffeae3; --dim:#c59a9f; --header:#3a1420;
+    --check1:#24121f; --check2:#1b0e19; }
+  [data-theme="ocean"] {
+    --vault:#061519; --panel:#0b2026; --card:#0f272e; --card2:#0c2228; --input:#061519; --line:#18404a; --line2:#13343c;
+    --ghost:#18404a; --gold:#2DD4BF; --ink:#04211d; --bone:#e3fbf8; --dim:#86b6b2; --header:#08302f;
+    --check1:#0c2228; --check2:#08191d; }
+  [data-theme="mono"] {   /* high contrast */
+    --vault:#000000; --panel:#0a0a0a; --card:#111111; --card2:#0d0d0d; --input:#000000; --line:#3a3a3a; --line2:#2a2a2a;
+    --ghost:#2a2a2a; --gold:#ffffff; --ink:#000000; --bone:#ffffff; --dim:#a3a3a3; --header:#161616;
+    --check1:#141414; --check2:#0a0a0a; }
+  body, section, .pcard, .addon, .widget, .acc, input, textarea, select, button { transition: background-color .25s, border-color .25s, color .25s; }
+  .themepick { display:flex; align-items:center; gap:10px; }
+  .themepick select { width:auto; padding:6px 8px; font-size:13px; }
+  .swatches { display:flex; gap:4px; }
+  .swatches i { width:14px; height:14px; border-radius:50%; cursor:pointer; outline:1px solid var(--line); }
+  .swatches i.on { outline:2px solid var(--bone); }
+  * { box-sizing: border-box; }
+  body { margin:0; background: var(--vault); color: var(--bone); font: 15px/1.45 'Chakra Petch', system-ui, sans-serif; }
+  header { display:flex; align-items:center; justify-content:space-between; padding: 18px 28px; border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, var(--header), var(--vault) 55%); }
+  h1 { margin:0; font: 900 34px/1 'Big Shoulders Display', sans-serif; letter-spacing:.05em; }
+  h1 b { color: var(--gold); }
+  .credit { color: var(--dim); font-size: 13px; letter-spacing:.08em; text-transform: uppercase; }
+  .credit b { color: var(--gold); }
+  main { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 22px; padding: 22px 28px 60px; max-width: 1500px; margin: 0 auto; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); padding: 18px 20px 20px;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); margin-bottom: 22px; }
+  h2 { margin: 0 0 14px; font: 800 20px/1 'Big Shoulders Display', sans-serif; letter-spacing:.08em; text-transform: uppercase; color: var(--gold); }
+  .platforms { display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .pcard { border:1px solid var(--line); border-top: 3px solid var(--pc); padding: 12px 14px; background: var(--card); }
+  .pcard .top { display:flex; align-items:center; justify-content:space-between; margin-bottom: 8px; }
+  .pname img, .acc .who .pi { width: 22px; height: 22px; object-fit: contain; vertical-align: -5px; margin-right: 8px; }
+  .acc .who .pi { width: 30px; height: 30px; margin-right: 0; }
+  .pname { font: 800 18px/1 'Big Shoulders Display', sans-serif; letter-spacing:.08em; text-transform: uppercase; }
+  .state { font-size: 12px; text-transform: uppercase; letter-spacing:.08em; display:flex; align-items:center; gap:6px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#555; }
+  .connected .dot { background:var(--ok); box-shadow:0 0 8px var(--ok); } .error .dot { background:var(--bad); }
+  .connecting .dot { background: var(--gold); } .offline .dot { background:#777; }
+  .detail { color: var(--dim); font-size: 12px; min-height: 18px; margin-bottom: 8px; overflow-wrap:anywhere; }
+  label { display:block; font-size: 12px; color: var(--dim); letter-spacing:.05em; margin: 8px 0 3px; }
+  input[type=text], input[type=number], textarea, select {
+    width:100%; background: var(--input); color: var(--bone); border:1px solid var(--line); padding: 8px 10px; font: inherit; outline: none; }
+  input:focus, textarea:focus { border-color: var(--gold); }
+  textarea { font: 12.5px/1.45 ui-monospace, Consolas, monospace; min-height: 110px; resize: vertical; }
+  .toggle { display:flex; align-items:center; gap:8px; font-size: 13px; color: var(--bone); cursor:pointer; margin:0; }
+  .toggle input { accent-color: var(--gold); width:16px; height:16px; }
+  button { background: var(--gold); color: var(--ink); border: 0; padding: 10px 16px; cursor: pointer;
+    font: 800 15px/1 'Big Shoulders Display', sans-serif; letter-spacing:.1em; text-transform: uppercase;
+    clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px)); }
+  button.ghost { background: var(--ghost); color: var(--bone); }
+  button:active { transform: translateY(1px); }
+  .row { display:flex; gap:10px; flex-wrap: wrap; align-items:center; margin-top: 14px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .url { display:flex; gap:8px; } .url input { flex:1; color: var(--gold); }
+  /* the live preview is always dark (like a stream), whatever the app theme */
+  .preview { position: relative; height: 460px; border: 1px dashed var(--line); border-radius: 2px;
+    background: repeating-conic-gradient(#17171b 0 25%, #101013 0 50%) 0 0/24px 24px; }
+  .preview iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .addon { border:1px solid var(--line); padding: 12px 14px; margin-bottom: 12px; background:var(--card); }
+  .addon .top { display:flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .addon h3 { margin:0; font: 800 17px/1 'Big Shoulders Display', sans-serif; letter-spacing:.06em; text-transform: uppercase; }
+  .addon p { margin: 6px 0 4px; color: var(--dim); font-size: 13px; }
+  .addon .err { color:var(--bad); font-size: 12px; }
+  details summary { cursor: pointer; color: var(--dim); font-size: 12px; margin-top: 6px; }
+  .note { color: var(--dim); font-size: 12px; margin-top: 10px; }
+  .note a { color: var(--gold); }
+  #saved { color: var(--ok); font-size: 13px; opacity: 0; transition: opacity .3s; } #saved.on { opacity: 1; }
+  .accounts { display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .acc { border:1px solid var(--line); border-left: 3px solid var(--pc); padding: 12px 14px; background:var(--card); display:flex; flex-direction:column; gap:8px; }
+  .acc .who { display:flex; align-items:center; gap:10px; min-height: 36px; }
+  .acc .who img { width:34px; height:34px; border-radius:2px; object-fit:cover; }
+  .acc .who .nm { font: 800 17px/1.1 'Big Shoulders Display', sans-serif; letter-spacing:.05em; text-transform: uppercase; }
+  .acc .who small { display:block; color: var(--dim); font: 12px 'Chakra Petch', sans-serif; text-transform:none; letter-spacing:0; }
+  .acc button { align-self:flex-start; }
+  .pill { font-size: 11px; letter-spacing:.08em; text-transform: uppercase; padding: 2px 6px; background:var(--ghost); color: var(--dim); }
+  .pill.on { background: var(--ok-bg); color: var(--ok); }
+  .appkeys { margin-top: 16px; }
+  .appkeys .k { border:1px solid var(--line); padding: 10px 12px; margin-top: 10px; background:var(--card2); }
+  .appkeys .k b { font: 800 15px 'Big Shoulders Display', sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+  code.copy { display:block; margin-top:4px; padding:6px 8px; background:var(--input); border:1px solid var(--line); color: var(--gold); cursor: copy; overflow-wrap:anywhere; }
+  .banner { padding: 10px 14px; margin: 0 28px; margin-top: 16px; border-left: 3px solid var(--ok); background:var(--ok-bg); display:none; }
+  .banner.err { border-color:var(--bad); background:var(--bad-bg); }
+  #chatResult { font-size: 12px; color: var(--dim); margin-top: 8px; min-height: 16px; }
+  .widget { border:1px solid var(--line); background:var(--card); padding: 12px 14px; margin-bottom: 14px; }
+  .widget h3 { margin:0 0 8px; font: 800 17px/1 'Big Shoulders Display', sans-serif; letter-spacing:.08em; text-transform: uppercase; display:flex; justify-content:space-between; align-items:center; }
+  .widget h3 small { font: 12px 'Chakra Petch', sans-serif; color: var(--dim); letter-spacing: 0; text-transform: none; }
+  .btns { display:flex; flex-wrap: wrap; gap: 6px; }
+  .btns button { padding: 7px 10px; font-size: 13px; }
+  .goalnow { font: 900 30px/1 'Big Shoulders Display', sans-serif; color: var(--gold); }
+  .goalbar { height: 8px; background:var(--input); margin: 8px 0 10px; } .goalbar div { height:100%; background: var(--gold); width:0; transition: width .6s; }
+  #pinnedNow { color: var(--dim); font-size: 13px; margin-bottom: 8px; min-height: 18px; }
+  #pinnedNow b { color: var(--bone); }
+  #recent { max-height: 330px; overflow:auto; border:1px solid var(--line); }
+  .rc { display:flex; align-items:center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line2); font-size: 13px; }
+  .rc img { width: 16px; height:16px; object-fit: contain; }
+  .rc .t { flex:1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rc .t b { color: var(--gold); margin-right: 6px; }
+  .rc button { padding: 5px 9px; font-size: 12px; }
+  .soundgrid { display:grid; grid-template-columns: auto minmax(140px,1fr) auto 70px 34px auto auto; gap:8px 10px; align-items:center; margin-top:8px; }
+  .soundgrid > span.lbl { font-size:13px; font-weight:600; }
+  .soundgrid button { padding:7px 9px; font-size:13px; }
+  .soundgrid select { padding:7px 8px; }
+  .soundgrid .add { background: var(--gold); color: var(--ink); }
+  .soundgrid .add.done { background: var(--ok); }
+  .alertprev { position: relative; aspect-ratio: 16/9; overflow: hidden; border: 1px dashed var(--line);
+    background: radial-gradient(120% 100% at 30% 20%, #2b3f55, #141c1a 55%, #0b0d10); }
+  .alertprev iframe { position:absolute; left:0; top:0; width:800px; height:450px; border:0; transform-origin:0 0; }
+  .stat { font: 800 28px/1 'Big Shoulders Display', sans-serif; color: var(--gold); }
+  .stats { display:flex; gap: 22px; flex-wrap: wrap; } .stats div span { display:block; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing:.08em; }
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;align-items:baseline;gap:14px"><h1>ONE<b>FEED</b> ♛</h1><span class="credit" style="letter-spacing:.14em">Every chat. One feed.</span></div>
+  <div class="themepick">
+    <div class="swatches" id="swatches"></div>
+    <select id="appTheme" title="App theme">
+      <option value="vault">Gold (default)</option><option value="dark">Dark</option><option value="light">Light</option>
+      <option value="groove">Groove (green)</option><option value="twilight">Twilight (purple)</option>
+      <option value="midnight">Midnight (blurple)</option><option value="sunset">Sunset</option>
+      <option value="ocean">Ocean</option><option value="mono">Mono (high contrast)</option>
+    </select>
+    <div class="credit">Made by <b>ToadFx</b></div>
+  </div>
+</header>
+
+<div class="banner" id="banner"></div>
+<main>
+  <div>
+    <section id="accounts-section">
+      <h2>Accounts</h2>
+      <div class="accounts" id="accounts"></div>
+      <details class="appkeys">
+        <summary>Developer app keys (one-time setup for logins)</summary>
+        <p class="note">Each platform needs a free "app" registered once, so it knows OneFeed is allowed to ask you to log in.
+          Create one at each link, paste the <b>Redirect URL</b> shown below into it, then paste the Client ID and Secret here.
+          When this becomes a public app you register these once and your users just click Log in.</p>
+        <div id="appkeys"></div>
+        <div class="row"><button id="saveApps">Save app keys</button></div>
+      </details>
+    </section>
+
+    <section>
+      <h2>Platforms</h2>
+      <div class="platforms" id="platforms"></div>
+      <div class="row"><button id="savePlatforms">Save &amp; reconnect</button><span id="saved">Saved ✓</span></div>
+      <p class="note">YouTube and TikTok only connect while you're live; they check again on their own every minute.
+        Kick: if the status says "lookup blocked", open <a id="kickLink" target="_blank">kick.com/api/v2/channels/…</a> in your browser,
+        find <code>"chatroom":{"id":</code> and paste that number into Chatroom ID.</p>
+    </section>
+
+    <section>
+      <h2>Add-ons</h2>
+      <div id="addons"></div>
+      <div class="row"><button id="saveAddons">Save add-ons</button><button class="ghost" id="reloadAddons">Reload from disk</button></div>
+      <p class="note">New add-on? Copy <code>addons/_template</code>, rename the folder, then hit Reload.</p>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2>Overlay</h2>
+      <div class="grid2">
+        <div><label>Max messages</label><input type="number" id="o-max" value="10" min="1" max="50"></div>
+        <div><label>Fade after (seconds, 0 = never)</label><input type="number" id="o-fade" value="60" min="0"></div>
+        <div><label>Size</label><input type="number" id="o-scale" value="1" step="0.1" min="0.5" max="3"></div>
+        <div><label>Style</label><select id="o-style">
+          <option value="">Gold cards</option><option value="fade">Platform fade</option><option value="pill">Pill</option>
+          <option value="glass">Glass</option><option value="outline">Outline</option><option value="minimal">Minimal line</option>
+          <option value="plain">Plain text</option></select></div>
+      </div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="o-logo" checked> Platform logo</label>
+        <label class="toggle"><input type="checkbox" id="o-avatars"> Avatars</label>
+        <label class="toggle"><input type="checkbox" id="o-events" checked> Subs / gifts / super chats</label>
+        <label class="toggle"><input type="checkbox" id="o-top"> Newest on top</label>
+      </div>
+      <label>OBS Browser Source URL (width 450–600, height 800–1080)</label>
+      <div class="url"><input type="text" id="o-url" readonly><button class="ghost" id="copy">Copy</button></div>
+      <div class="row">
+        <button id="test">Send test message</button>
+        <button class="ghost" id="burst">Test burst ×6</button>
+        <button class="ghost" id="clear">Clear overlay</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="customText" placeholder="Type a custom test message (try !socials)" style="flex:1">
+        <button class="ghost" id="sendCustom">Send</button>
+      </div>
+    </section>
+    <section id="soundsPanel">
+      <h2>Alert sounds</h2>
+      <div class="row" style="margin-top:0">
+        <label style="margin:0;min-width:120px">Master volume</label>
+        <input type="range" id="masterVol" min="0" max="100" step="1" style="flex:1;accent-color:var(--gold)">
+        <span id="masterVolTxt" style="width:42px;text-align:right;font-size:13px"></span>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label style="margin:0;min-width:120px">One sound for all</label>
+        <span id="allSoundSlot" style="flex:1"></span>
+        <button class="ghost" id="allSoundBtn">Apply to every alert</button>
+      </div>
+      <div id="soundSaved" style="color:var(--ok);font-size:12px;height:16px;margin-top:6px;opacity:0;transition:opacity .3s"></div>
+
+      <div id="soundRows" class="soundgrid"></div>
+      <input type="file" id="soundFile" accept=".mp3,.wav,.ogg,.m4a,.webm,audio/*" style="display:none">
+
+      <label style="margin-top:16px">Add a sound from a link</label>
+      <div class="row" style="margin-top:4px">
+        <input type="text" id="soundLink" placeholder="Paste a direct link to an .mp3 / .wav / .ogg" style="flex:1">
+        <button class="ghost" id="soundLinkBtn">Add link</button>
+        <button class="ghost" id="soundUploadBtn">Upload file…</button>
+      </div>
+      <div id="soundMsg" class="note" style="margin-top:6px"></div>
+      <details style="margin-top:6px"><summary>Your sounds (<span id="customCount">0</span>)</summary><div id="customList" style="margin-top:6px"></div></details>
+
+      <label style="margin-top:16px;display:flex;justify-content:space-between;align-items:center">
+        <span>Alert preview (Test buttons show here and in OBS)</span>
+        <span class="toggle" style="margin:0"><input type="checkbox" id="previewSound" checked> Sound in preview</span>
+      </label>
+      <div class="alertprev"><iframe id="alertPreview" allow="autoplay"></iframe></div>
+    </section>
+
+
+    <section>
+      <h2>Send to chat</h2>
+      <div class="row" style="margin-top:0">
+        <select id="chatTarget" style="width:auto"><option value="all">All logged-in chats</option></select>
+        <input type="text" id="chatText" placeholder="Post a message as yourself" style="flex:1">
+        <button id="chatSend">Send</button>
+      </div>
+      <div id="chatResult"></div>
+    </section>
+
+    <section>
+      <h2>Widgets</h2>
+
+      <div class="widget">
+        <h3>Alert box <small>OBS size 800 × 450</small></h3>
+        <div class="url"><input type="text" id="u-alerts" readonly><button class="ghost" data-copy="u-alerts">Copy</button></div>
+        <div class="row" style="margin-top:10px">
+          <label style="margin:0">Theme</label>
+          <select id="alertTheme" style="width:auto">
+            <option value="toadfx">ToadFx Molten Plate (your logo)</option><option value="card">Clean Card</option>
+            <option value="glass">Frosted Glass</option><option value="neon">Neon</option><option value="pill">Pill Banner</option>
+            <option value="esports">Esports Split</option><option value="pop">Pop Bubble</option></select>
+          <a href="/widgets/alert-gallery.html" target="_blank" style="color:var(--gold);font-size:13px">See all themes →</a>
+        </div>
+        <div class="btns" style="margin-top:10px" id="alertTests"></div>
+
+        <p class="note">Pick a theme above, and the OBS source switches on its own without a new link. The ToadFx theme uses your crown (<code>public/icons/crown.webp</code>). Add <code>?demo=1</code> to the link to loop sample alerts. Change which alerts show, minimum amounts and duration in Add-ons → Alert Box. Sounds and volume are under Alert sounds below.</p>
+      </div>
+
+      <div class="widget">
+        <h3>Goal bar <small>OBS size 800 × 90</small></h3>
+        <div class="url"><input type="text" id="u-goal" readonly><button class="ghost" data-copy="u-goal">Copy</button></div>
+        <div style="display:flex;align-items:baseline;gap:10px;margin-top:12px"><span class="goalnow" id="goalNow">–</span><span id="goalOf" class="note" style="margin:0"></span></div>
+        <div class="goalbar"><div id="goalFill"></div></div>
+        <div class="grid2">
+          <div><label>Title</label><input type="text" id="g-title"></div>
+          <div><label>Counts</label><select id="g-type">
+            <option value="subs">Subs + members + gift subs</option><option value="follows">Follows (TikTok, Rumble)</option>
+            <option value="tips">Tips in $ (Super Chats, Rants, bits)</option><option value="events">Any supporter event</option>
+            <option value="manual">Manual only</option></select></div>
+          <div><label>Target</label><input type="number" id="g-target" min="1"></div>
+          <div><label>Set current to</label><input type="number" id="g-set" min="0" step="any"></div>
+        </div>
+        <div class="row">
+          <button id="g-save">Save goal</button>
+          <div class="btns"><button class="ghost" data-goal="1">+1</button><button class="ghost" data-goal="5">+5</button><button class="ghost" data-goal="-1">−1</button>
+          <button class="ghost" id="g-apply">Set</button><button class="ghost" id="g-reset">Reset</button></div>
+        </div>
+      </div>
+
+      <div class="widget">
+        <h3>Pinned message <small>OBS size 600 × 200</small></h3>
+        <div class="url"><input type="text" id="u-pinned" readonly><button class="ghost" data-copy="u-pinned">Copy</button></div>
+        <div style="margin-top:10px" id="pinnedNow">Nothing pinned.</div>
+        <div class="row" style="margin-top:0">
+          <input type="text" id="pinText" placeholder="Pin your own message…" style="flex:1">
+          <button class="ghost" id="pinCustom">Pin</button><button class="ghost" id="unpin">Unpin</button>
+        </div>
+        <label style="margin-top:12px">Recent chat (click Pin)</label>
+        <div id="recent"></div>
+        <p class="note">Mods can also type <code>!pin username</code> to pin that person's last message, or <code>!unpin</code>, on any platform.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Live preview</h2>
+      <div class="preview"><iframe id="preview"></iframe></div>
+      <div class="stats" style="margin-top:14px" id="stats"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const PLATFORMS = {
+  twitch:  { label: 'Twitch',  fields: [['channel', 'Channel name']] },
+  youtube: { label: 'YouTube', fields: [['handle', 'Handle (e.g. @toadfxx)'], ['liveId', 'Live video ID (optional override)']] },
+  kick:    { label: 'Kick',    fields: [['channel', 'Channel name'], ['chatroomId', 'Chatroom ID (auto, or paste it)']] },
+  tiktok:  { label: 'TikTok',  fields: [['username', 'Username'], ['apiKey', 'Euler Stream API key (optional)']], toggles: [['showLikes', 'Show likes']] },
+  rumble:  { label: 'Rumble',  fields: [], note: 'Connects through your Rumble login under Accounts.' }
+};
+const ACC_ORDER = ['twitch', 'youtube', 'kick', 'rumble', 'tiktok'];
+const $ = id => document.getElementById(id);
+
+// ---------- app theme ----------
+const APP_THEMES = { vault:'#F7C948', dark:'#5B8CFF', light:'#2563EB', groove:'#1DB954', twilight:'#A970FF', midnight:'#5865F2', sunset:'#FF7A59', ocean:'#2DD4BF', mono:'#ffffff' };
+function setAppTheme(t) {
+  if (!APP_THEMES[t]) t = 'vault';
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('vc-theme', t); } catch {}
+  $('appTheme').value = t;
+  document.querySelectorAll('#swatches i').forEach(i => i.classList.toggle('on', i.dataset.t === t));
+}
+for (const [t, c] of Object.entries(APP_THEMES)) {
+  const i = document.createElement('i'); i.dataset.t = t; i.style.background = c; i.title = t; i.onclick = () => setAppTheme(t);
+  $('swatches').append(i);
+}
+$('appTheme').onchange = () => setAppTheme($('appTheme').value);
+setAppTheme(document.documentElement.dataset.theme);
+let state = null;
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  return r.json();
+}
+
+function renderPlatforms() {
+  const box = $('platforms'); box.textContent = '';
+  for (const [key, def] of Object.entries(PLATFORMS)) {
+    const cfg = state.config.platforms[key];
+    const st = state.status[key] || { state: 'disabled' };
+    const card = document.createElement('div');
+    card.className = 'pcard'; card.style.setProperty('--pc', `var(--${key})`); card.dataset.platform = key;
+    card.innerHTML = `<div class="top"><span class="pname"></span><span class="state ${st.state}"><i class="dot"></i><span></span></span></div>
+      <div class="detail"></div>
+      <label class="toggle"><input type="checkbox" data-k="enabled"> Enabled</label>`;
+    const pi = document.createElement('img'); pi.src = `/icons/${key}.png`; pi.alt = ''; pi.onerror = () => pi.remove();
+    card.querySelector('.pname').append(pi, def.label);
+    card.querySelector('.state span').textContent = st.state;
+    card.querySelector('.detail').textContent = st.detail || '';
+    card.querySelector('[data-k=enabled]').checked = !!cfg.enabled;
+    for (const [k, label] of def.fields) {
+      const l = document.createElement('label'); l.textContent = label;
+      const i = document.createElement('input'); i.type = 'text'; i.dataset.k = k; i.value = cfg[k] ?? '';
+      card.append(l, i);
+    }
+    if (def.note) { const n = document.createElement('p'); n.className = 'note'; n.textContent = def.note; card.append(n); }
+    for (const [k, label] of def.toggles || []) {
+      const l = document.createElement('label'); l.className = 'toggle'; l.style.marginTop = '8px';
+      const i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = !!cfg[k];
+      l.append(i, ' ' + label); card.append(l);
+    }
+    box.append(card);
+  }
+  $('kickLink').href = `https://kick.com/api/v2/channels/${state.config.platforms.kick.channel || ''}`;
+  $('kickLink').textContent = `kick.com/api/v2/channels/${state.config.platforms.kick.channel || '…'}`;
+}
+
+function renderAccounts() {
+  const box = $('accounts'); box.textContent = '';
+  const keys = $('appkeys'); keys.textContent = '';
+  const target = $('chatTarget'); target.length = 1;
+  for (const id of ACC_ORDER) {
+    const card = document.createElement('div'); card.className = 'acc'; card.style.setProperty('--pc', `var(--${id})`);
+    const who = document.createElement('div'); who.className = 'who';
+    const label = PLATFORMS[id].label;
+    const pi = document.createElement('img'); pi.className = 'pi'; pi.src = `/icons/${id}.png`; pi.alt = ''; pi.onerror = () => pi.remove();
+    who.append(pi);
+
+    if (id === 'tiktok') {
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = label;
+      const sm = document.createElement('small'); sm.textContent = "No official login exists. OneFeed reads by username (Platforms).";
+      nm.append(sm); who.append(nm); card.append(who); box.append(card); continue;
+    }
+    const a = state.accounts[id];
+    if (a.connected) {
+      if (a.profile.avatar) { const img = document.createElement('img'); img.src = a.profile.avatar; img.referrerPolicy = 'no-referrer'; who.append(img); }
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = a.profile.name;
+      const sm = document.createElement('small'); sm.textContent = `${label} · connected`; nm.append(sm); who.append(nm);
+      const out = document.createElement('button'); out.className = 'ghost'; out.textContent = 'Log out';
+      out.onclick = async () => { if (confirm(`Log out of ${label}?`)) { await api(`/api/accounts/${id}/logout`, {}); load(); } };
+      card.append(who, out);
+      if (a.canSend) { const o = document.createElement('option'); o.value = id; o.textContent = label; target.append(o); }
+    } else {
+      const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = label;
+      const sm = document.createElement('small'); nm.append(sm); who.append(nm); card.append(who);
+      if (a.kind === 'key') {
+        sm.textContent = 'Paste your Live Stream API URL';
+        const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'https://rumble.com/-livestream-api/get-data?key=…';
+        const btn = document.createElement('button'); btn.textContent = 'Connect';
+        const link = document.createElement('a'); link.href = a.setupUrl; link.target = '_blank'; link.textContent = 'Get it here'; link.style.cssText = 'color:var(--gold);font-size:12px';
+        btn.onclick = async () => {
+          btn.textContent = 'Checking…';
+          const r = await api(`/api/accounts/${id}/key`, { key: inp.value });
+          if (!r.ok) { alert(r.error); btn.textContent = 'Connect'; } else load();
+        };
+        card.append(inp, btn, link);
+      } else {
+        sm.textContent = a.appReady ? 'Not connected' : 'Add app keys below first';
+        const btn = document.createElement('button'); btn.textContent = `Log in with ${label}`;
+        btn.disabled = !a.appReady; if (!a.appReady) btn.className = 'ghost';
+        btn.onclick = () => location.href = `/auth/${id}/start`;
+        card.append(btn);
+      }
+    }
+    box.append(card);
+
+    if (a.kind === 'oauth') {
+      const k = document.createElement('div'); k.className = 'k'; k.dataset.platform = id;
+      k.innerHTML = `<b></b> <span class="pill"></span> · <a target="_blank" style="color:var(--gold);font-size:12px">create app</a>
+        <label>Redirect URL (paste this into the app)</label><code class="copy" title="Click to copy"></code>
+        <div class="grid2"><div><label>Client ID</label><input type="text" data-k="clientId"></div>
+        <div><label>Client Secret</label><input type="password" autocomplete="off" data-k="clientSecret"></div></div>`;
+      k.querySelector('b').textContent = label;
+      const pill = k.querySelector('.pill'); pill.textContent = a.appReady ? 'ready' : 'not set'; if (a.appReady) pill.classList.add('on');
+      k.querySelector('a').href = a.setupUrl;
+      const code = k.querySelector('code'); code.textContent = a.redirectUri;
+      code.onclick = () => navigator.clipboard.writeText(a.redirectUri);
+      k.querySelector('[data-k=clientId]').value = a.clientId;
+      k.querySelector('[data-k=clientSecret]').placeholder = a.hasSecret ? '•••••••• saved (leave blank to keep)' : '';
+      keys.append(k);
+    }
+  }
+}
+
+function updateStatus(status) {
+  for (const [key, st] of Object.entries(status)) {
+    const card = document.querySelector(`.pcard[data-platform="${key}"]`); if (!card) continue;
+    const s = card.querySelector('.state'); s.className = `state ${st.state}`;
+    s.querySelector('span').textContent = st.state;
+    card.querySelector('.detail').textContent = st.detail || '';
+  }
+}
+
+function renderAddons() {
+  const box = $('addons'); box.textContent = '';
+  if (!state.addons.length) { box.textContent = 'No add-ons found in /addons.'; return; }
+  for (const a of state.addons) {
+    const d = document.createElement('div'); d.className = 'addon'; d.dataset.name = a.name;
+    d.innerHTML = `<div class="top"><h3></h3><label class="toggle"><input type="checkbox" data-k="enabled"> On</label></div>
+      <p></p><div class="err"></div><details><summary>Settings</summary><textarea spellcheck="false"></textarea></details>`;
+    d.querySelector('h3').textContent = a.title;
+    d.querySelector('p').textContent = a.description;
+    d.querySelector('.err').textContent = a.error ? 'Error: ' + a.error : '';
+    d.querySelector('[data-k=enabled]').checked = a.enabled;
+    d.querySelector('textarea').value = JSON.stringify(a.settings, null, 2);
+    box.append(d);
+  }
+}
+
+function overlayURL(preview) {
+  const p = new URLSearchParams();
+  const max = $('o-max').value, fade = $('o-fade').value, scale = $('o-scale').value;
+  if (max !== '10') p.set('max', max);
+  if (fade !== '60' || preview) p.set('fade', preview ? 0 : fade);
+  if (scale !== '1') p.set('scale', scale);
+  if ($('o-style').value) p.set('style', $('o-style').value);
+  if (!$('o-logo').checked) p.set('logo', 0);
+  if ($('o-avatars').checked) p.set('avatars', 1);
+  if (!$('o-events').checked) p.set('events', 0);
+  if ($('o-top').checked) p.set('align', 'top');
+  if (preview) p.set('status', 1);
+  const qs = p.toString();
+  return `${location.origin}/overlay.html${qs ? '?' + qs : ''}`;
+}
+function refreshURL() {
+  $('o-url').value = overlayURL(false);
+  const prev = overlayURL(true);
+  if ($('preview').src !== prev) $('preview').src = prev;
+}
+['o-max','o-fade','o-scale','o-style','o-logo','o-avatars','o-events','o-top'].forEach(id => $(id).addEventListener('change', refreshURL));
+
+function flash() { $('saved').classList.add('on'); setTimeout(() => $('saved').classList.remove('on'), 1600); }
+
+$('savePlatforms').onclick = async () => {
+  const body = {};
+  document.querySelectorAll('.pcard').forEach(card => {
+    const v = {};
+    card.querySelectorAll('[data-k]').forEach(i => v[i.dataset.k] = i.type === 'checkbox' ? i.checked : i.value.trim());
+    body[card.dataset.platform] = v;
+  });
+  await api('/api/platforms', body); flash(); load();
+};
+$('saveAddons').onclick = async () => {
+  const body = {};
+  for (const d of document.querySelectorAll('.addon')) {
+    let settings;
+    try { settings = JSON.parse(d.querySelector('textarea').value); }
+    catch { alert(`Settings for "${d.querySelector('h3').textContent}" aren't valid JSON.`); return; }
+    body[d.dataset.name] = { enabled: d.querySelector('[data-k=enabled]').checked, settings };
+  }
+  await api('/api/addons', body); load();
+};
+$('saveApps').onclick = async () => {
+  const body = {};
+  document.querySelectorAll('.appkeys .k').forEach(k => {
+    body[k.dataset.platform] = { clientId: k.querySelector('[data-k=clientId]').value, clientSecret: k.querySelector('[data-k=clientSecret]').value };
+  });
+  await api('/api/apps', body); load();
+};
+$('chatSend').onclick = async () => {
+  const text = $('chatText').value.trim(); if (!text) return;
+  $('chatResult').textContent = 'Sending…';
+  const r = await api('/api/chat', { platform: $('chatTarget').value, text });
+  const res = r.results || {};
+  $('chatResult').textContent = Object.keys(res).length
+    ? Object.entries(res).map(([p, v]) => `${PLATFORMS[p]?.label || p}: ${v}`).join('  ·  ')
+    : (r.error || 'No logged-in chats to send to.');
+  if (r.ok) $('chatText').value = '';
+};
+$('chatText').addEventListener('keydown', e => e.key === 'Enter' && $('chatSend').click());
+$('reloadAddons').onclick = async () => { await api('/api/reload-addons', {}); load(); };
+$('test').onclick = () => api('/api/test', {});
+$('burst').onclick = async () => { for (let i = 0; i < 6; i++) { await api('/api/test', {}); await new Promise(r => setTimeout(r, 350)); } };
+$('clear').onclick = () => api('/api/clear', {});
+$('sendCustom').onclick = () => { const t = $('customText').value.trim(); if (t) api('/api/test', { text: t, name: 'You' }); $('customText').value = ''; };
+$('customText').addEventListener('keydown', e => e.key === 'Enter' && $('sendCustom').click());
+$('copy').onclick = () => { navigator.clipboard.writeText($('o-url').value); $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy', 1200); };
+
+// ---------- widgets ----------
+const W = path => `${location.origin}/widgets/${path}.html`;
+$('u-alerts').value = W('alerts'); $('u-goal').value = W('goal'); $('u-pinned').value = W('pinned');
+document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
+  navigator.clipboard.writeText($(b.dataset.copy).value); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);
+});
+const addonCall = async (name, action, body = {}) => {
+  const r = await api(`/api/addon/${name}/${action}`, body);
+  if (!r.ok) alert(r.error); return r;
+};
+[['sub','Sub'],['giftsub','Gift subs'],['member','Member'],['follow','Follow'],['gift','TikTok gift'],['cheer','Cheer'],['superchat','Super Chat'],['rant','Rant'],['raid','Raid']]
+  .forEach(([t, label]) => { const b = document.createElement('button'); b.className = 'ghost'; b.textContent = label; b.onclick = () => testAlert(t); $('alertTests').append(b); });
+
+$('alertTheme').onchange = async () => {
+  const a = state.addons.find(x => x.name === 'alerts'); if (!a) return alert('Turn on the Alert Box add-on first');
+  await api('/api/addons', { alerts: { enabled: true, settings: { ...a.settings, theme: $('alertTheme').value } } });
+  await load(); setAlertPreview(); testAlert();
+};
+function goalAddon() { return state.addons.find(a => a.name === 'goal'); }
+const SOUND_LIB = [['chime','Chime'],['levelup','Level Up'],['giftshower','Gift Shower'],['coins','Coin Cascade'],['raidhorn','Raid Horn'],['chaching','Cha-Ching'],['bubblepop','Bubble Pop'],['none','No sound']];
+const SOUND_TYPES = [['follow','Follow'],['sub','Sub'],['member','Member'],['giftsub','Gift subs'],['cheer','Cheer / bits'],['raid','Raid'],['superchat','Super Chat'],['rant','Rant'],['gift','TikTok gift'],['like','TikTok likes']];
+let previewAudio, soundFiles = { library: [], custom: [] };
+let lastSound = null, lastSoundVol = 100;     // the sound you touched last; the master slider previews this one
+const LIB_NAMES = Object.fromEntries(SOUND_LIB);
+const soundSrc = v => v.startsWith('custom:') ? `/sounds/custom/${encodeURIComponent(v.slice(7))}` : `/sounds/library/${v}.mp3`;
+function alertsAddon() { return state.addons.find(x => x.name === 'alerts'); }
+async function saveAlertSettings(patch) {
+  const a = alertsAddon(); if (!a) return alert('Turn on the Alert Box add-on first');
+  Object.assign(a.settings, patch);   // keep the local copy in step so quick changes don't undo each other
+  await api('/api/addons', { alerts: { enabled: true, settings: a.settings } });
+  // keep the Add-ons section's settings box in step, so "Save add-ons" can't put old picks back
+  const ta = document.querySelector('.addon[data-name="alerts"] textarea');
+  if (ta) ta.value = JSON.stringify(a.settings, null, 2);
+  savedFlash();
+}
+function savedFlash() {
+  const el = $('soundSaved'); if (!el) return;
+  el.textContent = 'Saved ✓ OBS updated'; el.style.opacity = 1;
+  clearTimeout(savedFlash.t); savedFlash.t = setTimeout(() => el.style.opacity = 0, 1800);
+}
+function preview(v, typeVol = 100) {
+  if (!v || v === 'none') return;
+  lastSound = v; lastSoundVol = typeVol;
+  const a = alertsAddon(); const master = (a?.settings.volume ?? 70) / 100;
+  previewAudio?.pause(); previewAudio = new Audio(soundSrc(v));
+  previewAudio.volume = Math.min(1, master * typeVol / 100); previewAudio.play().catch(() => {});
+}
+async function refreshSoundFiles() { soundFiles = await api('/api/sounds'); }
+function soundSelect(value) {
+  const sel = document.createElement('select');
+  const g1 = document.createElement('optgroup'); g1.label = 'OneFeed sounds';
+  for (const name of soundFiles.library) { const o = document.createElement('option'); o.value = name; o.textContent = LIB_NAMES[name] || name; g1.append(o); }
+  sel.append(g1);
+  if (soundFiles.custom.length) {
+    const g2 = document.createElement('optgroup'); g2.label = 'Your sounds';
+    for (const f of soundFiles.custom) { const o = document.createElement('option'); o.value = 'custom:' + f; o.textContent = f; g2.append(o); }
+    sel.append(g2);
+  }
+  const none = document.createElement('option'); none.value = 'none'; none.textContent = 'No sound'; sel.append(none);
+  sel.value = value || 'none';
+  if (sel.value !== (value || 'none')) sel.value = 'none';
+  return sel;
+}
+function renderSounds() {
+  const a = alertsAddon(); const box = $('soundRows'); box.textContent = '';
+  if (!a) { box.textContent = 'Turn on the Alert Box add-on.'; return; }
+  const map = a.settings.sounds || {}, vols = a.settings.soundVolumes || {};
+  $('masterVol').value = a.settings.volume ?? 70; $('masterVolTxt').textContent = $('masterVol').value + '%';
+  // one-sound-for-all picker
+  const slot = $('allSoundSlot'); slot.textContent = '';
+  const all = soundSelect('chime'); all.id = 'allSound'; all.querySelector('option[value="none"]').textContent = 'No sound (mute all)'; slot.append(all);
+  // header row
+  for (const h of ['Alert', 'Sound', '', 'Volume', '', '', '']) { const e = document.createElement('span'); e.textContent = h; e.style.cssText = 'font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em'; box.append(e); }
+  for (const [type, label] of SOUND_TYPES) {
+    const l = document.createElement('span'); l.className = 'lbl'; l.textContent = label;
+    const sel = soundSelect(map[type]);
+    const add = document.createElement('button'); add.className = 'add'; add.textContent = '+ Add'; add.title = `Upload a sound file for ${label}`;
+    add.onclick = () => { uploadFor = { type, label, button: add }; $('soundFile').click(); };
+    const vol = document.createElement('input'); vol.type = 'range'; vol.min = 0; vol.max = 100; vol.value = vols[type] ?? 100; vol.style.accentColor = 'var(--gold)'; vol.style.width = '100%';
+    const vt = document.createElement('span'); vt.style.cssText = 'font-size:12px;color:var(--dim)'; vt.textContent = vol.value + '%';
+    vol.oninput = () => vt.textContent = vol.value + '%';
+    vol.onchange = async () => { await saveAlertSettings({ soundVolumes: { ...(alertsAddon().settings.soundVolumes || {}), [type]: Number(vol.value) } }); preview(sel.value, Number(vol.value)); };
+    sel.onchange = async () => { await saveAlertSettings({ sounds: { ...(alertsAddon().settings.sounds || {}), [type]: sel.value } }); preview(sel.value, Number(vol.value)); };
+    const play = document.createElement('button'); play.className = 'ghost'; play.textContent = '▶'; play.title = 'Hear it here';
+    play.onclick = () => preview(sel.value, Number(vol.value));
+    const fire = document.createElement('button'); fire.className = 'ghost'; fire.textContent = 'Test'; fire.title = `Fire a real ${label} alert`;
+    fire.onclick = () => testAlert(type === 'like' ? 'gift' : type);
+    box.append(l, sel, add, vol, vt, play, fire);
+  }
+  $('customCount').textContent = soundFiles.custom.length;
+  const list = $('customList'); list.textContent = '';
+  if (!soundFiles.custom.length) list.innerHTML = '<p class="note" style="margin:0">None yet. Use "+ Add sound" on any alert.</p>';
+  for (const f of soundFiles.custom) {
+    const row = document.createElement('div'); row.className = 'rc';
+    const n = document.createElement('div'); n.className = 't'; n.textContent = '🎵 ' + f;
+    const p = document.createElement('button'); p.className = 'ghost'; p.textContent = '▶'; p.onclick = () => preview('custom:' + f);
+    const d = document.createElement('button'); d.className = 'ghost'; d.textContent = 'Delete';
+    d.onclick = async () => { if (!confirm(`Delete ${f}?`)) return; await api('/api/sounds/delete', { file: f }); await refreshSoundFiles(); renderSounds(); };
+    row.append(n, p, d); list.append(row);
+  }
+}
+let uploadFor = null;   // which alert row the "+ Add sound" file is for (null = just add to the library)
+async function testAlert(type) { previewAudio?.pause(); await addonCall('alerts', 'test', type ? { type } : {}); }
+$('masterVol').oninput = () => $('masterVolTxt').textContent = $('masterVol').value + '%';
+$('masterVol').onchange = async () => {
+  await saveAlertSettings({ volume: Number($('masterVol').value) });
+  const a = alertsAddon(); const first = (a?.settings.sounds || {}).follow || 'chime';
+  preview(lastSound || first, lastSound ? lastSoundVol : ((a?.settings.soundVolumes || {}).follow ?? 100));
+};
+$('allSoundBtn').onclick = async () => {
+  const v = $('allSound').value; const name = $('allSound').selectedOptions[0]?.textContent;
+  if (!confirm(`Use "${name}" for every alert?`)) return;
+  await saveAlertSettings({ sounds: Object.fromEntries(SOUND_TYPES.map(([t]) => [t, v])) });
+  renderSounds(); preview(v);
+};
+function soundMsg(text, bad) { $('soundMsg').textContent = text; $('soundMsg').style.color = bad ? 'var(--bad)' : 'var(--ok)'; }
+$('soundUploadBtn').onclick = () => { uploadFor = null; $('soundFile').click(); };
+$('soundFile').onchange = async () => {
+  const f = $('soundFile').files[0]; $('soundFile').value = ''; if (!f) return;
+  const target = uploadFor; uploadFor = null;
+  if (f.size > 15 * 1024 * 1024) return soundMsg('That file is bigger than 15 MB.', true);
+  soundMsg('Uploading…');
+  const r = await fetch(`/api/sounds/upload?name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f }).then(r => r.json());
+  if (!r.ok) return soundMsg(r.error, true);
+  await refreshSoundFiles();
+  if (target) {
+    await saveAlertSettings({ sounds: { ...(alertsAddon().settings.sounds || {}), [target.type]: 'custom:' + r.file } });
+    soundMsg(`${r.file} is now the ${target.label} sound.`);
+  } else soundMsg(`Added ${r.file}. Pick it in any dropdown.`);
+  renderSounds(); preview('custom:' + r.file);
+};
+$('soundLinkBtn').onclick = async () => {
+  const url = $('soundLink').value.trim(); if (!url) return;
+  soundMsg('Downloading…');
+  const r = await api('/api/sounds/from-url', { url });
+  if (!r.ok) return soundMsg(r.error, true);
+  $('soundLink').value = '';
+  soundMsg(`Added ${r.file}. Pick it in any dropdown.`); await refreshSoundFiles(); renderSounds(); preview('custom:' + r.file);
+};
+// in-dashboard alert preview
+function setAlertPreview() {
+  let on = true; try { on = localStorage.getItem('vc-preview-sound') !== '0'; } catch {}
+  $('previewSound').checked = on;
+  $('alertPreview').src = `/widgets/alerts.html?preview=1${on ? '' : '&sound=0'}`;
+}
+$('previewSound').onchange = () => { try { localStorage.setItem('vc-preview-sound', $('previewSound').checked ? '1' : '0'); } catch {} setAlertPreview(); };
+function fitAlertPreview() { const f = document.querySelector('.alertprev'); if (f) $('alertPreview').style.transform = `scale(${f.clientWidth / 800})`; }
+addEventListener('resize', fitAlertPreview);
+setAlertPreview(); setTimeout(fitAlertPreview, 50);
+
+function fillAlertTheme() { const a = state.addons.find(x => x.name === 'alerts'); if (a) $('alertTheme').value = a.settings.theme || 'toadfx'; }
+function fillGoalForm() {
+  const g = goalAddon(); if (!g) return;
+  $('g-title').value = g.settings.title; $('g-type').value = g.settings.type; $('g-target').value = g.settings.target;
+}
+function showGoal(gs) {
+  $('goalNow').textContent = gs.money ? '$' + gs.current : gs.current;
+  $('goalOf').textContent = `of ${gs.money ? '$' : ''}${gs.target} ${gs.money ? '' : gs.unit}`;
+  $('goalFill').style.width = Math.min(100, gs.current / gs.target * 100) + '%';
+}
+$('g-save').onclick = async () => {
+  const g = goalAddon(); if (!g) return alert('Turn on the Goal Bar add-on first');
+  const settings = { ...g.settings, title: $('g-title').value, type: $('g-type').value, target: Number($('g-target').value) || 1 };
+  await api('/api/addons', { goal: { enabled: true, settings } }); load();
+};
+document.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => addonCall('goal', 'add', { n: Number(b.dataset.goal) }));
+$('g-apply').onclick = () => { if ($('g-set').value !== '') addonCall('goal', 'set', { value: Number($('g-set').value) }); };
+$('g-reset').onclick = () => { if (confirm('Reset the goal to 0?')) addonCall('goal', 'reset'); };
+
+function showPinned(ps) {
+  const box = $('pinnedNow'); box.textContent = '';
+  if (!ps?.pinned) { box.textContent = 'Nothing pinned.'; return; }
+  const b = document.createElement('b'); b.textContent = ps.pinned.user?.name + ': ';
+  box.append('📌 ', b, ps.pinned.text || '');
+}
+$('pinCustom').onclick = async () => { const t = $('pinText').value.trim(); if (!t) return; await addonCall('pinned', 'pin', { text: t }); $('pinText').value = ''; };
+$('pinText').addEventListener('keydown', e => e.key === 'Enter' && $('pinCustom').click());
+$('unpin').onclick = () => addonCall('pinned', 'unpin');
+
+const recent = [];
+function addRecent(m) {
+  if (m.kind !== 'chat' && !m.text) return;
+  recent.unshift(m); if (recent.length > 40) recent.pop();
+  const row = document.createElement('div'); row.className = 'rc'; row.dataset.id = m.id;
+  const ic = document.createElement('img'); ic.src = `/icons/${m.platform}.png`; ic.onerror = () => ic.remove();
+  const t = document.createElement('div'); t.className = 't';
+  const b = document.createElement('b'); b.textContent = m.user.name; t.append(b, m.text);
+  const pin = document.createElement('button'); pin.className = 'ghost'; pin.textContent = 'Pin';
+  pin.onclick = () => addonCall('pinned', 'pin', { id: m.id });
+  row.append(ic, t, pin);
+  $('recent').prepend(row);
+  while ($('recent').children.length > 40) $('recent').lastChild.remove();
+}
+
+function renderStats(stats) {
+  const box = $('stats'); box.textContent = '';
+  const items = [['Messages', stats.total], ...Object.entries(stats.byPlatform).map(([k, v]) => [k, v])];
+  for (const [label, n] of items) {
+    const d = document.createElement('div'); d.innerHTML = '<div class="stat"></div><span></span>';
+    d.querySelector('.stat').textContent = n; d.querySelector('span').textContent = label; box.append(d);
+  }
+}
+
+async function load() {
+  state = await api('/api/state');
+  renderAccounts(); renderPlatforms(); renderAddons(); renderStats(state.stats); fillGoalForm(); fillAlertTheme(); await refreshSoundFiles(); renderSounds();
+}
+
+function live() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = e => {
+    const { type, payload } = JSON.parse(e.data);
+    if (type === 'accounts') load();
+    if (type === 'addon:goal:state') showGoal(payload);
+    if (type === 'addon:pinned:state') showPinned(payload);
+    if (type === 'message') addRecent(payload);
+    if (type === 'history') { $('recent').textContent = ''; payload.forEach(addRecent); }
+    if (type === 'remove') payload.ids.forEach(id => document.querySelector(`.rc[data-id="${CSS.escape(id)}"]`)?.remove());
+    if (type === 'status' && state) { state.status = payload; updateStatus(payload); }
+    if (type === 'message' && state) { state.stats.total++; state.stats.byPlatform[payload.platform] = (state.stats.byPlatform[payload.platform] || 0) + 1; renderStats(state.stats); }
+  };
+  ws.onclose = () => setTimeout(live, 2000);
+}
+
+// Result of a login redirect
+(() => {
+  const p = new URLSearchParams(location.search);
+  if (!p.get('login')) return;
+  const b = $('banner'); const name = PLATFORMS[p.get('platform')]?.label || p.get('platform');
+  b.textContent = p.get('login') === 'ok' ? `✔ ${name} connected.` : `✖ ${name} login failed: ${p.get('msg') || 'unknown error'}`;
+  if (p.get('login') !== 'ok') b.classList.add('err');
+  b.style.display = 'block';
+  history.replaceState(null, '', location.pathname);
+  setTimeout(() => b.style.display = 'none', 8000);
+})();
+
+load().then(() => { refreshURL(); live(); });
+</script>
+</body>
+</html>

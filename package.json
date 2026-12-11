@@ -1,0 +1,101 @@
+{
+  "name": "onefeed",
+  "version": "1.0.0",
+  "description": "Multi-stream chat overlay for Twitch, YouTube, Kick and TikTok — Made by ToadFx",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server.js",
+    "app": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "author": "ToadFx",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0",
+    "tiktok-live-connector": "^2.6.0",
+    "tmi.js": "^1.8.5",
+    "ws": "^8.23.2",
+    "youtube-chat": "^2.2.0"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "productName": "OneFeed",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/triggleman/onefeed.git"
+  },
+  "build": {
+    "appId": "com.toadfx.onefeed",
+    "productName": "OneFeed",
+    "copyright": "Made by ToadFx",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "server.js",
+      "src/**",
+      "addons/**",
+      "public/**",
+      "electron/**",
+      "build/icon.png",
+      "package.json",
+      "!public/sounds/custom/*.mp3",
+      "!**/*.wav"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "addons/**",
+      "public/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "OneFeed",
+      "artifactName": "OneFeed-Setup-${version}.exe"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.video",
+      "icon": "build/icon.png",
+      "artifactName": "OneFeed-${version}.dmg"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Video",
+      "artifactName": "OneFeed-${version}.AppImage"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "triggleman",
+        "repo": "onefeed"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

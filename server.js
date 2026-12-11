@@ -1,0 +1,269 @@
+import http from 'node:http';
+import path from 'node:path';
+import fs from 'node:fs';
+import express from 'express';
+import { WebSocketServer } from 'ws';
+import { Hub } from './src/hub.js';
+import { loadConfig, saveConfig, ROOT, DATA_DIR, IS_APP } from './src/config.js';
+import { AddonManager } from './src/addons.js';
+import { AccountManager, PROVIDERS } from './src/accounts/index.js';
+import { FileStore } from './src/accounts/store.js';
+import twitch from './src/connectors/twitch.js';
+import youtube from './src/connectors/youtube.js';
+import kick from './src/connectors/kick.js';
+import tiktok from './src/connectors/tiktok.js';
+import rumble from './src/connectors/rumble.js';
+
+const CONNECTORS = { twitch, youtube, kick, tiktok, rumble };
+const USER = 'local';   // single-user for now; the public app will use each signed-in user's id
+
+const config = loadConfig();
+const hub = new Hub();
+const accounts = new AccountManager({ store: new FileStore(), config, baseUrl: `http://localhost:${config.port}` });
+const addons = new AddonManager(hub, config);
+const running = {};
+
+// Chat sending is available to add-ons through the hub
+hub.sendChat = (platform, text) => accounts.send(USER, platform, text);
+
+async function startConnector(name) {
+  await running[name]?.stop?.();
+  delete running[name];
+  const pcfg = config.platforms[name];
+  if (!pcfg?.enabled) return hub.setStatus(name, 'disabled');
+
+  // Fill in channel names from logged-in accounts when they're left blank
+  const acc = await accounts.get(USER, name);
+  const effective = { ...pcfg };
+  if (acc?.profile) {
+    if (name === 'twitch' && !effective.channel) effective.channel = acc.profile.login;
+    if (name === 'kick' && !effective.channel) effective.channel = acc.profile.channel || acc.profile.login;
+    if (name === 'youtube' && !effective.handle && !effective.channelId) effective.channelId = acc.profile.channelId;
+  }
+  running[name] = CONNECTORS[name](hub, effective, { accounts, userId: USER });
+  running[name].start().catch(e => hub.setStatus(name, 'error', e.message));
+}
+// learned values (like Kick's chatroom id) flow back into the saved config
+hub.on('config-learned', ({ platform, ...vals }) => { Object.assign(config.platforms[platform], vals); saveConfig(config); });
+const startConnectors = () => Promise.all(Object.keys(CONNECTORS).map(startConnector));
+
+accounts.onChange((userId, platform) => {
+  if (CONNECTORS[platform]) startConnector(platform);
+  hub.broadcast('accounts', {});
+});
+
+// ---------- web server ----------
+const app = express();
+app.use((req, res, next) => {
+  // Only this PC can reach the dashboard (it can post to your chats), unless allowLan is on
+  const ip = req.socket.remoteAddress || '';
+  if (config.allowLan || ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1') return next();
+  res.status(403).send('OneFeed only accepts connections from this computer (set "allowLan": true in config.json to change that).');
+});
+app.use(express.json({ limit: '1mb' }));
+// Pages, scripts and styles are never cached, so OBS browser sources always run the current version
+app.use((req, res, next) => {
+  if (/\.(html|js|css)$/.test(req.path) || req.path === '/') res.set('Cache-Control', 'no-store');
+  next();
+});
+app.use('/sounds/custom', express.static(IS_APP ? path.join(DATA_DIR, 'sounds') : path.join(ROOT, 'public', 'sounds', 'custom')));
+app.use(express.static(path.join(ROOT, 'public')));
+app.get('/', (req, res) => res.redirect('/dashboard.html'));
+
+app.get('/api/state', async (req, res) => res.json({
+  config: { ...config, apps: undefined },
+  status: hub.status, stats: hub.stats,
+  accounts: await accounts.summary(USER),
+  addons: addons.loaded.map(({ name, title, description, enabled, settings, error }) =>
+    ({ name, title, description, enabled, settings, error }))
+}));
+
+app.post('/api/platforms', async (req, res) => {
+  for (const [name, values] of Object.entries(req.body || {})) {
+    if (config.platforms[name]) Object.assign(config.platforms[name], values);
+  }
+  saveConfig(config);
+  await startConnectors();
+  res.json({ ok: true });
+});
+
+app.post('/api/addons', async (req, res) => {
+  for (const [name, values] of Object.entries(req.body || {})) {
+    config.addons[name] = { ...(config.addons[name] || {}), ...values };
+  }
+  await addons.load();
+  saveConfig(config);
+  res.json({ ok: true });
+});
+app.post('/api/addon/:name/:action', async (req, res) => {
+  try { res.json({ ok: true, result: await addons.runAction(req.params.name, req.params.action, req.body) }); }
+  catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+app.post('/api/reload-addons', async (req, res) => { await addons.load(); res.json({ ok: true }); });
+
+// ----- accounts -----
+app.post('/api/apps', (req, res) => {
+  for (const [platform, v] of Object.entries(req.body || {})) {
+    if (!config.apps[platform]) continue;
+    if (typeof v.clientId === 'string') config.apps[platform].clientId = v.clientId.trim();
+    if (v.clientSecret) config.apps[platform].clientSecret = v.clientSecret.trim();   // blank = keep the saved one
+  }
+  saveConfig(config);
+  res.json({ ok: true });
+});
+
+app.get('/auth/:platform/start', (req, res) => {
+  try { res.redirect(accounts.startLogin(USER, req.params.platform)); }
+  catch (e) { res.redirect(`/dashboard.html?login=error&platform=${req.params.platform}&msg=${encodeURIComponent(e.message)}`); }
+});
+app.get('/auth/:platform/callback', async (req, res) => {
+  const { platform } = req.params;
+  try {
+    await accounts.finishLogin(platform, req.query);
+    res.redirect(`/dashboard.html?login=ok&platform=${platform}`);
+  } catch (e) {
+    res.redirect(`/dashboard.html?login=error&platform=${platform}&msg=${encodeURIComponent(e.message)}`);
+  }
+});
+app.post('/api/accounts/:platform/key', async (req, res) => {
+  try { await accounts.saveKey(USER, req.params.platform, req.body?.key || ''); res.json({ ok: true }); }
+  catch (e) { res.status(400).json({ ok: false, error: e.message }); }
+});
+app.post('/api/accounts/:platform/logout', async (req, res) => {
+  if (!PROVIDERS[req.params.platform]) return res.status(404).json({ ok: false });
+  await accounts.logout(USER, req.params.platform);
+  res.json({ ok: true });
+});
+app.post('/api/chat', async (req, res) => {
+  const text = String(req.body?.text || '').trim().slice(0, 500);
+  if (!text) return res.status(400).json({ ok: false, error: 'empty message' });
+  res.json({ ok: true, results: await accounts.send(USER, req.body?.platform || 'all', text) });
+});
+
+// ----- alert sounds: built-in library + your own uploads / links -----
+const SOUND_DIR = path.join(ROOT, 'public', 'sounds');
+const CUSTOM_DIR = IS_APP ? path.join(DATA_DIR, 'sounds') : path.join(SOUND_DIR, 'custom');
+const AUDIO_EXT = ['.mp3', '.wav', '.ogg', '.m4a', '.webm'];
+const MAX_SOUND = 15 * 1024 * 1024;
+fs.mkdirSync(CUSTOM_DIR, { recursive: true });
+
+function safeSoundName(name, fallbackExt = '.mp3') {
+  let base = path.basename(String(name || 'sound')).toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
+  let ext = path.extname(base);
+  if (!AUDIO_EXT.includes(ext)) { ext = fallbackExt; base = base.replace(/\.[^.]*$/, ''); } else base = base.slice(0, -ext.length);
+  base = (base || 'sound').slice(0, 40);
+  let file = base + ext, n = 2;
+  while (fs.existsSync(path.join(CUSTOM_DIR, file))) file = `${base}-${n++}${ext}`;
+  return file;
+}
+const listDir = dir => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => AUDIO_EXT.includes(path.extname(f).toLowerCase())).sort() : [];
+
+app.get('/api/sounds', (req, res) => res.json({
+  library: listDir(path.join(SOUND_DIR, 'library')).map(f => f.replace(/\.[^.]+$/, '')),
+  custom: listDir(CUSTOM_DIR)
+}));
+
+// Upload a file from your PC (the dashboard sends the raw file)
+app.post('/api/sounds/upload', express.raw({ type: '*/*', limit: MAX_SOUND }), (req, res) => {
+  const ext = path.extname(String(req.query.name || '')).toLowerCase();
+  if (!AUDIO_EXT.includes(ext)) return res.status(400).json({ ok: false, error: `Use an audio file: ${AUDIO_EXT.join(', ')}` });
+  if (!req.body?.length) return res.status(400).json({ ok: false, error: 'The file was empty' });
+  const file = safeSoundName(req.query.name, ext);
+  fs.writeFileSync(path.join(CUSTOM_DIR, file), req.body);
+  res.json({ ok: true, file });
+});
+
+// Download a sound from a direct link (.mp3 / .wav / .ogg …) and keep a copy here
+app.post('/api/sounds/from-url', async (req, res) => {
+  try {
+    const url = new URL(String(req.body?.url || ''));
+    if (!/^https?:$/.test(url.protocol)) throw new Error('Use an http(s) link');
+    const r = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 OneFeed' } });
+    if (!r.ok) throw new Error(`The link answered HTTP ${r.status}`);
+    const type = r.headers.get('content-type') || '';
+    const extFromUrl = path.extname(url.pathname).toLowerCase();
+    const extFromType = { 'audio/mpeg': '.mp3', 'audio/mp3': '.mp3', 'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/wave': '.wav',
+      'audio/ogg': '.ogg', 'audio/mp4': '.m4a', 'audio/x-m4a': '.m4a', 'audio/webm': '.webm' }[type.split(';')[0].trim()];
+    const ext = AUDIO_EXT.includes(extFromUrl) ? extFromUrl : extFromType;
+    if (!ext || (!type.startsWith('audio/') && !type.includes('octet-stream')))
+      throw new Error("That link isn't a direct audio file. It needs to end in .mp3, .wav or .ogg (a YouTube or page link won't work)");
+    const len = Number(r.headers.get('content-length') || 0);
+    if (len > MAX_SOUND) throw new Error('That file is bigger than 15 MB');
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > MAX_SOUND) throw new Error('That file is bigger than 15 MB');
+    const name = req.body?.name ? req.body.name + ext : path.basename(url.pathname) || 'linked' + ext;
+    const file = safeSoundName(name, ext);
+    fs.writeFileSync(path.join(CUSTOM_DIR, file), buf);
+    res.json({ ok: true, file });
+  } catch (e) {
+    res.status(400).json({ ok: false, error: e.message });
+  }
+});
+
+app.post('/api/sounds/delete', (req, res) => {
+  const file = path.basename(String(req.body?.file || ''));
+  const full = path.join(CUSTOM_DIR, file);
+  if (!file || !fs.existsSync(full)) return res.status(404).json({ ok: false, error: 'Not found' });
+  fs.unlinkSync(full);
+  res.json({ ok: true });
+});
+
+// ----- testing -----
+app.post('/api/test', (req, res) => {
+  const samples = [
+    { platform: 'twitch', user: { name: 'NightOwl', color: '#9b7bff', roles: { sub: true } }, text: 'that last round was insane 🔥' },
+    { platform: 'youtube', user: { name: 'Marcus T', roles: { member: true } }, text: 'first time catching the stream live!' },
+    { platform: 'kick', user: { name: 'cashout_carl', color: '#53fc18', roles: { mod: true } }, text: 'GG toad, cash out was clean' },
+    { platform: 'tiktok', user: { name: 'jess.plays' }, text: 'what sens are you running on controller?' },
+    { platform: 'rumble', user: { name: 'RumbleRay', roles: { sub: true } }, text: 'watching from Rumble 👋' },
+    { platform: 'rumble', kind: 'event', user: { name: 'GoldRush' }, text: 'clip that!', event: { type: 'rant', label: 'Rant $10', amount: 10 } },
+    { platform: 'tiktok', kind: 'event', user: { name: 'bigdawg' }, text: '', event: { type: 'gift', label: 'sent Rose ×5', amount: 5 } },
+    { platform: 'twitch', kind: 'event', user: { name: 'ShadowStep', roles: { sub: true } }, text: 'still here!', event: { type: 'sub', label: 'resubscribed · 7 months' } },
+    { platform: 'youtube', kind: 'event', user: { name: 'Dana R' }, text: 'keep it up!', event: { type: 'superchat', label: 'Super Chat $5.00' } }
+  ];
+  const pick = req.body?.text
+    ? { platform: req.body.platform || 'twitch', user: { name: req.body.name || 'Tester' }, text: req.body.text }
+    : structuredClone(samples[Math.floor(Math.random() * samples.length)]);
+  pick.test = true;     // add-ons won't reply in real chats to test messages
+  hub.push(pick);
+  res.json({ ok: true });
+});
+app.post('/api/clear', (req, res) => { hub.history = []; hub.broadcast('clear', {}); res.json({ ok: true }); });
+
+const server = http.createServer(app);
+
+// ---------- websockets ----------
+const wss = new WebSocketServer({ server, path: '/ws' });
+const send = (ws, type, payload) => ws.readyState === 1 && ws.send(JSON.stringify({ type, payload }));
+wss.on('connection', ws => {
+  send(ws, 'history', hub.history);
+  send(ws, 'status', hub.status);
+  for (const [name, state] of Object.entries(hub.widgetState)) send(ws, `addon:${name}:state`, state);
+});
+hub.on('broadcast', ({ type, payload }) => wss.clients.forEach(ws => send(ws, type, payload)));
+hub.on('status', () => wss.clients.forEach(ws => send(ws, 'status', hub.status)));
+
+// ---------- go ----------
+await addons.load();
+saveConfig(config);
+await startConnectors();
+
+export const ready = new Promise((resolve, reject) => {
+  server.on('error', e => {
+    if (e.code === 'EADDRINUSE') console.error(`\n  Port ${config.port} is already in use — is OneFeed already running? (change "port" in config.json)\n`);
+    else console.error(e);
+    if (IS_APP) reject(e); else process.exit(1);
+  });
+  server.on('listening', () => resolve({ port: config.port, dataDir: DATA_DIR }));
+});
+server.listen(config.port, () => {
+  const base = `http://localhost:${config.port}`;
+  console.log('\n  ♛  OneFeed is running — Made by ToadFx');
+  console.log(`     Dashboard:  ${base}/dashboard.html`);
+  console.log(`     Overlay:    ${base}/overlay.html   (add this as an OBS Browser Source)\n`);
+});
+
+process.on('SIGINT', async () => {
+  await Promise.all(Object.values(running).map(c => c.stop?.()));
+  process.exit(0);
+});

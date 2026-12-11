@@ -1,0 +1,63 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Where your settings, logins and sounds are saved.
+// Running from the folder: right here. Installed desktop app: your user folder (e.g. %APPDATA%/OneFeed),
+// because the install folder is read-only and updates replace it.
+export const DATA_DIR = process.env.ONEFEED_DATA || ROOT;
+export const IS_APP = !!process.env.ONEFEED_DATA;
+fs.mkdirSync(DATA_DIR, { recursive: true });
+const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
+
+export const DEFAULT_CONFIG = {
+  port: 3000,
+  allowLan: false,          // true = other devices on your network can open the dashboard/overlay
+  // Your developer app keys (Accounts → Developer app keys). Kept on this PC only.
+  apps: {
+    twitch: { clientId: '', clientSecret: '' },
+    youtube: { clientId: '', clientSecret: '' },
+    kick: { clientId: '', clientSecret: '' }
+  },
+  platforms: {
+    twitch: { enabled: true, channel: 'toadfxx' },
+    youtube: { enabled: true, handle: '@toadfxx', channelId: '', liveId: '', retrySeconds: 60 },
+    kick: {
+      enabled: true,
+      channel: 'toadfx',
+      chatroomId: '',
+      pusherKey: '32cbd69e4b950bf97679',
+      pusherCluster: 'us2'
+    },
+    tiktok: { enabled: true, username: 'toadfx', retrySeconds: 60, showLikes: false, apiKey: '' },
+    rumble: { enabled: true }
+  },
+  addons: {}
+};
+
+function merge(base, extra) {
+  if (Array.isArray(base) || typeof base !== 'object' || base === null) return extra ?? base;
+  const out = { ...base };
+  for (const [k, v] of Object.entries(extra || {})) {
+    out[k] = (typeof v === 'object' && v !== null && !Array.isArray(v) && typeof base[k] === 'object')
+      ? merge(base[k], v)
+      : v;
+  }
+  return out;
+}
+
+export function loadConfig() {
+  let saved = {};
+  if (fs.existsSync(CONFIG_PATH)) {
+    try { saved = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8')); }
+    catch (e) { console.error('[config] config.json is not valid JSON, using defaults:', e.message); }
+  }
+  const cfg = merge(DEFAULT_CONFIG, saved);
+  if (!fs.existsSync(CONFIG_PATH)) saveConfig(cfg);
+  return cfg;
+}
+
+export function saveConfig(cfg) {
+  fs.writeFileSync(CONFIG_PATH, JSON.stringify(cfg, null, 2));
+}

@@ -1,0 +1,232 @@
+/* OneFeed alert themes — Made by ToadFx */
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Big+Shoulders+Display:wght@600;800;900&family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;900&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Poppins:wght@500;600;800&display=swap');
+
+
+/* ============================================================
+   THEME: toadfx — ToadFx alert — molten gold plate  (Made by ToadFx)
+   Timeline: seam wipes out, plate opens, crown drops and pours,
+   text rises, hold, collapse. Length = alert duration (default 7s).
+
+   URL options: ?scale=1.2  ?sound=0  ?volume=0.6  ?logo=0 (hide platform icon)
+   Custom sounds: public/sounds/<type>.mp3 or alert.mp3
+   Swap the crown: replace public/icons/crown.webp
+   ============================================================ */
+
+.tfx{
+  --gold:#F7C948; --gold-hi:#FFEDB0; --gold-deep:#8A5D0F;
+  --accent:var(--gold); --dur:7s;
+  --disp:"Big Shoulders Display","Big Shoulders","Archivo Black","Arial Narrow",sans-serif;
+  --hud:"Chakra Petch","Segoe UI",system-ui,sans-serif;
+  position:relative;width:760px;margin:0 auto;padding-top:100px;
+  font-family:var(--hud);color:#F3F1EA;text-align:center;
+}
+
+/* the seam that opens first */
+.tfx-seam{position:relative;z-index:2;height:3px;
+  background:linear-gradient(90deg,transparent,var(--gold-deep) 8%,var(--gold) 30%,
+    var(--gold-hi) 50%,var(--gold) 70%,var(--gold-deep) 92%,transparent);
+  filter:drop-shadow(0 0 12px rgba(247,201,72,.7));
+  transform:scaleX(0);transform-origin:50% 50%;
+  animation:tfx-seam var(--dur) ease-out both}
+@keyframes tfx-seam{
+  0%{transform:scaleX(0);opacity:0}
+  7%{transform:scaleX(1);opacity:1}
+  92%{transform:scaleX(1);opacity:1}
+  100%{transform:scaleX(0);opacity:0}
+}
+
+/* the plate */
+.tfx-plate{position:relative;z-index:1;padding:34px 40px 30px;
+  background:linear-gradient(180deg,rgba(30,25,15,.97),rgba(14,12,8,.96));
+  border:1px solid rgba(247,201,72,.3);border-top:0;
+  box-shadow:0 22px 60px rgba(0,0,0,.75);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,20px 100%,0 calc(100% - 20px));
+  transform:scaleY(0);transform-origin:50% 0;
+  animation:tfx-plate var(--dur) cubic-bezier(.2,.8,.3,1) both}
+@keyframes tfx-plate{
+  0%,5%{transform:scaleY(0)}
+  14%{transform:scaleY(1)}
+  90%{transform:scaleY(1)}
+  100%{transform:scaleY(0)}
+}
+
+/* crown, dropping in from above */
+.tfx-crest{position:absolute;left:50%;top:0;width:106px;margin-left:-53px;z-index:3;
+  filter:drop-shadow(0 10px 26px rgba(0,0,0,.9)) drop-shadow(0 0 34px rgba(247,201,72,.3));
+  animation:tfx-crest var(--dur) cubic-bezier(.3,1.5,.5,1) both}
+.tfx-crest img{display:block;width:100%}
+@keyframes tfx-crest{
+  0%,9%{transform:translateY(-60px) scale(.7);opacity:0}
+  20%{transform:translateY(0) scale(1);opacity:1}
+  88%{transform:translateY(0) scale(1);opacity:1}
+  100%{transform:translateY(-30px) scale(.85);opacity:0}
+}
+
+/* gold pouring off the seam */
+.tfx-drip{position:absolute;top:101px;width:9px;height:15px;z-index:2;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold) 40%,var(--gold-deep));
+  border-radius:46% 46% 50% 50%/34% 34% 62% 62%;
+  filter:drop-shadow(0 0 7px rgba(247,201,72,.6));
+  transform-origin:50% 0;opacity:0;
+  animation:tfx-drip 2.6s cubic-bezier(.45,0,.75,.35) infinite}
+@keyframes tfx-drip{
+  0%{transform:translateY(-6px) scale(.35,.25);opacity:0}
+  12%{transform:translateY(0) scale(1,1);opacity:1}
+  24%{transform:translateY(8px) scale(.85,1.8);opacity:1}
+  60%{transform:translateY(60px) scale(.72,1.05);opacity:.8}
+  85%,100%{transform:translateY(96px) scale(.6,.9);opacity:0}
+}
+.tfx.leaving .tfx-drip{animation:none;opacity:0}
+
+/* copy */
+.tfx-kind{font-size:17px;font-weight:700;letter-spacing:.44em;text-transform:uppercase;
+  color:var(--accent);text-shadow:0 0 18px rgba(247,201,72,.4);
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  animation:tfx-rise var(--dur) ease-out both;animation-delay:.1s}
+.tfx-kind img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
+body.nologo .tfx-kind img{display:none}
+.tfx-who{font-family:var(--disp);font-weight:900;font-size:78px;line-height:.94;
+  letter-spacing:.01em;text-transform:uppercase;margin-top:10px;
+  word-break:break-word;
+  background:linear-gradient(180deg,#fff 0%,#F2EEE3 42%,#9D988B 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:tfx-rise var(--dur) ease-out both;animation-delay:.18s}
+.tfx-who{white-space:nowrap}
+.tfx-sub{margin-top:12px;font-size:23px;font-weight:500;letter-spacing:.2em;
+  text-transform:uppercase;color:#A8A294;
+  animation:tfx-rise var(--dur) ease-out both;animation-delay:.26s}
+.tfx-sub b{color:var(--accent);font-weight:700}
+.tfx-sub:empty{display:none}
+.tfx-msg{margin:14px auto 0;max-width:620px;font-size:20px;font-weight:500;line-height:1.35;color:#DCD6C6;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  animation:tfx-rise var(--dur) ease-out both;animation-delay:.34s}
+.tfx-msg img{height:1.4em;vertical-align:middle}
+.tfx-msg:empty{display:none}
+@keyframes tfx-rise{
+  0%,12%{opacity:0;transform:translateY(16px)}
+  22%{opacity:1;transform:translateY(0)}
+  84%{opacity:1;transform:translateY(0)}
+  92%,100%{opacity:0;transform:translateY(-10px)}
+}
+
+/* per-type accent — everything else stays identical */
+.tfx.cheer{--accent:#FF2E6E}
+.tfx.cheer .tfx-kind{text-shadow:0 0 18px rgba(255,46,110,.45)}
+.tfx.raid{--accent:#FFFFFF}
+.tfx.tip{--accent:#6BE3B8}
+.tfx.tip .tfx-kind{text-shadow:0 0 18px rgba(107,227,184,.4)}
+
+@media (prefers-reduced-motion:reduce){
+  .tfx-seam,.tfx-plate,.tfx-crest,.tfx-kind,.tfx-who,.tfx-sub,.tfx-msg{animation-duration:.01s}
+  .tfx-drip{animation:none;opacity:1}
+}
+
+/* ============================================================
+   CLEAN THEMES — no logo. Shared markup:
+   .al.t-<theme>  > .al-card > .al-icon + .al-body(.al-kind .al-who .al-sub .al-msg)
+   Each alert sets --dur (length), --accent (by alert type) and --pc (platform rgb).
+   Keyframes use % of --dur: in ≈ 0–10%, hold, out ≈ 88–100%.
+   ============================================================ */
+.al, .al *{ box-sizing:border-box; }
+.al{ --dur:7s; --accent:#A78BFA; --pc:247,201,72; position:relative; font-family:'Inter',system-ui,sans-serif; }
+.al .al-icon img{ width:100%; height:100%; object-fit:contain; display:block; }
+.al .al-sub b{ color:var(--accent); font-weight:800; }
+.al .al-sub:empty, .al .al-msg:empty{ display:none; }
+.al .al-msg img{ height:1.35em; vertical-align:middle; }
+.al .al-who{ white-space:nowrap; }
+body.noicon .al .al-icon{ display:none; }
+
+/* accent per alert type */
+.al.type-follow{--accent:#38BDF8} .al.type-sub,.al.type-member,.al.type-giftsub{--accent:#A78BFA}
+.al.type-cheer{--accent:#FF2E6E} .al.type-raid{--accent:#F59E0B} .al.type-superchat,.al.type-rant{--accent:#10B981}
+.al.type-gift{--accent:#F472B6} .al.type-like{--accent:#F87171}
+
+/* ---------- 1. CARD — clean white card, accent stripe ---------- */
+.t-card .al-card{ display:flex; align-items:center; gap:22px; width:620px; padding:24px 30px 24px 26px;
+  background:#fff; color:#0f172a; border-radius:18px; box-shadow:0 18px 50px rgba(0,0,0,.35);
+  position:relative; overflow:hidden; animation:card-in var(--dur) cubic-bezier(.2,.9,.3,1.15) both; }
+.t-card .al-card::before{ content:''; position:absolute; left:0; top:0; bottom:0; width:7px; background:var(--accent); }
+.t-card .al-card::after{ content:''; position:absolute; left:0; bottom:0; height:4px; width:100%; background:var(--accent); opacity:.25;
+  transform-origin:left; animation:card-timer var(--dur) linear both; }
+.t-card .al-icon{ flex:none; width:64px; height:64px; padding:12px; border-radius:16px; background:#f1f5f9; }
+.t-card .al-kind{ font-size:15px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+.t-card .al-who{ font-size:44px; font-weight:800; line-height:1.05; margin-top:2px; letter-spacing:-.01em; }
+.t-card .al-sub{ font-size:19px; font-weight:500; color:#475569; margin-top:4px; }
+.t-card .al-msg{ font-size:17px; color:#334155; margin-top:8px; }
+@keyframes card-in{ 0%{opacity:0; transform:translateY(40px) scale(.96)} 8%{opacity:1; transform:none} 90%{opacity:1; transform:none} 100%{opacity:0; transform:translateY(20px)} }
+@keyframes card-timer{ from{transform:scaleX(1)} to{transform:scaleX(0)} }
+
+/* ---------- 2. FROSTED — glass panel, soft glow ---------- */
+.t-glass .al-card{ width:600px; padding:30px 34px; text-align:center; color:#fff; border-radius:26px;
+  background:linear-gradient(140deg,rgba(255,255,255,.22),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.35); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 20px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.4);
+  text-shadow:0 2px 10px rgba(0,0,0,.35); animation:glass-in var(--dur) cubic-bezier(.2,.9,.3,1.1) both; position:relative; }
+.t-glass .al-card::before{ content:''; position:absolute; left:15%; right:15%; top:-1px; height:3px; border-radius:3px;
+  background:var(--accent); box-shadow:0 0 22px var(--accent); }
+.t-glass .al-icon{ width:52px; height:52px; margin:0 auto 10px; padding:10px; border-radius:50%; background:rgba(255,255,255,.18); }
+.t-glass .al-kind{ font-size:14px; font-weight:600; letter-spacing:.3em; text-transform:uppercase; opacity:.9; }
+.t-glass .al-who{ font-size:50px; font-weight:800; margin-top:6px; }
+.t-glass .al-sub{ font-size:20px; margin-top:6px; }
+.t-glass .al-sub b{ color:#fff; text-shadow:0 0 16px var(--accent); }
+.t-glass .al-msg{ font-size:17px; margin-top:10px; opacity:.92; }
+@keyframes glass-in{ 0%{opacity:0; transform:scale(.85); filter:blur(8px)} 9%{opacity:1; transform:none; filter:blur(0)} 90%{opacity:1; transform:none; filter:blur(0)} 100%{opacity:0; transform:scale(1.05); filter:blur(6px)} }
+
+/* ---------- 3. NEON — dark plate, glowing outline in the platform color ---------- */
+.t-neon .al-card{ --glow:rgb(var(--pc)); width:620px; padding:28px 32px; text-align:center; color:#fff;
+  background:rgba(8,8,16,.92); border:2px solid var(--glow); border-radius:14px; font-family:'Orbitron','Inter',sans-serif;
+  box-shadow:0 0 18px var(--glow), inset 0 0 18px rgba(var(--pc),.35);
+  animation:neon-in var(--dur) linear both; }
+.t-neon .al-icon{ width:46px; height:46px; margin:0 auto 8px; filter:drop-shadow(0 0 8px var(--glow)); }
+.t-neon .al-kind{ font-size:15px; font-weight:700; letter-spacing:.35em; text-transform:uppercase; color:var(--glow); text-shadow:0 0 10px var(--glow); }
+.t-neon .al-who{ font-size:46px; font-weight:900; margin-top:8px; letter-spacing:.04em; text-transform:uppercase;
+  text-shadow:0 0 6px #fff, 0 0 18px var(--glow), 0 0 36px var(--glow); }
+.t-neon .al-sub{ font-size:18px; margin-top:8px; letter-spacing:.12em; text-transform:uppercase; color:#cbd5e1; }
+.t-neon .al-sub b{ color:#fff; text-shadow:0 0 10px var(--glow); }
+.t-neon .al-msg{ font-family:'Inter',sans-serif; font-size:17px; margin-top:10px; color:#e2e8f0; }
+@keyframes neon-in{ 0%{opacity:0} 2%{opacity:1} 3%{opacity:.2} 4.5%{opacity:1} 5.5%{opacity:.4} 7%{opacity:1} 90%{opacity:1} 92%{opacity:.3} 93%{opacity:1} 100%{opacity:0} }
+
+/* ---------- 4. PILL — slim capsule banner that slides across ---------- */
+.t-pill .al-card{ display:flex; align-items:center; gap:18px; max-width:740px; padding:12px 34px 12px 12px;
+  background:#111827; color:#fff; border-radius:999px; box-shadow:0 12px 34px rgba(0,0,0,.4);
+  animation:pill-in var(--dur) cubic-bezier(.2,1.2,.3,1) both; }
+.t-pill .al-icon{ flex:none; width:76px; height:76px; padding:17px; border-radius:50%; background:var(--accent); }
+.t-pill .al-body{ display:flex; flex-direction:column; min-width:0; }
+.t-pill .al-kind{ order:2; font-size:15px; font-weight:600; color:#9ca3af; text-transform:uppercase; letter-spacing:.14em; }
+.t-pill .al-who{ order:1; font-size:36px; font-weight:800; line-height:1.1; }
+.t-pill .al-sub{ order:3; font-size:17px; color:#d1d5db; }
+.t-pill .al-msg{ order:4; font-size:15px; color:#e5e7eb; max-width:560px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@keyframes pill-in{ 0%{opacity:0; transform:translateX(-120px)} 8%{opacity:1; transform:none} 90%{opacity:1; transform:none} 100%{opacity:0; transform:translateX(120px)} }
+
+/* ---------- 5. ESPORTS — skewed two-tone split, wipe reveal ---------- */
+.t-esports{ font-family:'Barlow Condensed','Inter',sans-serif; }
+.t-esports .al-card{ display:flex; align-items:stretch; transform:skewX(-12deg); filter:drop-shadow(0 14px 30px rgba(0,0,0,.45));
+  animation:es-wipe var(--dur) cubic-bezier(.7,0,.2,1) both; }
+.t-esports .al-icon{ flex:none; width:96px; padding:22px; background:var(--accent); }
+.t-esports .al-icon img{ transform:skewX(12deg); filter:drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+.t-esports .al-body{ background:#0b0b0f; color:#fff; padding:14px 40px 16px 26px; min-width:420px; border-bottom:4px solid var(--accent); }
+.t-esports .al-body > *{ transform:skewX(12deg); }
+.t-esports .al-kind{ font-size:20px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); }
+.t-esports .al-who{ font-size:62px; font-weight:800; font-style:italic; line-height:.95; text-transform:uppercase; }
+.t-esports .al-sub{ font-size:22px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:#cbd5e1; }
+.t-esports .al-msg{ font-family:'Inter',sans-serif; font-size:16px; color:#e5e7eb; margin-top:4px; }
+body.noicon .t-esports .al-body{ border-left:14px solid var(--accent); }
+@keyframes es-wipe{ 0%{clip-path:inset(0 100% 0 0); opacity:1} 9%{clip-path:inset(0 0 0 0)} 89%{clip-path:inset(0 0 0 0)} 100%{clip-path:inset(0 0 0 100%)} }
+
+/* ---------- 6. POP — bouncy rounded bubble with confetti dots ---------- */
+.t-pop{ font-family:'Poppins','Inter',sans-serif; }
+.t-pop .al-card{ position:relative; width:560px; padding:50px 34px 28px; text-align:center; border-radius:32px; color:#fff;
+  background:linear-gradient(160deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #1e1b4b));
+  box-shadow:0 18px 0 rgba(0,0,0,.18), 0 26px 50px rgba(0,0,0,.35);
+  animation:pop-in var(--dur) both; }
+.t-pop .al-icon{ position:absolute; top:-30px; left:50%; margin-left:-32px; width:64px; height:64px; padding:13px; border-radius:50%;
+  background:#fff; box-shadow:0 6px 16px rgba(0,0,0,.25); }
+.t-pop .al-kind{ margin-top:0; font-size:16px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; opacity:.9; }
+.t-pop .al-who{ font-size:48px; font-weight:800; line-height:1.05; margin-top:2px; }
+.t-pop .al-sub{ font-size:20px; font-weight:500; margin-top:4px; }
+.t-pop .al-sub b{ color:#fff; background:rgba(0,0,0,.18); padding:1px 10px; border-radius:999px; }
+.t-pop .al-msg{ font-size:17px; margin-top:10px; opacity:.95; }
+.t-pop .confetti{ position:absolute; inset:0; pointer-events:none; }
+.t-pop .confetti i{ position:absolute; width:12px; height:12px; border-radius:50%; background:#fff; opacity:0; animation:pop-dot 1.2s ease-out both; }
+@keyframes pop-in{ 0%{opacity:0; transform:scale(.3)} 5%{opacity:1; transform:scale(1.08)} 8%{transform:scale(.97)} 10%{transform:scale(1)} 90%{opacity:1; transform:scale(1)} 100%{opacity:0; transform:scale(.6)} }
+@keyframes pop-dot{ 0%{opacity:0; transform:translate(0,0) scale(.4)} 20%{opacity:.9} 100%{opacity:0; transform:translate(var(--dx),var(--dy)) scale(1)} }

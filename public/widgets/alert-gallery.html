@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OneFeed — Alert themes</title>
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  html, body { overflow: auto; background: #0b0b0d; }
+  body { padding: 26px; color: var(--bone); }
+  h1 { font: 900 34px 'Big Shoulders Display', sans-serif; letter-spacing: .05em; margin-bottom: 4px; }
+  h1 b { color: var(--gold); }
+  p.lead { color: var(--dim); margin-bottom: 20px; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 18px; }
+  .tile { border: 1px solid #26262d; background: #121216; }
+  .tile header { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #26262d; }
+  .tile h2 { font: 800 18px 'Big Shoulders Display', sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+  .tile h2 small { color: var(--gold); font: 600 11px 'Chakra Petch', sans-serif; letter-spacing: .1em; margin-left: 8px; }
+  .frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden;
+    background: radial-gradient(120% 100% at 30% 20%, #3b5a7a, #1d2b26 55%, #0b0d10); }
+  .frame iframe { position: absolute; left: 0; top: 0; width: 800px; height: 450px; border: 0; transform-origin: 0 0; }
+  button { background: #F7C948; color: #0b0b0d; border: 0; padding: 7px 12px; cursor: pointer; font: 800 13px 'Big Shoulders Display', sans-serif; letter-spacing: .1em; text-transform: uppercase; }
+  button.on { background: #4fd18b; }
+</style>
+</head>
+<body>
+<h1>ALERT <b>THEMES</b></h1>
+<p class="lead">Each tile loops sample alerts. "Use this" makes it your alert box. The OBS source updates without changing its link.</p>
+<div class="grid" id="grid"></div>
+<script>
+const THEMES = [
+  ['toadfx', 'ToadFx Molten Plate', 'YOUR LOGO'],
+  ['card', 'Clean Card'], ['glass', 'Frosted Glass'], ['neon', 'Neon'],
+  ['pill', 'Pill Banner'], ['esports', 'Esports Split'], ['pop', 'Pop Bubble']
+];
+const grid = document.getElementById('grid');
+async function current() {
+  const s = await (await fetch('/api/state')).json();
+  return s.addons.find(a => a.name === 'alerts')?.settings?.theme || 'toadfx';
+}
+async function use(id) {
+  const s = await (await fetch('/api/state')).json();
+  const a = s.addons.find(x => x.name === 'alerts');
+  if (!a) return alert('Turn on the Alert Box add-on first');
+  await fetch('/api/addons', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ alerts: { enabled: true, settings: { ...a.settings, theme: id } } }) });
+  mark(id);
+}
+function mark(id) { document.querySelectorAll('[data-use]').forEach(b => { const on = b.dataset.use === id; b.classList.toggle('on', on); b.textContent = on ? '✔ In use' : 'Use this'; }); }
+for (const [id, name, tag] of THEMES) {
+  const t = document.createElement('div'); t.className = 'tile';
+  t.innerHTML = `<header><h2></h2><button data-use="${id}">Use this</button></header><div class="frame"><iframe loading="lazy"></iframe></div>`;
+  t.querySelector('h2').textContent = name;
+  if (tag) { const sm = document.createElement('small'); sm.textContent = tag; t.querySelector('h2').append(sm); }
+  t.querySelector('iframe').src = `/widgets/alerts.html?demo=1&sound=0&theme=${id}`;
+  t.querySelector('button').onclick = () => use(id);
+  grid.append(t);
+}
+function fit() { document.querySelectorAll('.frame').forEach(f => { f.querySelector('iframe').style.transform = `scale(${f.clientWidth / 800})`; }); }
+addEventListener('resize', fit); fit();
+current().then(mark);
+</script>
+</body>
+</html>

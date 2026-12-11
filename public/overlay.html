@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OneFeed Overlay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── Vault Broadcast ─────────────────────────────── */
+  :root {
+    --vault: #0b0b0d;
+    --vault-2: #151519;
+    --gold: #F7C948;
+    --gold-deep: #c9971c;
+    --bone: #EFE9DC;
+    --bone-dim: #b9b2a3;
+    --scale: 1;
+    --notch: 10px;
+    --twitch: #9146FF; --youtube: #FF0033; --kick: #53FC18; --tiktok: #25F4EE; --rumble: #85C742; --system: #F7C948; --test: #888;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; overflow: hidden; height: 100%; }
+  body {
+    font-family: 'Chakra Petch', system-ui, sans-serif;
+    font-size: calc(18px * var(--scale));
+    color: var(--bone);
+  }
+
+  #feed {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    gap: calc(8px * var(--scale));
+    padding: calc(12px * var(--scale));
+  }
+  body.top #feed { justify-content: flex-start; }
+
+  .msg {
+    position: relative;
+    display: flex; gap: calc(10px * var(--scale)); align-items: flex-start;
+    padding: calc(9px * var(--scale)) calc(14px * var(--scale)) calc(10px * var(--scale)) calc(12px * var(--scale));
+    background: linear-gradient(100deg, rgba(21,21,25,.94), rgba(11,11,13,.9));
+    clip-path: polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, var(--notch) 100%, 0 calc(100% - var(--notch)));
+    border-left: 3px solid var(--pc, var(--gold));
+    animation: slideIn .38s cubic-bezier(.2,.9,.25,1.1) both;
+    transform-origin: left center;
+  }
+
+  .msg.leaving { animation: slideOut .4s ease-in both; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-24px) scaleY(.85); } to { opacity: 1; transform: none; } }
+  @keyframes slideOut { to { opacity: 0; transform: translateX(-24px); } }
+
+  /* molten drip accent on highlighted + event messages */
+  .msg.hl, .msg.event {
+    border-left-color: var(--gold);
+    background: linear-gradient(100deg, rgba(48,38,10,.96), rgba(16,14,10,.94) 60%);
+    box-shadow: inset 0 0 0 1px rgba(247,201,72,.25);
+  }
+  .msg.hl::after, .msg.event::after {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-deep) 40%, transparent);
+    animation: drip 1.6s ease-out both;
+  }
+  @keyframes drip { from { transform: scaleX(0); transform-origin: left; } to { transform: scaleX(1); transform-origin: left; } }
+
+  .chip {
+    flex: none; display: grid; place-items: center;
+    width: calc(26px * var(--scale)); height: calc(26px * var(--scale));
+    margin-top: calc(1px * var(--scale));
+    font: 800 calc(12px * var(--scale))/1 'Big Shoulders Display', sans-serif; letter-spacing: .04em;
+    color: #0b0b0d; background: var(--pc);
+    clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+  }
+  .chip.icon { background: none; clip-path: none; }
+  .chip.icon img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+  .avatar { flex: none; width: calc(28px * var(--scale)); height: calc(28px * var(--scale));
+    border-radius: 2px; object-fit: cover; outline: 1px solid rgba(239,233,220,.15); }
+  body:not(.avatars) .avatar { display: none; }
+
+  .body { min-width: 0; flex: 1; line-height: 1.32; }
+  .head { display: flex; align-items: baseline; gap: calc(6px * var(--scale)); flex-wrap: wrap; }
+  .name {
+    font: 800 calc(20px * var(--scale))/1.05 'Big Shoulders Display', sans-serif;
+    letter-spacing: .02em; text-transform: uppercase; color: var(--nc, var(--bone));
+  }
+  .role, .tag {
+    font: 700 calc(10px * var(--scale))/1 'Chakra Petch', sans-serif; letter-spacing: .08em;
+    padding: calc(3px * var(--scale)) calc(5px * var(--scale)); text-transform: uppercase;
+    color: var(--vault); background: var(--bone-dim);
+  }
+  .role.owner, .tag { background: var(--gold); }
+  .role.mod { background: #4fd18b; }
+  .role.vip { background: #ff7ad9; }
+  .role.sub, .role.member { background: #8fb6ff; }
+
+  .event-label {
+    font: 800 calc(15px * var(--scale))/1.2 'Big Shoulders Display', sans-serif;
+    letter-spacing: .06em; text-transform: uppercase; color: var(--gold);
+  }
+  .text { font-weight: 500; overflow-wrap: anywhere; }
+  .text.action { font-style: italic; color: var(--nc, var(--bone)); }
+  .emote { height: calc(26px * var(--scale)); vertical-align: middle; margin: 0 1px; }
+
+  /* ── Styles (?style=…) ─────────────────────────────
+     vault (default) · fade · pill · glass · outline · minimal · plain        */
+  body:not(.style-vault) .msg::after { display: none; }
+  body:not(.style-vault) .msg { clip-path: none; }
+  .shadowed { text-shadow: 0 0 3px #000, 0 2px 4px #000, 0 0 1px #000; }
+
+  /* FADE — platform color melting into transparent */
+  body.style-fade .msg, body.style-fade .msg.hl, body.style-fade .msg.event {
+    background: linear-gradient(90deg, rgba(var(--pc-rgb), .62) 0%, rgba(var(--pc-rgb), .28) 45%, rgba(var(--pc-rgb), 0) 92%);
+    border-left: 4px solid rgb(var(--pc-rgb)); box-shadow: none;
+    text-shadow: 0 1px 3px rgba(0,0,0,.85);
+  }
+  body.style-fade .msg.hl, body.style-fade .msg.event { border-left-color: var(--gold); }
+  body.style-fade .name { color: #fff; }
+
+  /* PILL — rounded bubbles, name and message on one line */
+  body.style-pill #feed { align-items: flex-start; }
+  body.style-pill .msg, body.style-pill .msg.hl, body.style-pill .msg.event {
+    border: 0; border-radius: calc(22px * var(--scale)); align-items: center; max-width: 100%;
+    padding: calc(6px * var(--scale)) calc(16px * var(--scale)) calc(6px * var(--scale)) calc(7px * var(--scale));
+    background: rgba(11,11,13,.82); box-shadow: inset 0 0 0 1.5px rgba(var(--pc-rgb), .9);
+  }
+  body.style-pill .msg.hl, body.style-pill .msg.event { box-shadow: inset 0 0 0 2px var(--gold); background: rgba(40,32,8,.9); }
+  body.style-pill.nologo .msg { padding-left: calc(16px * var(--scale)); }
+  body.style-pill .chip.icon, body.style-pill .chip { border-radius: 50%; clip-path: none; }
+  body.style-pill .avatar { border-radius: 50%; }
+
+  /* GLASS — frosted translucent panels */
+  body.style-glass .msg, body.style-glass .msg.hl, body.style-glass .msg.event {
+    border: 1px solid rgba(255,255,255,.16); border-radius: 14px;
+    background: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.05));
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 6px 18px rgba(0,0,0,.25); text-shadow: 0 1px 2px rgba(0,0,0,.5);
+  }
+  body.style-glass .msg.hl, body.style-glass .msg.event { border-color: rgba(247,201,72,.8); background: linear-gradient(135deg, rgba(247,201,72,.28), rgba(247,201,72,.06)); }
+  body.style-glass .name { color: #fff; }
+
+  /* OUTLINE — see-through with a thin platform-colored frame */
+  body.style-outline .msg, body.style-outline .msg.hl, body.style-outline .msg.event {
+    background: rgba(0,0,0,.18); border: 1.5px solid rgba(var(--pc-rgb), .95); border-radius: 8px; box-shadow: none;
+  }
+  body.style-outline .msg.hl, body.style-outline .msg.event { border-color: var(--gold); box-shadow: 0 0 12px rgba(247,201,72,.35); }
+
+  /* MINIMAL — one clean line per message, no box */
+  body.style-minimal #feed { gap: calc(5px * var(--scale)); }
+  body.style-minimal .msg, body.style-minimal .msg.hl, body.style-minimal .msg.event {
+    background: none; border: 0; box-shadow: none; padding: 0; align-items: baseline;
+  }
+  body.style-minimal .chip { width: calc(20px * var(--scale)); height: calc(20px * var(--scale)); align-self: flex-start; margin-top: calc(2px * var(--scale)); }
+  body.style-minimal .msg.hl .text, body.style-minimal .msg.event .event-label { color: var(--gold); }
+
+  /* PLAIN — text only with a heavy shadow (classic chat look) */
+  body.style-plain .msg, body.style-plain .msg.hl, body.style-plain .msg.event {
+    background: none; border: 0; box-shadow: none; padding-left: 0;
+  }
+
+  /* inline name + message for pill & minimal */
+  body.style-pill .body, body.style-minimal .body { display: block; }
+  body.style-pill .head, body.style-minimal .head { display: inline-flex; margin-right: calc(6px * var(--scale)); vertical-align: baseline; }
+  body.style-pill .text, body.style-minimal .text, body.style-pill .event-label, body.style-minimal .event-label { display: inline; }
+  body.style-pill .head::after, body.style-minimal .head::after { content: ':'; margin-left: calc(-4px * var(--scale)); font-weight: 700; }
+  body.style-pill .event-label, body.style-minimal .event-label { margin-right: 6px; }
+
+  /* logo off */
+  body.nologo .chip { display: none; }
+
+  /* toasts (from add-ons like Chat Commands) */
+  #toasts { position: absolute; left: 0; right: 0; top: calc(16px * var(--scale)); display: grid; justify-items: center; gap: 10px; pointer-events: none; }
+  body.toast-bottom #toasts { top: auto; bottom: calc(16px * var(--scale)); }
+  .toast {
+    min-width: 40%; max-width: 92%;
+    padding: calc(12px * var(--scale)) calc(22px * var(--scale));
+    background: linear-gradient(100deg, #1a160b, #0b0b0d 70%);
+    border-top: 3px solid var(--gold);
+    clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+    animation: toastIn .45s cubic-bezier(.2,.9,.25,1.15) both;
+    text-align: center;
+  }
+  .toast.leaving { animation: toastOut .35s ease-in both; }
+  .toast h3 { font: 900 calc(26px * var(--scale))/1 'Big Shoulders Display', sans-serif; color: var(--gold); letter-spacing: .06em; }
+  .toast p { margin-top: 4px; font-weight: 600; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-16px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(-10px); } }
+
+  #status { position: absolute; right: 8px; top: 8px; display: none; gap: 6px; }
+  body.status #status { display: flex; }
+  #status span { width: 10px; height: 10px; border-radius: 50%; background: #444; box-shadow: 0 0 0 1px #000; }
+  #status span.connected { background: #4fd18b; } #status span.error { background: #ff4d4d; }
+  #status span.connecting { background: var(--gold); } #status span.offline { background: #666; }
+</style>
+</head>
+<body>
+<div id="feed"></div>
+<div id="toasts"></div>
+<div id="status"></div>
+
+<script>
+/*  Overlay options (add to the URL):
+      ?max=10          most messages on screen
+      &fade=60         seconds before a message fades (0 = never)
+      &avatars=1       show profile pictures (YouTube / TikTok)
+      &platforms=twitch,kick   only show these platforms
+      &events=0        hide subs/gifts/super chats
+      &scale=1.2       size
+      &style=vault     look: vault (default) · fade · pill · glass · outline · minimal · plain
+      &logo=0          hide the platform logo
+      &align=top       newest at top
+      &status=1        connection dots in the corner
+      &toast=bottom    put banners at the bottom
+*/
+const q = new URLSearchParams(location.search);
+const opt = {
+  max: +q.get('max') || 10,
+  fade: q.has('fade') ? +q.get('fade') : 60,
+  platforms: q.get('platforms') ? q.get('platforms').split(',') : null,
+  events: q.get('events') !== '0'
+};
+document.documentElement.style.setProperty('--scale', q.get('scale') || 1);
+if (q.get('avatars') === '1') document.body.classList.add('avatars');
+const STYLES = ['vault', 'fade', 'pill', 'glass', 'outline', 'minimal', 'plain'];
+const style = STYLES.includes(q.get('style')) ? q.get('style') : 'vault';
+document.body.classList.add('style-' + style);
+if (['minimal', 'plain', 'outline'].includes(style)) document.body.classList.add('shadowed');
+if (q.get('logo') === '0') document.body.classList.add('nologo');
+if (q.get('align') === 'top') document.body.classList.add('top');
+if (q.get('status') === '1') document.body.classList.add('status');
+if (q.get('toast') === 'bottom') document.body.classList.add('toast-bottom');
+
+const feed = document.getElementById('feed');
+const SHORT = { twitch: 'TW', youtube: 'YT', kick: 'KK', tiktok: 'TT', rumble: 'RB', system: '♛', test: 'TS' };
+const PC_RGB = { twitch: '145,70,255', youtube: '255,0,51', kick: '83,252,24', tiktok: '37,244,238', rumble: '133,199,66', system: '247,201,72', test: '136,136,136' };
+const ICONS = new Set(['twitch', 'youtube', 'kick', 'tiktok', 'rumble']);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function readable(color) {
+  // Keep dark Twitch name colors readable on the vault background
+  if (!color || !/^#[0-9a-f]{6}$/i.test(color)) return null;
+  const n = parseInt(color.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+  if (lum > 90) return color;
+  const k = 90 / Math.max(lum, 1);
+  return `rgb(${Math.min(255, r * k + 60) | 0},${Math.min(255, g * k + 60) | 0},${Math.min(255, b * k + 60) | 0})`;
+}
+
+function render(m) {
+  if (opt.platforms && !opt.platforms.includes(m.platform)) return;
+  if (!opt.events && m.kind === 'event') return;
+
+  const row = el('div', 'msg');
+  row.dataset.id = m.id;
+  row.style.setProperty('--pc', `var(--${m.platform in SHORT ? m.platform : 'test'})`);
+  row.style.setProperty('--pc-rgb', PC_RGB[m.platform] || PC_RGB.test);
+  if (m.kind === 'event') row.classList.add('event');
+  if (m.highlight) row.classList.add('hl');
+
+  // Platform icon from /icons/<platform>.png — swap the file to change it; falls back to letters if missing
+  const chip = el('div', 'chip');
+  if (ICONS.has(m.platform)) {
+    chip.classList.add('icon');
+    const ic = el('img'); ic.src = `/icons/${m.platform}.png`; ic.alt = m.platform;
+    ic.onerror = () => { ICONS.delete(m.platform); chip.classList.remove('icon'); chip.textContent = SHORT[m.platform] || '··'; };
+    chip.append(ic);
+  } else chip.textContent = SHORT[m.platform] || '··';
+  row.append(chip);
+  if (m.user.avatar && /^https:/.test(m.user.avatar)) {
+    const a = el('img', 'avatar'); a.src = m.user.avatar; a.referrerPolicy = 'no-referrer';
+    a.onerror = () => a.remove(); row.append(a);
+  }
+
+  const body = el('div', 'body');
+  const head = el('div', 'head');
+  const name = el('span', 'name', m.user.name);
+  const c = readable(m.user.color); if (c) name.style.setProperty('--nc', c);
+  head.append(name);
+  const roles = m.user.roles || {};
+  for (const r of ['owner', 'mod', 'vip', 'member', 'sub']) {
+    if (roles[r]) { head.append(el('span', `role ${r}`, r === 'owner' ? 'host' : r)); if (r === 'member') break; }
+  }
+  for (const t of m.tags || []) head.append(el('span', 'tag', t));
+  body.append(head);
+
+  if (m.kind === 'event' && m.event?.label) body.append(el('div', 'event-label', '♛ ' + m.event.label));
+
+  const parts = m.parts || [];
+  if (parts.some(p => (p.type === 'text' ? p.text.trim() : true))) {
+    const text = el('div', 'text' + (m.action ? ' action' : ''));
+    if (c && m.action) text.style.setProperty('--nc', c);
+    for (const p of parts) {
+      if (p.type === 'emote' && /^https:/.test(p.url)) {
+        const img = el('img', 'emote'); img.src = p.url; img.alt = p.name; img.title = p.name;
+        img.onerror = () => img.replaceWith(document.createTextNode(p.name));
+        text.append(img);
+      } else {
+        text.append(document.createTextNode(p.text ?? p.name ?? ''));
+      }
+    }
+    body.append(text);
+  }
+  row.append(body);
+
+  if (document.body.classList.contains('top')) feed.prepend(row); else feed.append(row);
+  trim();
+  if (opt.fade > 0) setTimeout(() => leave(row), opt.fade * 1000);
+}
+
+function leave(row) {
+  if (!row.isConnected || row.classList.contains('leaving')) return;
+  row.classList.add('leaving');
+  row.addEventListener('animationend', () => row.remove(), { once: true });
+}
+function trim() {
+  const rows = [...feed.querySelectorAll('.msg:not(.leaving)')];
+  const extra = rows.length - opt.max;
+  const top = document.body.classList.contains('top');
+  for (let i = 0; i < extra; i++) (top ? rows[rows.length - 1 - i] : rows[i]).remove();
+}
+
+function toast({ title, text, duration = 6 }) {
+  const t = el('div', 'toast');
+  if (title) t.append(el('h3', '', title));
+  if (text) t.append(el('p', '', text));
+  document.getElementById('toasts').append(t);
+  setTimeout(() => { t.classList.add('leaving'); t.addEventListener('animationend', () => t.remove(), { once: true }); }, duration * 1000);
+}
+
+function status(s) {
+  const box = document.getElementById('status'); box.textContent = '';
+  for (const [p, v] of Object.entries(s)) { const d = el('span', v.state); d.title = `${p}: ${v.state} ${v.detail || ''}`; box.append(d); }
+}
+
+function connect() {
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws.onmessage = e => {
+    const { type, payload } = JSON.parse(e.data);
+    if (type === 'message') render(payload);
+    else if (type === 'history') {
+      feed.textContent = '';
+      // only replay recent ones so a refreshed browser source doesn't flood
+      const cutoff = opt.fade > 0 ? Date.now() - opt.fade * 1000 : 0;
+      payload.filter(m => m.ts >= cutoff).slice(-opt.max).forEach(render);
+    }
+    else if (type === 'remove') payload.ids.forEach(id => feed.querySelector(`[data-id="${CSS.escape(id)}"]`)?.remove());
+    else if (type === 'clear') feed.textContent = '';
+    else if (type === 'toast') toast(payload);
+    else if (type === 'status') status(payload);
+    else window.dispatchEvent(new CustomEvent('onefeed', { detail: { type, payload } }));   // hook for add-on widgets
+  };
+  ws.onclose = () => setTimeout(connect, 2000);
+}
+connect();
+</script>
+</body>
+</html>
