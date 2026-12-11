@@ -90,7 +90,8 @@
       {
         "provider": "github",
         "owner": "triggleman",
-        "repo": "onefeed"
+        "repo": "onefeed",
+        "releaseType": "release"
       }
     ]
   },
