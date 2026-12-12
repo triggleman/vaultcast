@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Chakra+Petch:wght@500;600;700&display=swap');
 :root { --vault:#0b0b0d; --gold:#F7C948; --gold-deep:#c9971c; --bone:#EFE9DC; --dim:#b9b2a3; --scale:1; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: transparent; overflow: hidden; height: 100%; }
+html, body { background: transparent; color-scheme: normal; overflow: hidden; height: 100%; }
 body { font-family: 'Chakra Petch', system-ui, sans-serif; color: var(--bone); font-size: calc(18px * var(--scale)); }
 .display { font-family: 'Big Shoulders Display', sans-serif; text-transform: uppercase; letter-spacing: .05em; }
 .emote { height: 1.45em; vertical-align: middle; margin: 0 1px; }
