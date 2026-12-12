@@ -118,19 +118,19 @@ let amp = 1, phase = 0, lastT = performance.now();
 function drawWave(frac) {
   const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
   const target = cur?.playing ? 1 : 0;
-  amp += (target - amp) * Math.min(1, dt * 4);             // smooth in / out
-  phase += dt * 6 * amp;                                    // only moves while playing
+  amp += (target - amp) * Math.min(1, dt * 1.5);           // slow, smooth ease in / out on play and pause
+  phase += dt * 1.4 * amp;                                  // slow roll (about one wave every 4.5 s); only moves while playing
   const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
   if (!W) return;
   if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#1DB954';
-  const mid = H / 2, x = Math.max(0, Math.min(W, frac * W)), lw = Math.max(2, H * 0.22), A = (H / 2 - lw) * amp, k = (Math.PI * 2) / Math.max(12, H * 1.6);
+  const mid = H / 2, x = Math.max(0, Math.min(W, frac * W)), lw = Math.max(2, H * 0.22), A = (H / 2 - lw) * 0.85 * amp, k = (Math.PI * 2) / Math.max(24, H * 3.2);   // long, gentle waves
   g.lineCap = 'round'; g.lineWidth = lw;
   g.strokeStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.moveTo(Math.min(W, x + lw * 1.5), mid); g.lineTo(W - lw / 2, mid); g.stroke();   // rest of the song
   g.strokeStyle = accent; g.shadowColor = accent; g.shadowBlur = 6;
   g.beginPath();
-  for (let px = lw / 2; px <= x; px += 1) { const y = mid + Math.sin(px * k - phase) * A; px === lw / 2 ? g.moveTo(px, y) : g.lineTo(px, y); }
+  for (let px = lw / 2; px <= x; px += 0.5) { const y = mid + Math.sin(px * k - phase) * A; px === lw / 2 ? g.moveTo(px, y) : g.lineTo(px, y); }
   g.stroke();
   g.shadowBlur = 0; g.fillStyle = '#fff';                   // knob at the current position
   g.beginPath(); g.arc(x, mid + Math.sin(x * k - phase) * A, lw * 1.15, 0, Math.PI * 2); g.fill();
