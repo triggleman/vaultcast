@@ -771,7 +771,12 @@ function accountRow(id, card) {
     row.append(who, btn, w); return row;
   }
   btn.textContent = `Log in with ${label}`;
-  btn.onclick = () => { if (a.appReady) startLogin(id); else { showSetup[id] = !showSetup[id]; renderPlatforms(); } };
+  btn.onclick = async () => {
+    if (a.appReady) return startLogin(id);
+    // VaultCast's one-click login may have just been switched on: ask again before showing the setup steps
+    btn.textContent = 'Checking…'; await api('/api/accounts/recheck', {}); await load();
+    if (state.accounts[id]?.appReady) startLogin(id); else { showSetup[id] = true; renderPlatforms(); }
+  };
   row.append(who, btn);
   if (a.appReady) {
     const ch = document.createElement('button'); ch.className = 'lnk'; ch.textContent = a.oneClick ? 'use my own app keys' : 'app keys';
@@ -1395,6 +1400,9 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.2.1', date: 'December 11, 2026', title: 'YouTube login', sub: 'One-click YouTube login, and smarter use of YouTube\'s daily limit.', items: [
+    ['▶', 'Log in with YouTube', 'Click Log in, pick your channel, done. No developer keys.'],
+    ['⟳', 'Login always up to date', 'Log in now checks for newly added platforms right away.'] ] },
   { v: '1.2.0', date: 'December 11, 2026', title: 'Control Center', sub: 'A whole new layout: everything in one place, easier to find.', items: [
     ['▦', 'New Home page', 'Your stream at a glance: live chat counts, an activity graph, a readiness checklist and quick actions.'],
     ['☰', 'Side menu', 'Every part of VaultCast has its own page. Press Ctrl+K to jump anywhere.'],

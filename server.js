@@ -186,6 +186,7 @@ app.get('/auth/:platform/result', (req, res) => {
   if (!PROVIDERS[platform]) return res.status(404).end();
   loginResult(res, { ok: req.query.ok === '1', platform, name: String(req.query.name || '').slice(0, 80), msg: String(req.query.msg || '').slice(0, 300) });
 });
+app.post('/api/accounts/recheck', async (req, res) => { await accounts.checkBroker(true); res.json({ ok: true }); });
 app.post('/api/accounts/:platform/key', async (req, res) => {
   try { await accounts.saveKey(USER, req.params.platform, req.body?.key || ''); res.json({ ok: true }); }
   catch (e) { res.status(400).json({ ok: false, error: e.message }); }
