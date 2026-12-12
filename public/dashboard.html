@@ -1918,19 +1918,19 @@ $('impFetch').onclick = async () => {
 };
 
 // ── Now playing (Spotify) ──
-let npStyle = 'card', npColor = '', npBar = 'glow', spInfo = null;
+let npStyle = 'card', npColor = '', npBar = 'wave', spInfo = null;
 function npURL(preview) {
   const p = new URLSearchParams();
   if (preview) p.set('demo', 1);
   if (npStyle !== 'card' || preview) p.set('style', npStyle);
   if (npColor) p.set('color', npColor);
-  if (npBar !== 'glow') p.set('bar', npBar);
+  if (npBar !== 'wave') p.set('bar', npBar);
   if (!$('npArt').checked) p.set('art', '0');
   if ($('npPaused').checked) p.set('paused', 'show');
   return (preview ? '' : location.origin) + '/widgets/nowplaying.html' + (p.toString() ? '?' + p : '');
 }
 function refreshNp() { $('u-np').value = npURL(false); $('npPreview').src = npURL(true); }
-function renderNpBars() { chips('npBars', { glow: 'Glow', shine: 'Shine', flow: 'Flow', pulse: 'Pulse', plain: 'Plain' }, npBar, k => { npBar = k; renderNpBars(); refreshNp(); }); }
+function renderNpBars() { chips('npBars', { wave: 'Wave', glow: 'Glow', shine: 'Shine', flow: 'Flow', pulse: 'Pulse', plain: 'Plain' }, npBar, k => { npBar = k; renderNpBars(); refreshNp(); }); }
 function renderNpStyles() { chips('npStyles', { card: 'Card', pill: 'Pill', text: 'Text', vinyl: 'Vinyl', minimal: 'Minimal' }, npStyle, k => { npStyle = k; renderNpStyles(); refreshNp(); }); }
 $('npColor').addEventListener('change', () => { npColor = $('npColor').value; refreshNp(); });
 $('npColorReset').onclick = () => { npColor = ''; $('npColor').value = '#1DB954'; refreshNp(); };
@@ -1971,6 +1971,8 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.6.5', date: 'December 12, 2026', title: 'Wave time bar', sub: 'A wavy, moving time bar for Now playing.', items: [
+    ['〰', 'Wave', 'The played part of the bar is a moving wave that smooths out flat when you pause. It\'s the new default.'] ] },
   { v: '1.6.4', date: 'December 12, 2026', title: 'Animated time bar', sub: 'The Now playing bar fills smoothly and can animate.', items: [
     ['▬', 'Smooth fill', 'The time bar glides instead of jumping once a second.'],
     ['✦', '5 bar styles', 'Glow (a glowing dot), Shine, Flow, Pulse or Plain. They freeze when you pause.'] ] },
