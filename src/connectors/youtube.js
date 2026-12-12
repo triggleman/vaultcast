@@ -27,20 +27,9 @@ export default function youtube(hub, cfg, { accounts, userId } = {}) {
     if (stopped) return;
     let id = target();
 
-    // Logged in? Ask YouTube directly whether you're live — faster and more reliable than guessing from your handle.
-    if (!cfg.liveId && accounts) {
-      try {
-        const token = await accounts.token(userId, 'youtube');
-        if (token) {
-          const live = await PROVIDERS.youtube.findLive(token);
-          if (!live) return scheduleRetry('not live (checked your account)');
-          id = { liveId: live.videoId };
-        }
-      } catch (e) {
-        console.warn('[youtube] account check failed, falling back to handle:', e.message);
-      }
-    }
-
+    // Finding your stream uses your handle / channel (no API quota). Logging in fills in your channel
+    // automatically. The YouTube API is only used to SEND chat, because Google's daily quota is shared
+    // by everyone using VaultCast.
     if (!id) return hub.setStatus('youtube', 'disabled', 'no handle / channel set');
     hub.setStatus('youtube', 'connecting', Object.values(id)[0]);
 
