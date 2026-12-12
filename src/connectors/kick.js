@@ -52,7 +52,11 @@ export default function kick(hub, cfg) {
     }
 
     const url = `wss://ws-${cfg.pusherCluster || 'us2'}.pusher.com/app/${cfg.pusherKey}?protocol=7&client=js&version=8.4.0&flash=false`;
-    ws = new WebSocket(url);
+    // Look like the kick.com website (Kick's Pusher app may only accept its own origin)
+    ws = new WebSocket(url, { headers: { Origin: 'https://kick.com', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 VaultCast' } });
+    let lastClose = '';
+    // Keep-alive: quiet chats otherwise get dropped
+    const keepAlive = setInterval(() => { try { ws?.readyState === 1 && ws.send(JSON.stringify({ event: 'pusher:ping', data: {} })); } catch {} }, 60_000);
 
     ws.on('message', raw => {
       let msg; try { msg = JSON.parse(raw.toString()); } catch { return; }
@@ -70,7 +74,8 @@ export default function kick(hub, cfg) {
           ws.send(JSON.stringify({ event: 'pusher:pong', data: {} }));
           break;
         case 'pusher:error':
-          hub.setStatus('kick', 'error', data?.message || 'pusher error');
+          lastClose = `${data?.code || ''} ${data?.message || 'pusher error'}`.trim();
+          hub.setStatus('kick', 'error', lastClose);
           break;
         case 'App\\Events\\ChatMessageEvent': {
           const s = data.sender || {};
@@ -107,14 +112,18 @@ export default function kick(hub, cfg) {
       }
     });
 
-    ws.on('close', () => {
+    ws.on('close', (code, reason) => {
+      clearInterval(keepAlive);
       ws = null;
       if (stopped) return;
-      hub.setStatus('kick', 'connecting', `reconnecting in ${backoff}s`);
+      const why = lastClose || [code, reason?.toString()].filter(Boolean).join(' ');
+      console.log(`[kick] connection closed${why ? ' (' + why + ')' : ''}`);
+      hub.setStatus('kick', 'connecting', `reconnecting in ${backoff}s${why ? ' · last close: ' + why : ''}`);
       retry = setTimeout(connect, backoff * 1000);
       backoff = Math.min(backoff * 2, 60);
     });
-    ws.on('error', e => hub.setStatus('kick', 'error', e.message));
+    ws.on('unexpected-response', (req, res) => { lastClose = `HTTP ${res.statusCode} from Kick chat server`; });
+    ws.on('error', e => { lastClose = lastClose || e.message; hub.setStatus('kick', 'error', e.message); });
   }
 
   return {
