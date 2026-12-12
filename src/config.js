@@ -4,10 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Where your settings, logins and sounds are saved.
-// Running from the folder: right here. Installed desktop app: your user folder (e.g. %APPDATA%/OneFeed),
+// Running from the folder: right here. Installed desktop app: your user folder (e.g. %APPDATA%/VaultCast),
 // because the install folder is read-only and updates replace it.
-export const DATA_DIR = process.env.ONEFEED_DATA || ROOT;
-export const IS_APP = !!process.env.ONEFEED_DATA;
+export const DATA_DIR = process.env.VAULTCAST_DATA || ROOT;
+export const IS_APP = !!process.env.VAULTCAST_DATA;
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
 

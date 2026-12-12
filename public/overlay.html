@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OneFeed Overlay</title>
+<title>VaultCast Overlay</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
@@ -346,7 +346,7 @@ function connect() {
     else if (type === 'clear') feed.textContent = '';
     else if (type === 'toast') toast(payload);
     else if (type === 'status') status(payload);
-    else window.dispatchEvent(new CustomEvent('onefeed', { detail: { type, payload } }));   // hook for add-on widgets
+    else window.dispatchEvent(new CustomEvent('vaultcast', { detail: { type, payload } }));   // hook for add-on widgets
   };
   ws.onclose = () => setTimeout(connect, 2000);
 }

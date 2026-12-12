@@ -108,7 +108,7 @@ export class AddonManager {
       /** Send any custom event to overlays (handle it in your own overlay page). */
       broadcast: (type, payload) => hub.broadcast(`addon:${name}:${type}`, payload),
       /** Put a system message straight into the chat feed. */
-      say: (text, extra = {}) => hub.push({ platform: 'system', kind: 'event', user: { name: extra.from || 'OneFeed' },
+      say: (text, extra = {}) => hub.push({ platform: 'system', kind: 'event', user: { name: extra.from || 'VaultCast' },
         text, event: { type: 'system', label: extra.label || '' }, ...extra }),
       /** Reply in the chat a message came from (needs that account logged in under Accounts). */
       reply: (msg, text) => hub.sendChat ? hub.sendChat(msg.platform, text) : Promise.resolve({}),

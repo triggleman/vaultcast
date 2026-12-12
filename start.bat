@@ -1,5 +1,5 @@
 @echo off
-title OneFeed - Made by ToadFx
+title VaultCast - Made by ToadFx
 cd /d "%~dp0"
 
 where node >nul 2>nul
@@ -12,7 +12,7 @@ if errorlevel 1 (
 )
 
 if not exist node_modules (
-  echo Installing OneFeed for the first time...
+  echo Installing VaultCast for the first time...
   call npm install --omit=dev
 )
 

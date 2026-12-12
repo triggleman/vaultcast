@@ -1,4 +1,4 @@
-"""OneFeed alert sound pack — original synthesized sounds. Made by ToadFx."""
+"""VaultCast alert sound pack — original synthesized sounds. Made by ToadFx."""
 import numpy as np
 from scipy.signal import fftconvolve, butter, sosfilt
 import subprocess, os, wave

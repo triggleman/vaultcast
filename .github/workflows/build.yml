@@ -1,7 +1,7 @@
-# Builds the OneFeed installers (Windows .exe, Mac .dmg, Linux AppImage) and attaches them
+# Builds the VaultCast installers (Windows .exe, Mac .dmg, Linux AppImage) and attaches them
 # to a GitHub Release. Run it by pushing a version tag:   git tag v1.0.0 && git push --tags
-# or from the Actions tab → "Build OneFeed" → Run workflow.
-name: Build OneFeed
+# or from the Actions tab → "Build VaultCast" → Run workflow.
+name: Build VaultCast
 
 on:
   push:

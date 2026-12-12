@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OneFeed — Dashboard</title>
+<title>VaultCast — Dashboard</title>
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('vc-theme') || 'vault'; } catch { document.documentElement.dataset.theme = 'vault'; }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -151,7 +151,7 @@
 </head>
 <body>
 <header>
-  <div style="display:flex;align-items:baseline;gap:14px"><h1>ONE<b>FEED</b> ♛</h1><span class="credit" style="letter-spacing:.14em">Every chat. One feed.</span></div>
+  <div style="display:flex;align-items:baseline;gap:14px"><h1>VAULT<b>CAST</b> ♛</h1><span class="credit" style="letter-spacing:.14em">Every chat. One broadcast.</span></div>
   <div class="themepick">
     <div class="swatches" id="swatches"></div>
     <select id="appTheme" title="App theme">
@@ -172,7 +172,7 @@
       <div class="accounts" id="accounts"></div>
       <details class="appkeys">
         <summary>Developer app keys (one-time setup for logins)</summary>
-        <p class="note">Each platform needs a free "app" registered once, so it knows OneFeed is allowed to ask you to log in.
+        <p class="note">Each platform needs a free "app" registered once, so it knows VaultCast is allowed to ask you to log in.
           Create one at each link, paste the <b>Redirect URL</b> shown below into it, then paste the Client ID and Secret here.
           When this becomes a public app you register these once and your users just click Log in.</p>
         <div id="appkeys"></div>
@@ -411,7 +411,7 @@ function renderAccounts() {
 
     if (id === 'tiktok') {
       const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = label;
-      const sm = document.createElement('small'); sm.textContent = "No official login exists. OneFeed reads by username (Platforms).";
+      const sm = document.createElement('small'); sm.textContent = "No official login exists. VaultCast reads by username (Platforms).";
       nm.append(sm); who.append(nm); card.append(who); box.append(card); continue;
     }
     const a = state.accounts[id];
@@ -609,7 +609,7 @@ function preview(v, typeVol = 100) {
 async function refreshSoundFiles() { soundFiles = await api('/api/sounds'); }
 function soundSelect(value) {
   const sel = document.createElement('select');
-  const g1 = document.createElement('optgroup'); g1.label = 'OneFeed sounds';
+  const g1 = document.createElement('optgroup'); g1.label = 'VaultCast sounds';
   for (const name of soundFiles.library) { const o = document.createElement('option'); o.value = name; o.textContent = LIB_NAMES[name] || name; g1.append(o); }
   sel.append(g1);
   if (soundFiles.custom.length) {

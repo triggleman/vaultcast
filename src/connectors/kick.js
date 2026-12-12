@@ -20,7 +20,7 @@ async function lookupChatroomId(channel) {
   // Kick sits behind Cloudflare, so this sometimes gets blocked. If it does,
   // paste the id into the dashboard yourself (see README → Kick).
   const res = await fetch(`https://kick.com/api/v2/channels/${channel}`, {
-    headers: { 'User-Agent': 'Mozilla/5.0 OneFeed', Accept: 'application/json' }
+    headers: { 'User-Agent': 'Mozilla/5.0 VaultCast', Accept: 'application/json' }
   });
   if (!res.ok) throw new Error(`Kick lookup blocked (HTTP ${res.status}) — set chatroomId manually`);
   const data = await res.json();

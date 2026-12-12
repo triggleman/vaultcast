@@ -1,4 +1,4 @@
-// Shared helpers for OneFeed widgets (alerts, goal, pinned)
+// Shared helpers for VaultCast widgets (alerts, goal, pinned)
 export const q = new URLSearchParams(location.search);
 document.documentElement.style.setProperty('--scale', q.get('scale') || 1);
 
@@ -28,7 +28,7 @@ export function renderParts(parts = [], text = '') {
   return box;
 }
 
-/** Connect to OneFeed and call handler(type, payload). Reconnects on its own. */
+/** Connect to VaultCast and call handler(type, payload). Reconnects on its own. */
 export function connect(handler) {
   const open = () => {
     const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);

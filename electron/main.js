@@ -1,5 +1,5 @@
-// OneFeed desktop app — Made by ToadFx
-// Runs the OneFeed server inside the app, opens the dashboard in its own window,
+// VaultCast desktop app — Made by ToadFx
+// Runs the VaultCast server inside the app, opens the dashboard in its own window,
 // and keeps running in the system tray while you stream.
 import { app, BrowserWindow, Tray, Menu, shell, clipboard, nativeImage, dialog, Notification } from 'electron';
 import path from 'node:path';
@@ -9,11 +9,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
 const ICON = path.join(ROOT, 'build', 'icon.png');
 
-// Only one OneFeed at a time (a second launch just shows the first window)
+// Only one VaultCast at a time (a second launch just shows the first window)
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 
 // Settings, logins and custom sounds live in the user's folder, not the install folder
-process.env.ONEFEED_DATA = app.getPath('userData');
+process.env.VAULTCAST_DATA = app.getPath('userData');
 
 let win = null, tray = null, base = null, quitting = false;
 
@@ -22,7 +22,7 @@ function isLocal(url) { try { const u = new URL(url); return u.origin === base; 
 function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 940, minWidth: 980, minHeight: 640,
-    title: 'OneFeed', icon: ICON, backgroundColor: '#0b0b0d', show: false, autoHideMenuBar: true,
+    title: 'VaultCast', icon: ICON, backgroundColor: '#0b0b0d', show: false, autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true }
   });
   win.setMenuBarVisibility(false);
@@ -36,13 +36,13 @@ function createWindow() {
     return { action: 'deny' };
   });
 
-  // Closing the window keeps OneFeed running in the tray (your OBS overlays keep working)
+  // Closing the window keeps VaultCast running in the tray (your OBS overlays keep working)
   win.on('close', e => {
     if (quitting) return;
     e.preventDefault();
     win.hide();
     if (!app._toldAboutTray && Notification.isSupported()) {
-      new Notification({ title: 'OneFeed is still running', body: 'Your overlays keep working. Right-click the tray icon to quit.', icon: ICON }).show();
+      new Notification({ title: 'VaultCast is still running', body: 'Your overlays keep working. Right-click the tray icon to quit.', icon: ICON }).show();
       app._toldAboutTray = true;
     }
   });
@@ -57,11 +57,11 @@ function showWindow() {
 function buildTray() {
   const img = nativeImage.createFromPath(ICON).resize({ width: 18, height: 18 });
   tray = new Tray(img);
-  tray.setToolTip('OneFeed — Made by ToadFx');
+  tray.setToolTip('VaultCast — Made by ToadFx');
   const copy = (label, url) => ({ label, click: () => clipboard.writeText(url) });
   const login = app.getLoginItemSettings();
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: 'Open OneFeed', click: showWindow },
+    { label: 'Open VaultCast', click: showWindow },
     { type: 'separator' },
     copy('Copy chat overlay link', `${base}/overlay.html`),
     copy('Copy alert box link', `${base}/widgets/alerts.html`),
@@ -70,9 +70,9 @@ function buildTray() {
     { type: 'separator' },
     { label: 'Start with my computer', type: 'checkbox', checked: login.openAtLogin,
       click: item => app.setLoginItemSettings({ openAtLogin: item.checked, args: ['--hidden'] }) },
-    { label: 'Open my OneFeed folder', click: () => shell.openPath(process.env.ONEFEED_DATA) },
+    { label: 'Open my VaultCast folder', click: () => shell.openPath(process.env.VAULTCAST_DATA) },
     { type: 'separator' },
-    { label: 'Quit OneFeed', click: () => { quitting = true; app.quit(); } }
+    { label: 'Quit VaultCast', click: () => { quitting = true; app.quit(); } }
   ]));
   tray.on('click', showWindow);
 }
@@ -87,9 +87,9 @@ app.whenReady().then(async () => {
     const { port } = await server.ready;
     base = `http://localhost:${port}`;
   } catch (e) {
-    dialog.showErrorBox('OneFeed could not start',
+    dialog.showErrorBox('VaultCast could not start',
       e?.code === 'EADDRINUSE'
-        ? 'Another program is using OneFeed\'s port (3000). Close it, or change "port" in config.json in your OneFeed folder.'
+        ? 'Another program is using VaultCast\'s port (3000). Close it, or change "port" in config.json in your VaultCast folder.'
         : String(e?.stack || e));
     app.exit(1);
     return;

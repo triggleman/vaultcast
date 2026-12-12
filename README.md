@@ -1,6 +1,6 @@
-# OneFeed ♛
+# VaultCast ♛
 
-**Every chat. One feed.**
+**Every chat. One broadcast.**
 
 One chat overlay for **Twitch, YouTube, Kick, TikTok and Rumble**, styled in the Vault Broadcast look, with a plug-in folder for add-ons.
 
@@ -10,21 +10,21 @@ One chat overlay for **Twitch, YouTube, Kick, TikTok and Rumble**, styled in the
 
 ## The desktop app (recommended)
 
-OneFeed installs like any other program. It opens in its own window and sits in your system tray, so there's no black command window and no Node.js to install.
+VaultCast installs like any other program. It opens in its own window and sits in your system tray, so there's no black command window and no Node.js to install.
 
-- **Install:** run `OneFeed-Setup-1.0.0.exe` (Windows), `OneFeed-1.0.0.dmg` (Mac) or `OneFeed-1.0.0.AppImage` (Linux).
-- **Closing the window** keeps OneFeed running in the tray, so your OBS overlays keep working. Right-click the tray icon (the crown) to copy overlay links, turn on **Start with my computer**, open your OneFeed folder, or **Quit**.
+- **Install:** run `VaultCast-Setup-1.0.0.exe` (Windows), `VaultCast-1.0.0.dmg` (Mac) or `VaultCast-1.0.0.AppImage` (Linux).
+- **Closing the window** keeps VaultCast running in the tray, so your OBS overlays keep working. Right-click the tray icon (the crown) to copy overlay links, turn on **Start with my computer**, open your VaultCast folder, or **Quit**.
 - **Your stuff** (settings, logins, uploaded sounds, your own add-ons) is saved in your user folder, not the install folder, so updates never wipe it:
-  - Windows: `%APPDATA%\OneFeed`
-  - Mac: `~/Library/Application Support/OneFeed`
-  - Linux: `~/.config/OneFeed`
+  - Windows: `%APPDATA%\VaultCast`
+  - Mac: `~/Library/Application Support/VaultCast`
+  - Linux: `~/.config/VaultCast`
 - **OBS links still say `http://localhost:3000/...`.** That's normal. It's how OBS talks to any app running on your PC (StreamElements' desktop tools and others work the same way). Nobody outside your PC can reach it.
 
 ### Making installers for other people (GitHub)
 
 The project already includes everything needed to build installers automatically on GitHub, for free:
 
-1. Create a repo called `onefeed` on your GitHub (`triggleman`) and push this folder to it.
+1. Create a repo called `vaultcast` on your GitHub (`triggleman`) and push this folder to it.
 2. Tag a version and push it:
    ```
    git tag v1.0.0
@@ -44,7 +44,7 @@ To try the app from this folder without installing: `npm install`, then `npm run
 ## Running from the folder (developer way)
 
 1. Install **Node.js 20 or newer** from nodejs.org (the LTS button).
-2. Unzip this folder somewhere you'll keep it, e.g. `Documents\OneFeed`.
+2. Unzip this folder somewhere you'll keep it, e.g. `Documents\VaultCast`.
 3. Double-click **`start.bat`** (Windows). The first run installs everything, then starts the app.
    - Mac/Linux: open a terminal in the folder and run `npm install` once, then `npm start`.
 4. Your browser opens the dashboard at **http://localhost:3000**. Check your channel names under **Platforms** and hit **Save & reconnect**.
@@ -55,7 +55,7 @@ To try the app from this folder without installing: `npm install`, then `npm run
 
 Hit **Send test message** in the dashboard to see it move in OBS.
 
-Keep the OneFeed window open while you stream. That's the app running.
+Keep the VaultCast window open while you stream. That's the app running.
 
 ---
 
@@ -73,7 +73,7 @@ Use the color dots or the dropdown in the top-right of the dashboard to recolor 
 | TikTok | Username | Connects only while you're LIVE. Shows chat, gifts and follows; likes are optional. Under heavy use, get a free key from eulerstream.com and paste it into the dashboard. |
 | Rumble | Your Live Stream API URL (Accounts → Rumble) | Uses Rumble's official API. Get the URL at rumble.com/account/livestream-api. Shows chat, Rants, follows, subs and gifted subs. It checks every 3 seconds while you're live and every 15 seconds otherwise. |
 
-Reading chat never needs a login (except Rumble's API URL). Logging in is what lets OneFeed **post** in your chats.
+Reading chat never needs a login (except Rumble's API URL). Logging in is what lets VaultCast **post** in your chats.
 
 ---
 
@@ -112,12 +112,12 @@ The login system is already built to be multi-user:
 
 - Every account call takes a `userId`. Right now it's always `"local"`.
 - Logins are saved through a small store (`src/accounts/store.js`) with four methods. To go multi-user, swap the file store for a database.
-- You register the developer apps **once**, under the OneFeed name. Your users never see app keys. They only click "Log in with Twitch".
+- You register the developer apps **once**, under the VaultCast name. Your users never see app keys. They only click "Log in with Twitch".
 
 The path from here to a hosted app:
 
 1. Put it on a server with a real domain (HTTPS) and change the redirect URLs to that domain.
-2. Add sign-in for OneFeed itself, so each user has an id.
+2. Add sign-in for VaultCast itself, so each user has an id.
 3. Give each user their own hub, connectors and overlay link (e.g. `/overlay/<user-key>`).
 4. Get the apps approved: Google needs OAuth verification to let the public use the YouTube scope, and Twitch/Kick apps need their details filled in.
 
@@ -170,7 +170,7 @@ Each widget is its own Browser Source, so you can place and size it anywhere in 
 - Add `?demo=1` to the URL to loop through sample alerts. The older card style is still at `/widgets/alerts-classic.html`.
 
 - Test every alert type with the buttons in the dashboard.
-- **Sounds:** OneFeed comes with 7 original alert sounds in `public/sounds/library/`: Chime, Level Up, Gift Shower, Coin Cascade, Raid Horn, Cha-Ching and Bubble Pop. They're synthesized from scratch, so they're free to use on stream. Pick which sound each alert type plays under **Widgets → Alert box → Alert sounds**, where ▶ previews them. `make_sounds.py` in that folder is the script that generated them. 
+- **Sounds:** VaultCast comes with 7 original alert sounds in `public/sounds/library/`: Chime, Level Up, Gift Shower, Coin Cascade, Raid Horn, Cha-Ching and Bubble Pop. They're synthesized from scratch, so they're free to use on stream. Pick which sound each alert type plays under **Widgets → Alert box → Alert sounds**, where ▶ previews them. `make_sounds.py` in that folder is the script that generated them. 
 - **Volume:** under Alert sounds, the master volume slider sets the level for every alert, and each alert type also has its own slider, so you can turn down one that's too loud. The ▶ preview plays at the level the alert will. Adding `?volume=0.5` to the alert URL overrides the dashboard for that one OBS source.
 - **Your own sounds:** under Alert sounds → *Add your own sound*, click **Upload file…** to pick an mp3/wav/ogg/m4a from your PC, or paste a **direct link** to an audio file and click **Add link**. Links get downloaded once and kept in `public/sounds/custom`, so they keep working even if the website goes down. A link to a YouTube video or a web page won't work; it has to point at the audio file itself. Files can be up to 15 MB. Your sounds then appear under "Your sounds" in every dropdown.
 - Whatever you pick in the dropdown is exactly what plays. Old-style files in `public/sounds` (like `sub.mp3`) are only used if a type is left without a pick. For a sound of your own, put `.mp3` files in `public/sounds/`: `sub.mp3`, `giftsub.mp3`, `follow.mp3`, `rant.mp3`, `superchat.mp3`, `cheer.mp3`, `raid.mp3`, `gift.mp3`, `member.mp3`, or a single `alert.mp3` for everything.
@@ -183,7 +183,7 @@ Each widget is its own Browser Source, so you can place and size it anywhere in 
 - Set the title, what it counts and the target in the dashboard.
 - Use the +1/+5/−1/Set/Reset buttons to fix the count by hand.
 - When the goal is reached, the bar glows and a banner pops on the chat overlay.
-- **Follows** only count where platforms send them to OneFeed (TikTok and Rumble). Twitch, YouTube and Kick don't share follows in chat, so use +1 or "Manual" for those.
+- **Follows** only count where platforms send them to VaultCast (TikTok and Rumble). Twitch, YouTube and Kick don't share follows in chat, so use +1 or "Manual" for those.
 - **Tips** add up Super Chats, Rants and bits (100 bits = $1). TikTok gifts aren't counted as dollars.
 
 **Pinned message**
@@ -270,7 +270,7 @@ data/addons/         saved add-on data (goal count, pinned message)
 
 - **Login says "redirect_uri mismatch"**: the Redirect URL in that platform's app has to match the one in the dashboard exactly (`http://localhost:3000/auth/<platform>/callback`).
 - **The dashboard won't open from your phone or another PC**: that's on purpose, because the dashboard can post to your chats. Set `"allowLan": true` in `config.json` if you really want it.
-- **Port 3000 in use**: OneFeed is probably already open in another window. You can also change `"port"` in `config.json`.
-- **Overlay is blank in OBS**: make sure the OneFeed window is running, then right-click the source and choose *Refresh*.
+- **Port 3000 in use**: VaultCast is probably already open in another window. You can also change `"port"` in `config.json`.
+- **Overlay is blank in OBS**: make sure the VaultCast window is running, then right-click the source and choose *Refresh*.
 - **YouTube says "not live" while you're live**: paste the live video ID into the dashboard.
 - **TikTok won't connect**: it only works while you're LIVE. If it keeps failing, add a free Euler Stream key.

@@ -58,7 +58,7 @@ app.use((req, res, next) => {
   // Only this PC can reach the dashboard (it can post to your chats), unless allowLan is on
   const ip = req.socket.remoteAddress || '';
   if (config.allowLan || ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1') return next();
-  res.status(403).send('OneFeed only accepts connections from this computer (set "allowLan": true in config.json to change that).');
+  res.status(403).send('VaultCast only accepts connections from this computer (set "allowLan": true in config.json to change that).');
 });
 app.use(express.json({ limit: '1mb' }));
 // Pages, scripts and styles are never cached, so OBS browser sources always run the current version
@@ -178,7 +178,7 @@ app.post('/api/sounds/from-url', async (req, res) => {
   try {
     const url = new URL(String(req.body?.url || ''));
     if (!/^https?:$/.test(url.protocol)) throw new Error('Use an http(s) link');
-    const r = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 OneFeed' } });
+    const r = await fetch(url, { redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 VaultCast' } });
     if (!r.ok) throw new Error(`The link answered HTTP ${r.status}`);
     const type = r.headers.get('content-type') || '';
     const extFromUrl = path.extname(url.pathname).toLowerCase();
@@ -250,7 +250,7 @@ await startConnectors();
 
 export const ready = new Promise((resolve, reject) => {
   server.on('error', e => {
-    if (e.code === 'EADDRINUSE') console.error(`\n  Port ${config.port} is already in use — is OneFeed already running? (change "port" in config.json)\n`);
+    if (e.code === 'EADDRINUSE') console.error(`\n  Port ${config.port} is already in use — is VaultCast already running? (change "port" in config.json)\n`);
     else console.error(e);
     if (IS_APP) reject(e); else process.exit(1);
   });
@@ -258,7 +258,7 @@ export const ready = new Promise((resolve, reject) => {
 });
 server.listen(config.port, () => {
   const base = `http://localhost:${config.port}`;
-  console.log('\n  ♛  OneFeed is running — Made by ToadFx');
+  console.log('\n  ♛  VaultCast is running — Made by ToadFx');
   console.log(`     Dashboard:  ${base}/dashboard.html`);
   console.log(`     Overlay:    ${base}/overlay.html   (add this as an OBS Browser Source)\n`);
 });
