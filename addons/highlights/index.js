@@ -4,7 +4,7 @@ export default {
   description: 'Tags first chatters of the stream, and highlights mentions of you and any keywords you set.',
   defaults: {
     firstChatterTag: true,
-    myNames: ['toad', 'toadfx', 'toadfxx'],   // messages mentioning these get highlighted
+    myNames: [],                              // your names: messages mentioning these get highlighted
     keywords: [],                             // extra words that highlight a message
     highlightEvents: true                     // subs, gifts, super chats always highlighted
   },

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!--
+  VaultCast alert box: starter design. Copy this file and make it yours.
+  Upload it in VaultCast: Alerts, then "Your alert boxes", then "HTML design".
+
+  VaultCast fills these in for each alert:
+    {{name}}      who it's from
+    {{kind}}      "New follower", "Gifted subs", "Cheer", ...
+    {{sub}}       the line under the name, e.g. <b>5</b> subs (already formatted)
+    {{amount}}    just the number / money part, e.g. 5, 2,500, $10.00
+    {{unit}}      the words after it, e.g. " subs", " bits"
+    {{message}}   their message, with emotes (empty if none)
+    {{icon}}      link to the platform logo (empty for test alerts)
+    {{platform}}  twitch, youtube, kick, tiktok, rumble
+    {{type}}      follow, sub, member, giftsub, cheer, raid, superchat, rant, gift, like
+    {{group}}     cheer, raid, tip or empty, handy for colors
+    {{duration}}  seconds the alert stays up
+
+  The page is 800 x 450 and see-through.
+  --dur is the alert's length: write animations in percentages of it.
+  <html> gets the classes type-<type>, platform-<platform> and <group>,
+  and "leaving" just before the alert goes away.
+  Put data-fit="600" on an element to shrink its text so it fits in 600px.
+  Images: link them from the web (https://...) or paste them in as data: URLs.
+-->
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&display=swap');
+body{display:flex;justify-content:center;align-items:center;height:450px;font-family:Poppins,system-ui,sans-serif}
+.box{--accent:#7C5CFF;display:flex;align-items:center;gap:20px;padding:22px 30px;min-width:440px;max-width:680px;
+  background:#15131d;color:#fff;border-radius:18px;border-left:8px solid var(--accent);box-shadow:0 18px 50px rgba(0,0,0,.6);
+  animation:pop var(--dur) cubic-bezier(.2,.8,.3,1) both}
+.cheer .box{--accent:#FF2E6E} .raid .box{--accent:#F7C948} .tip .box{--accent:#2EE6A6}
+.icon{width:56px;height:56px;object-fit:contain}
+.kind{font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.name{font-size:42px;font-weight:800;line-height:1.1;white-space:nowrap}
+.sub{font-size:18px;color:#c9c4dc}.sub b{color:var(--accent)}
+.msg{margin-top:6px;font-size:17px;color:#e9e6f5}.msg img{height:1.4em;vertical-align:middle}
+.sub:empty,.msg:empty{display:none}
+@keyframes pop{0%{opacity:0;transform:translateY(40px) scale(.9)}8%{opacity:1;transform:none}92%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-20px)}}
+</style></head>
+<body>
+<div class="box">
+  <img class="icon" alt="" src="{{icon}}">
+  <div>
+    <div class="kind">{{kind}}</div>
+    <div class="name" data-fit="520">{{name}}</div>
+    <div class="sub">{{sub}}</div>
+    <div class="msg">{{message}}</div>
+  </div>
+</div>
+</body></html>

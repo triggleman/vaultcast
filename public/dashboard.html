@@ -117,6 +117,22 @@
   .rc .t { flex:1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rc .t b { color: var(--gold); margin-right: 6px; }
   .rc button { padding: 5px 9px; font-size: 12px; }
+  /* your own alert boxes */
+  .boxitem { display:flex; align-items:center; gap:10px; padding:9px 12px; border:1px solid var(--line); border-radius:10px; margin-top:8px; cursor:pointer; }
+  .boxitem.sel { border-color: var(--gold); }
+  .boxitem b { flex:1; font-size:14px; }
+  .boxitem .tag { font-size:11px; letter-spacing:.08em; text-transform:uppercase; opacity:.7; }
+  .boxitem .inuse { font-size:11px; font-weight:700; color: var(--ok); }
+  #boxEdit { margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+  .boxgrid { display:grid; grid-template-columns: 110px 1fr auto auto; gap:8px 10px; align-items:center; margin-top:8px; }
+  .boxgrid .lbl { font-size:13px; font-weight:600; }
+  .boxgrid .file { font-size:12px; opacity:.75; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .boxgrid input[type=text] { grid-column: 2 / -1; }
+  .boxgrid button { padding:6px 9px; font-size:12px; }
+  .boxstyle { display:grid; grid-template-columns: repeat(auto-fill, minmax(150px,1fr)); gap:10px; margin-top:10px; }
+  .boxstyle label { margin:0 0 4px; font-size:12px; }
+  .boxstyle select, .boxstyle input[type=range] { width:100%; }
+  .boxstyle input[type=color] { width:100%; height:34px; padding:2px; }
   .soundgrid { display:grid; grid-template-columns: auto minmax(140px,1fr) auto 70px 34px auto auto; gap:8px 10px; align-items:center; margin-top:8px; }
   .soundgrid > span.lbl { font-size:13px; font-weight:600; }
   .soundgrid button { padding:7px 9px; font-size:13px; }
@@ -522,15 +538,25 @@ label { font-size:12px; letter-spacing:0; }
         <div class="url"><input type="text" id="u-alerts" readonly><button class="ghost" data-copy="u-alerts">Copy</button></div>
         <div class="row" style="margin-top:10px">
           <label style="margin:0">Theme</label>
-          <select id="alertTheme" style="width:auto">
-            <option value="toadfx">ToadFx Molten Plate (your logo)</option><option value="card">Clean Card</option>
-            <option value="glass">Frosted Glass</option><option value="neon">Neon</option><option value="pill">Pill Banner</option>
-            <option value="esports">Esports Split</option><option value="pop">Pop Bubble</option></select>
+          <select id="alertTheme" style="width:auto"></select>
           <a href="/widgets/alert-gallery.html" target="_blank" style="color:var(--gold);font-size:13px">See all themes →</a>
         </div>
         <div class="btns" style="margin-top:10px" id="alertTests"></div>
 
-        <p class="note">Pick a theme above, and the OBS source switches on its own without a new link. The ToadFx theme uses your crown (<code>public/icons/crown.webp</code>). Add <code>?demo=1</code> to the link to loop sample alerts. Change which alerts show, minimum amounts and duration in Add-ons → Alert Box. Sounds and volume are under Alert sounds below.</p>
+        <p class="note">Pick a theme above, and the OBS source switches on its own without a new link. Add <code>?demo=1</code> to the link to loop sample alerts. Change which alerts show, minimum amounts and duration in Add-ons → Alert Box. Sounds and volume are under Alert sounds.</p>
+      </div>
+      <div class="card" id="boxCard" style="margin-top:16px">
+        <h2>Your alert boxes <small>use your own design</small></h2>
+        <p class="note" style="margin-top:0">Already have alerts? Add an image, GIF or video (WEBM or MP4) and put your text on it, or upload an HTML design file. Sounds still come from Alert sounds.</p>
+        <div id="boxList"></div>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap">
+          <button id="boxNewMedia">+ Image, GIF or video</button>
+          <button class="ghost" id="boxNewHtml">+ HTML design</button>
+          <a href="/widgets/alert-template.html" download="VaultCast-alert-template.html" style="color:var(--gold);font-size:13px">Starter HTML template</a>
+        </div>
+        <div id="boxMsg" class="note" style="margin-top:6px"></div>
+        <div id="boxEdit" hidden></div>
+        <input type="file" id="boxFile" style="display:none">
       </div></div>
         <div><div class="card"><h2>Alert sounds</h2><div id="soundsPanel">
       <div class="row" style="margin-top:0">
@@ -1243,14 +1269,140 @@ $('soundLinkBtn').onclick = async () => {
 function setAlertPreview() {
   let on = true; try { on = localStorage.getItem('vc-preview-sound') !== '0'; } catch {}
   $('previewSound').checked = on;
-  $('alertPreview').src = `/widgets/alerts.html?preview=1${on ? '' : '&sound=0'}`;
+  const t = boxSel ? `&theme=custom:${boxSel}` : '';   // an alert box open for editing shows in the preview
+  const src = `/widgets/alerts.html?preview=1${on ? '' : '&sound=0'}${t}`;
+  if (!$('alertPreview').src.endsWith(src)) $('alertPreview').src = src;
 }
 $('previewSound').onchange = () => { try { localStorage.setItem('vc-preview-sound', $('previewSound').checked ? '1' : '0'); } catch {} setAlertPreview(); };
 function fitAlertPreview() { const f = document.querySelector('.alertprev'); if (f) $('alertPreview').style.transform = `scale(${f.clientWidth / 800})`; }
 addEventListener('resize', fitAlertPreview);
 setAlertPreview(); setTimeout(fitAlertPreview, 50);
 
-function fillAlertTheme() { const a = state.addons.find(x => x.name === 'alerts'); if (a) $('alertTheme').value = a.settings.theme || 'toadfx'; }
+function fillAlertTheme() { renderBoxes(); }
+// ── Your own alert boxes ──
+const BUILTIN_ALERTS = [['card', 'Clean Card'], ['glass', 'Frosted Glass'], ['neon', 'Neon'], ['pill', 'Pill Banner'], ['esports', 'Esports Split'], ['pop', 'Pop Bubble']];
+const BOX_FONTS = ['Poppins', 'Inter', 'Big Shoulders Display', 'Chakra Petch', 'Orbitron', 'Barlow Condensed', 'Impact'];
+const BOX_LAYOUTS = [['below', 'Text under the image'], ['above', 'Text above the image'], ['over', 'Text on top of the image'], ['side', 'Image left, text right']];
+const BOX_ANIMS = [['fade', 'Fade'], ['slide', 'Slide up'], ['zoom', 'Zoom'], ['bounce', 'Bounce'], ['none', 'None']];
+var myBoxes = [], boxSel = null, boxEditorFor = null, boxUpload = null, boxSaveT = null;   // var: setAlertPreview runs before this line
+const mk = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n; };
+function boxMsg(t, bad) { $('boxMsg').textContent = t || ''; $('boxMsg').style.color = bad ? '#ff6b6b' : ''; }
+
+async function renderBoxes(reload = true) {
+  if (reload) { const r = await api('/api/alertboxes').catch(() => null); if (r?.ok) myBoxes = r.boxes; }
+  const cur = alertsAddon()?.settings.theme || 'card';
+  const sel = $('alertTheme'); sel.textContent = '';
+  if (myBoxes.length) sel.append(mk('optgroup', { label: 'Your alert boxes' }, ...myBoxes.map(b => mk('option', { value: 'custom:' + b.id, textContent: b.name }))));
+  sel.append(mk('optgroup', { label: 'Built-in' }, ...BUILTIN_ALERTS.map(([v, n]) => mk('option', { value: v, textContent: n }))));
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : 'card';
+  const list = $('boxList'); list.textContent = '';
+  for (const b of myBoxes) {
+    const item = mk('div', { className: 'boxitem' + (b.id === boxSel ? ' sel' : '') },
+      mk('b', { textContent: b.name }), mk('span', { className: 'tag', textContent: b.kind === 'html' ? 'HTML design' : 'Image / video' }),
+      cur === 'custom:' + b.id ? mk('span', { className: 'inuse', textContent: '✔ In use' }) : null,
+      mk('span', { textContent: b.id === boxSel ? '▴' : '▾' }));
+    item.onclick = () => { boxSel = boxSel === b.id ? null : b.id; renderBoxes(false); setAlertPreview(); };
+    list.append(item);
+  }
+  renderBoxEditor();
+}
+function queueBoxSave(b) {
+  clearTimeout(boxSaveT);
+  boxSaveT = setTimeout(async () => {
+    const r = await api('/api/alertboxes/save', { id: b.id, name: b.name, text: b.text, style: b.style });
+    if (!r.ok) return boxMsg(r.error, true);
+    const i = myBoxes.findIndex(x => x.id === b.id); if (i >= 0) myBoxes[i] = r.box;
+    boxMsg('Saved.'); renderBoxes(false);
+  }, 450);
+}
+function pickBoxFile(id, slot) {
+  boxUpload = { id, slot };
+  $('boxFile').accept = slot === 'html' ? '.html,.htm,text/html' : '.gif,.png,.jpg,.jpeg,.webp,.apng,.avif,.webm,.mp4,image/*,video/webm,video/mp4';
+  $('boxFile').click();
+}
+function renderBoxEditor(force) {
+  const ed = $('boxEdit'), b = myBoxes.find(x => x.id === boxSel);
+  if (!b) { ed.hidden = true; ed.textContent = ''; boxEditorFor = null; return; }
+  if (!force && boxEditorFor === b.id) return;            // don't rebuild under someone's typing
+  boxEditorFor = b.id; ed.hidden = false; ed.textContent = '';
+  const inUse = alertsAddon()?.settings.theme === 'custom:' + b.id;
+
+  const name = mk('input', { type: 'text', value: b.name, maxLength: 40, placeholder: 'Name', style: 'flex:1' });
+  name.oninput = () => { b.name = name.value; queueBoxSave(b); };
+  const use = mk('button', { textContent: inUse ? '✔ In use' : 'Use this', disabled: inUse });
+  use.onclick = async () => { await saveAlertSettings({ theme: 'custom:' + b.id }); renderBoxes(false); renderBoxEditor(true); setTimeout(() => testAlert(), 500); };
+  const test = mk('button', { className: 'ghost', textContent: 'Test' }); test.onclick = () => testAlert();
+  const del = mk('button', { className: 'ghost', textContent: 'Delete' });
+  del.onclick = async () => {
+    if (!confirm(`Delete "${b.name}" and its files?`)) return;
+    const r = await api(`/api/alertboxes/${b.id}/delete`, {}); if (!r.ok) return boxMsg(r.error, true);
+    if (inUse) await saveAlertSettings({ theme: 'card' });
+    boxSel = null; boxMsg('Deleted.'); await renderBoxes(); setAlertPreview();
+  };
+  ed.append(mk('div', { className: 'row', style: 'margin-top:0' }, name, use, test, del));
+  if (!inUse) ed.append(mk('p', { className: 'note', textContent: 'The preview shows this box while it\'s open here. Press "Use this" to put it in OBS.' }));
+
+  if (b.kind === 'html') {
+    const up = mk('button', { textContent: b.html ? 'Replace design file' : 'Upload .html file' }); up.onclick = () => pickBoxFile(b.id, 'html');
+    ed.append(mk('div', { className: 'row' }, mk('span', { style: 'flex:1;font-size:13px', textContent: b.html ? '✔ Design file uploaded' : 'No design file yet' }), up));
+    ed.append(mk('p', { className: 'note', innerHTML: 'One .html file, 800 × 450 and see-through. VaultCast fills in <code>{{name}}</code> <code>{{kind}}</code> <code>{{sub}}</code> <code>{{message}}</code> <code>{{icon}}</code> <code>{{amount}}</code> <code>{{type}}</code> <code>{{platform}}</code> for each alert. The starter template explains them all. Designs run sealed off: they can show images and fonts from the web but can\'t talk to the app or other sites.' }));
+    return;
+  }
+
+  // image / GIF / video
+  ed.append(mk('p', { className: 'note', innerHTML: 'Use one file for every alert, or a different one per alert. In the text, <code>{name}</code> is who it\'s from and <code>{amount}</code> is the number (subs, bits, $). Clear the text to show only the image.' }));
+  const grid = mk('div', { className: 'boxgrid' });
+  for (const [slot, label] of [['all', 'All alerts'], ...SOUND_TYPES]) {
+    const m = b.media?.[slot];
+    const up = mk('button', { textContent: m ? 'Replace' : 'Upload' }); up.onclick = () => pickBoxFile(b.id, slot);
+    let rm = mk('span');
+    if (m) { rm = mk('button', { className: 'ghost', textContent: '✕', title: 'Remove this file' });
+      rm.onclick = async () => { const r = await api(`/api/alertboxes/${b.id}/remove-file`, { slot }); if (r.ok) { Object.assign(b, r.box); renderBoxEditor(true); } }; }
+    grid.append(mk('span', { className: 'lbl', textContent: label }),
+      mk('span', { className: 'file', textContent: m ? `✔ ${m.type}` : slot === 'all' ? 'nothing yet' : (b.media?.all ? 'uses All alerts' : 'text only') }), up, rm);
+    if (slot !== 'all') {
+      const t = mk('input', { type: 'text', value: b.text?.[slot] ?? '', maxLength: 120 });
+      t.oninput = () => { b.text[slot] = t.value; queueBoxSave(b); };
+      grid.append(t);
+    }
+  }
+  ed.append(grid);
+
+  const st = b.style, ctl = (label, input) => mk('div', {}, mk('label', { textContent: label }), input);
+  const set = (k, v) => { st[k] = v; queueBoxSave(b); };
+  const select = (k, opts) => { const s = mk('select', {}, ...opts.map(([v, n]) => mk('option', { value: v, textContent: n }))); s.value = st[k]; s.onchange = () => set(k, s.value); return s; };
+  const range = (k, lo, hi) => { const r = mk('input', { type: 'range', min: lo, max: hi, value: st[k] }); r.oninput = () => set(k, Number(r.value)); return r; };
+  const color = k => { const c = mk('input', { type: 'color', value: st[k] }); c.oninput = () => set(k, c.value); return c; };
+  const toggle = (k, label) => { const c = mk('input', { type: 'checkbox', checked: !!st[k] }); c.onchange = () => set(k, c.checked); return mk('span', { className: 'toggle', style: 'margin:0' }, c, ' ' + label); };
+  ed.append(mk('div', { className: 'boxstyle' },
+    ctl('Layout', select('layout', BOX_LAYOUTS)), ctl('Animation', select('anim', BOX_ANIMS)),
+    ctl('Image size', range('width', 120, 800)), ctl('Font', select('font', BOX_FONTS.map(f => [f, f]))),
+    ctl('Text size', range('size', 18, 90)), ctl('Text color', color('color')), ctl('Name & amount color', color('nameColor'))));
+  ed.append(mk('div', { className: 'row', style: 'flex-wrap:wrap;gap:14px' },
+    toggle('shadow', 'Text shadow'), toggle('showMessage', 'Show their message'), toggle('videoSound', "Play the video's own sound")));
+}
+
+$('boxFile').onchange = async () => {
+  const f = $('boxFile').files[0]; $('boxFile').value = ''; const t = boxUpload; boxUpload = null;
+  if (!f || !t) return;
+  const max = t.slot === 'html' ? 5 : 60;
+  if (f.size > max * 1024 * 1024) return boxMsg(`That file is bigger than ${max} MB.`, true);
+  boxMsg('Uploading…');
+  const r = await fetch(`/api/alertboxes/${t.id}/upload?slot=${t.slot}&name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f }).then(r => r.json()).catch(e => ({ error: e.message }));
+  if (!r.ok) return boxMsg(r.error || 'Upload failed', true);
+  const i = myBoxes.findIndex(x => x.id === t.id); if (i >= 0) myBoxes[i] = r.box;
+  boxMsg('Uploaded.'); renderBoxEditor(true);
+  setTimeout(() => testAlert(['all', 'html'].includes(t.slot) ? undefined : t.slot), 600);
+};
+async function newBox(kind) {
+  const r = await api('/api/alertboxes/save', { kind, name: kind === 'html' ? 'My HTML alerts' : 'My alerts' });
+  if (!r.ok) return boxMsg(r.error, true);
+  myBoxes.push(r.box); boxSel = r.box.id; renderBoxes(false); setAlertPreview();
+  pickBoxFile(r.box.id, kind === 'html' ? 'html' : 'all');
+}
+$('boxNewMedia').onclick = () => newBox('media');
+$('boxNewHtml').onclick = () => newBox('html');
+
 function fillGoalForm() {
   const g = goalAddon(); if (!g) return;
   $('g-title').value = g.settings.title; $('g-type').value = g.settings.type; $('g-target').value = g.settings.target;
@@ -1971,6 +2123,10 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.7.0', date: 'December 12, 2026', title: 'Your own alert boxes', sub: 'Bring your own alerts: images, GIFs, videos or a full HTML design.', items: [
+    ['🖼', 'Image, GIF or video', 'Upload one file for every alert or one per alert type, then set the text, font, colors, layout and animation.'],
+    ['</>', 'HTML designs', 'Upload a custom .html alert. The starter template shows how, and designs run sealed off from the app.'],
+    ['★', 'New default', 'Alerts start on Clean Card. The 6 built-in looks are still there.'] ] },
   { v: '1.6.6', date: 'December 12, 2026', title: 'Smoother wave', sub: 'The Now playing wave is slow and smooth now.', items: [
     ['〰', 'Slow & smooth', 'Longer, gentler waves that roll slowly, and ease in and out when you play or pause.'] ] },
   { v: '1.6.5', date: 'December 12, 2026', title: 'Wave time bar', sub: 'A wavy, moving time bar for Now playing.', items: [

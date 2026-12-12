@@ -11,6 +11,7 @@ import { Moderation } from './src/moderation.js';
 import { startViewerPolling } from './src/viewers.js';
 import { importCommands } from './src/importers.js';
 import { NowPlaying } from './src/nowplaying.js';
+import { AlertBoxes, MAX_MEDIA } from './src/alertboxes.js';
 import { FileStore } from './src/accounts/store.js';
 import twitch from './src/connectors/twitch.js';
 import youtube from './src/connectors/youtube.js';
@@ -77,6 +78,8 @@ app.use((req, res, next) => {
   next();
 });
 app.use('/sounds/custom', express.static(IS_APP ? path.join(DATA_DIR, 'sounds') : path.join(ROOT, 'public', 'sounds', 'custom')));
+const ALERTBOX_DIR = IS_APP ? path.join(DATA_DIR, 'alertboxes') : path.join(ROOT, 'data', 'alertboxes');
+app.use('/alertboxes', express.static(ALERTBOX_DIR, { setHeaders: res => res.set('Cache-Control', 'no-store') }));
 app.use(express.static(path.join(ROOT, 'public')));
 app.get('/', (req, res) => res.redirect('/dashboard.html'));
 
@@ -307,6 +310,17 @@ app.post('/api/sounds/delete', (req, res) => {
   fs.unlinkSync(full);
   res.json({ ok: true });
 });
+
+// ----- your own alert boxes -----
+const alertBoxes = new AlertBoxes(ALERTBOX_DIR);
+const boxChanged = (id, gone = false) => hub.broadcast('alertboxes', { id, gone });
+const boxApi = fn => (req, res) => { try { res.json({ ok: true, ...(fn(req) || {}) }); } catch (e) { res.status(400).json({ ok: false, error: e.message }); } };
+app.get('/api/alertboxes', boxApi(() => ({ boxes: alertBoxes.list() })));
+app.post('/api/alertboxes/save', boxApi(req => { const box = alertBoxes.save(req.body); boxChanged(box.id); return { box }; }));
+app.post('/api/alertboxes/:id/upload', express.raw({ type: '*/*', limit: MAX_MEDIA }),
+  boxApi(req => { const box = alertBoxes.upload(req.params.id, String(req.query.slot), String(req.query.name || ''), req.body); boxChanged(box.id); return { box }; }));
+app.post('/api/alertboxes/:id/remove-file', boxApi(req => { const box = alertBoxes.removeFile(req.params.id, String(req.body?.slot)); boxChanged(box.id); return { box }; }));
+app.post('/api/alertboxes/:id/delete', boxApi(req => { alertBoxes.remove(req.params.id); boxChanged(req.params.id, true); }));
 
 // ----- testing -----
 app.post('/api/test', (req, res) => {

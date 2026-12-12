@@ -29,14 +29,13 @@
 <div class="grid" id="grid"></div>
 <script>
 const THEMES = [
-  ['toadfx', 'ToadFx Molten Plate', 'YOUR LOGO'],
   ['card', 'Clean Card'], ['glass', 'Frosted Glass'], ['neon', 'Neon'],
   ['pill', 'Pill Banner'], ['esports', 'Esports Split'], ['pop', 'Pop Bubble']
 ];
 const grid = document.getElementById('grid');
 async function current() {
   const s = await (await fetch('/api/state')).json();
-  return s.addons.find(a => a.name === 'alerts')?.settings?.theme || 'toadfx';
+  return s.addons.find(a => a.name === 'alerts')?.settings?.theme || 'card';
 }
 async function use(id) {
   const s = await (await fetch('/api/state')).json();
@@ -47,18 +46,27 @@ async function use(id) {
   mark(id);
 }
 function mark(id) { document.querySelectorAll('[data-use]').forEach(b => { const on = b.dataset.use === id; b.classList.toggle('on', on); b.textContent = on ? '✔ In use' : 'Use this'; }); }
-for (const [id, name, tag] of THEMES) {
+async function build() {
+  try {   // your own uploaded alert boxes come first
+    const r = await (await fetch('/api/alertboxes')).json();
+    THEMES.unshift(...(r.boxes || []).map(b => ['custom:' + b.id, b.name, 'YOURS']));
+  } catch {}
+  for (const [id, name, tag] of THEMES) tile(id, name, tag);
+  fit(); mark(await current());
+}
+function tile(id, name, tag) {
   const t = document.createElement('div'); t.className = 'tile';
-  t.innerHTML = `<header><h2></h2><button data-use="${id}">Use this</button></header><div class="frame"><iframe loading="lazy"></iframe></div>`;
+  t.innerHTML = `<header><h2></h2><button>Use this</button></header><div class="frame"><iframe loading="lazy"></iframe></div>`;
   t.querySelector('h2').textContent = name;
   if (tag) { const sm = document.createElement('small'); sm.textContent = tag; t.querySelector('h2').append(sm); }
-  t.querySelector('iframe').src = `/widgets/alerts.html?demo=1&sound=0&theme=${id}`;
+  t.querySelector('iframe').src = `/widgets/alerts.html?demo=1&sound=0&theme=${encodeURIComponent(id)}`;
+  t.querySelector('button').dataset.use = id;
   t.querySelector('button').onclick = () => use(id);
   grid.append(t);
 }
 function fit() { document.querySelectorAll('.frame').forEach(f => { f.querySelector('iframe').style.transform = `scale(${f.clientWidth / 800})`; }); }
-addEventListener('resize', fit); fit();
-current().then(mark);
+addEventListener('resize', fit);
+build();
 </script>
 </body>
 </html>

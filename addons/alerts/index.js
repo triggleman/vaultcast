@@ -15,7 +15,7 @@ export default {
   name: 'Alert Box',
   description: 'Big on-screen alerts with sound for subs, gifts, Rants, Super Chats, cheers, raids and follows from every platform.',
   defaults: {
-    theme: 'toadfx',            // toadfx · card · glass · neon · pill · esports · pop
+    theme: 'card',              // card · glass · neon · pill · esports · pop, or custom:<id> for one you uploaded
     // Sound per alert type: a library name (chime · levelup · giftshower · coins · raidhorn · chaching · bubblepop),
     // 'custom:<file>' for one you uploaded or linked (public/sounds/custom), or 'none'.
     // The pick here always wins; public/sounds/<type>.mp3 is only a fallback.
@@ -57,8 +57,8 @@ export default {
       send(msg);
     });
 
-    const THEMES = ['toadfx', 'card', 'glass', 'neon', 'pill', 'esports', 'pop'];
-    ctx.setState({ theme: THEMES.includes(s.theme) ? s.theme : 'toadfx', sounds: s.sounds || {},
+    const THEMES = ['card', 'glass', 'neon', 'pill', 'esports', 'pop'];
+    ctx.setState({ theme: THEMES.includes(s.theme) || /^custom:[a-z0-9-]{4,40}$/.test(s.theme || '') ? s.theme : 'card', sounds: s.sounds || {},
       volume: Number(s.volume ?? 70), soundVolumes: s.soundVolumes || {} });
 
     ctx.action('test', ({ type }) => {

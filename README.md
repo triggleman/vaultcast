@@ -176,18 +176,18 @@ Each widget is its own Browser Source, so you can place and size it anywhere in 
 
 **Alert box**
 
-- **Themes:** there are 7 alert looks. Pick one under Widgets → Alert box, or open `/widgets/alert-gallery.html` to see them all playing and click "Use this". Your OBS source keeps the same link, and its theme switches on its own.
-  - `toadfx`: ToadFx Molten Plate, with your crown logo
-  - `card`: Clean Card, a white card with a timer bar
+- **Themes:** there are 6 built-in alert looks. Pick one under Alerts → Alert box, or open `/widgets/alert-gallery.html` to see them all playing and click "Use this". Your OBS source keeps the same link, and its theme switches on its own.
+  - `card`: Clean Card, a white card with a timer bar (the default)
   - `glass`: Frosted Glass, a see-through blurred panel
   - `neon`: Neon, glowing outline in the platform's color
   - `pill`: Pill Banner, a slim capsule that slides across
   - `esports`: Esports Split, a skewed two-tone wipe
   - `pop`: Pop Bubble, a bouncy rounded card with confetti
   - Add `?theme=neon` (or any name above) to a link to lock that source to one theme, e.g. a second alert box for a different scene.
-  - Theme files: `public/widgets/alert-themes.css`. To add your own, copy one of the `.t-…` blocks, then add the name in `alerts.html` → `THEMES`. Themes marked `logo: true` are where a paid custom-logo feature could plug in later.
-- The ToadFx theme is the molten-gold plate. A seam opens, the plate drops down, your crown (`public/icons/crown.webp`) pours in, and then the name rises. Cheers use a pink accent, raids white, and Super Chats/Rants green.
-- To swap the crown for another logo, replace `public/icons/crown.webp`.
+- **Your own alert boxes:** under Alerts → Your alert boxes, add either:
+  - **an image, GIF or video** (WEBM or MP4). Use one file for every alert or a different one per alert type, and set the text (`{name}`, `{amount}`), font, colors, layout and animation.
+  - **an HTML design file**: one `.html` page, 800 × 450 and see-through. VaultCast fills in `{{name}}`, `{{kind}}`, `{{sub}}`, `{{message}}`, `{{icon}}` and more for each alert. Download the starter from the dashboard (`/widgets/alert-template.html`); it explains every placeholder. Designs run sealed off in their own frame, so they can't talk to the app or other sites.
+  - Uploaded boxes are kept in your VaultCast data folder (`alertboxes/`) and show up in the theme list as `custom:<id>`.
 - Add `?demo=1` to the URL to loop through sample alerts. The older card style is still at `/widgets/alerts-classic.html`.
 
 - Test every alert type with the buttons in the dashboard.

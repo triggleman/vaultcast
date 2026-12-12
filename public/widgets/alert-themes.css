@@ -3,123 +3,35 @@
 
 
 /* ============================================================
-   THEME: toadfx — ToadFx alert — molten gold plate  (Made by ToadFx)
-   Timeline: seam wipes out, plate opens, crown drops and pours,
-   text rises, hold, collapse. Length = alert duration (default 7s).
-
-   URL options: ?scale=1.2  ?sound=0  ?volume=0.6  ?logo=0 (hide platform icon)
-   Custom sounds: public/sounds/<type>.mp3 or alert.mp3
-   Swap the crown: replace public/icons/crown.webp
+   YOUR OWN ALERT BOXES — an image / GIF / video with text (.cx),
+   or an HTML design file running in its own frame (.cx-frame).
    ============================================================ */
-
-.tfx{
-  --gold:#F7C948; --gold-hi:#FFEDB0; --gold-deep:#8A5D0F;
-  --accent:var(--gold); --dur:7s;
-  --disp:"Big Shoulders Display","Big Shoulders","Archivo Black","Arial Narrow",sans-serif;
-  --hud:"Chakra Petch","Segoe UI",system-ui,sans-serif;
-  position:relative;width:760px;margin:0 auto;padding-top:100px;
-  font-family:var(--hud);color:#F3F1EA;text-align:center;
-}
-
-/* the seam that opens first */
-.tfx-seam{position:relative;z-index:2;height:3px;
-  background:linear-gradient(90deg,transparent,var(--gold-deep) 8%,var(--gold) 30%,
-    var(--gold-hi) 50%,var(--gold) 70%,var(--gold-deep) 92%,transparent);
-  filter:drop-shadow(0 0 12px rgba(247,201,72,.7));
-  transform:scaleX(0);transform-origin:50% 50%;
-  animation:tfx-seam var(--dur) ease-out both}
-@keyframes tfx-seam{
-  0%{transform:scaleX(0);opacity:0}
-  7%{transform:scaleX(1);opacity:1}
-  92%{transform:scaleX(1);opacity:1}
-  100%{transform:scaleX(0);opacity:0}
-}
-
-/* the plate */
-.tfx-plate{position:relative;z-index:1;padding:34px 40px 30px;
-  background:linear-gradient(180deg,rgba(30,25,15,.97),rgba(14,12,8,.96));
-  border:1px solid rgba(247,201,72,.3);border-top:0;
-  box-shadow:0 22px 60px rgba(0,0,0,.75);
-  clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,20px 100%,0 calc(100% - 20px));
-  transform:scaleY(0);transform-origin:50% 0;
-  animation:tfx-plate var(--dur) cubic-bezier(.2,.8,.3,1) both}
-@keyframes tfx-plate{
-  0%,5%{transform:scaleY(0)}
-  14%{transform:scaleY(1)}
-  90%{transform:scaleY(1)}
-  100%{transform:scaleY(0)}
-}
-
-/* crown, dropping in from above */
-.tfx-crest{position:absolute;left:50%;top:0;width:106px;margin-left:-53px;z-index:3;
-  filter:drop-shadow(0 10px 26px rgba(0,0,0,.9)) drop-shadow(0 0 34px rgba(247,201,72,.3));
-  animation:tfx-crest var(--dur) cubic-bezier(.3,1.5,.5,1) both}
-.tfx-crest img{display:block;width:100%}
-@keyframes tfx-crest{
-  0%,9%{transform:translateY(-60px) scale(.7);opacity:0}
-  20%{transform:translateY(0) scale(1);opacity:1}
-  88%{transform:translateY(0) scale(1);opacity:1}
-  100%{transform:translateY(-30px) scale(.85);opacity:0}
-}
-
-/* gold pouring off the seam */
-.tfx-drip{position:absolute;top:101px;width:9px;height:15px;z-index:2;
-  background:linear-gradient(180deg,var(--gold-hi),var(--gold) 40%,var(--gold-deep));
-  border-radius:46% 46% 50% 50%/34% 34% 62% 62%;
-  filter:drop-shadow(0 0 7px rgba(247,201,72,.6));
-  transform-origin:50% 0;opacity:0;
-  animation:tfx-drip 2.6s cubic-bezier(.45,0,.75,.35) infinite}
-@keyframes tfx-drip{
-  0%{transform:translateY(-6px) scale(.35,.25);opacity:0}
-  12%{transform:translateY(0) scale(1,1);opacity:1}
-  24%{transform:translateY(8px) scale(.85,1.8);opacity:1}
-  60%{transform:translateY(60px) scale(.72,1.05);opacity:.8}
-  85%,100%{transform:translateY(96px) scale(.6,.9);opacity:0}
-}
-.tfx.leaving .tfx-drip{animation:none;opacity:0}
-
-/* copy */
-.tfx-kind{font-size:17px;font-weight:700;letter-spacing:.44em;text-transform:uppercase;
-  color:var(--accent);text-shadow:0 0 18px rgba(247,201,72,.4);
-  display:flex;align-items:center;justify-content:center;gap:12px;
-  animation:tfx-rise var(--dur) ease-out both;animation-delay:.1s}
-.tfx-kind img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7))}
-body.nologo .tfx-kind img{display:none}
-.tfx-who{font-family:var(--disp);font-weight:900;font-size:78px;line-height:.94;
-  letter-spacing:.01em;text-transform:uppercase;margin-top:10px;
-  word-break:break-word;
-  background:linear-gradient(180deg,#fff 0%,#F2EEE3 42%,#9D988B 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  animation:tfx-rise var(--dur) ease-out both;animation-delay:.18s}
-.tfx-who{white-space:nowrap}
-.tfx-sub{margin-top:12px;font-size:23px;font-weight:500;letter-spacing:.2em;
-  text-transform:uppercase;color:#A8A294;
-  animation:tfx-rise var(--dur) ease-out both;animation-delay:.26s}
-.tfx-sub b{color:var(--accent);font-weight:700}
-.tfx-sub:empty{display:none}
-.tfx-msg{margin:14px auto 0;max-width:620px;font-size:20px;font-weight:500;line-height:1.35;color:#DCD6C6;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  animation:tfx-rise var(--dur) ease-out both;animation-delay:.34s}
-.tfx-msg img{height:1.4em;vertical-align:middle}
-.tfx-msg:empty{display:none}
-@keyframes tfx-rise{
-  0%,12%{opacity:0;transform:translateY(16px)}
-  22%{opacity:1;transform:translateY(0)}
-  84%{opacity:1;transform:translateY(0)}
-  92%,100%{opacity:0;transform:translateY(-10px)}
-}
-
-/* per-type accent — everything else stays identical */
-.tfx.cheer{--accent:#FF2E6E}
-.tfx.cheer .tfx-kind{text-shadow:0 0 18px rgba(255,46,110,.45)}
-.tfx.raid{--accent:#FFFFFF}
-.tfx.tip{--accent:#6BE3B8}
-.tfx.tip .tfx-kind{text-shadow:0 0 18px rgba(107,227,184,.4)}
-
-@media (prefers-reduced-motion:reduce){
-  .tfx-seam,.tfx-plate,.tfx-crest,.tfx-kind,.tfx-who,.tfx-sub,.tfx-msg{animation-duration:.01s}
-  .tfx-drip{animation:none;opacity:1}
-}
+.cx{--dur:7s;position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;
+  max-width:780px;text-align:center;color:var(--tc,#fff);box-sizing:border-box}
+.cx.lay-above{flex-direction:column-reverse}
+.cx.lay-side{flex-direction:row;text-align:left;gap:24px}
+.cx.lay-side .cx-words{max-width:420px}
+.cx.lay-over{display:grid;place-items:center}
+.cx.lay-over > *{grid-area:1/1}
+.cx.lay-over .cx-words{position:relative;z-index:1;padding:0 24px}
+.cx-media{width:var(--w,360px);max-width:780px;flex:none}
+.cx-media img,.cx-media video{display:block;width:100%;height:auto;max-height:430px;object-fit:contain}
+.cx-text{font-size:var(--fs,40px);font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+.cx-name,.cx-amt{color:var(--nc,#F7C948)}
+.cx-msg{margin:8px auto 0;max-width:620px;font-size:calc(var(--fs,40px) * .5);font-weight:500;line-height:1.35;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cx-msg img{height:1.4em;vertical-align:middle}
+.cx:not(.noshadow) .cx-words{text-shadow:0 2px 0 #000,0 0 3px #000,0 3px 14px rgba(0,0,0,.8)}
+.cx.anim-fade{animation:cx-fade var(--dur) ease both}
+.cx.anim-slide{animation:cx-slide var(--dur) cubic-bezier(.2,.8,.3,1) both}
+.cx.anim-zoom{animation:cx-zoom var(--dur) cubic-bezier(.2,.8,.3,1) both}
+.cx.anim-bounce{animation:cx-bounce var(--dur) ease-out both}
+@keyframes cx-fade{0%{opacity:0}6%{opacity:1}92%{opacity:1}100%{opacity:0}}
+@keyframes cx-slide{0%{opacity:0;transform:translateY(60px)}8%{opacity:1;transform:none}92%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-30px)}}
+@keyframes cx-zoom{0%{opacity:0;transform:scale(.55)}8%{opacity:1;transform:none}92%{opacity:1;transform:none}100%{opacity:0;transform:scale(.85)}}
+@keyframes cx-bounce{0%{opacity:0;transform:scale(.3)}6%{opacity:1;transform:scale(1.08)}9%{transform:scale(.96)}12%{transform:none}92%{opacity:1;transform:none}100%{opacity:0;transform:scale(.6)}}
+.cx-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color-scheme:normal}
+@media (prefers-reduced-motion:reduce){.cx{animation-duration:.01s}}
 
 /* ============================================================
    CLEAN THEMES — no logo. Shared markup:
