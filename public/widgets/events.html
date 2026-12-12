@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/widgets/vault.css">
 <!-- Recent follows, subs, gifts, raids and tips from every platform.
-     Options: ?style=list|cards|ticker  ?max=6  ?color=%23ff4d8d  ?scale=1.2  ?demo=1 -->
+     Options: ?style=list|cards|ticker|latest  ?types=follow,sub  ?max=6  ?color=%23ff4d8d  ?scale=1.2  ?demo=1 -->
 <style>
   :root { --accent: var(--gold); }
   #ev { position: absolute; inset: calc(8px * var(--scale)); display: flex; flex-direction: column; gap: calc(6px * var(--scale)); }
@@ -25,6 +25,19 @@
   .s-ticker .track { display: flex; gap: calc(36px * var(--scale)); white-space: nowrap; padding-left: 100%; animation: scroll var(--dur, 30s) linear infinite; }
   .s-ticker .e { font-size: calc(17px * var(--scale)); animation: none; }
   .s-ticker .e .n { max-width: none; }
+  /* latest: just the newest one, replaced when the next one happens */
+  .s-latest .lt { display: inline-flex; align-items: center; gap: calc(14px * var(--scale)); background: rgba(12,12,15,.85); border: 1px solid rgba(255,255,255,.12);
+    border-left: 4px solid var(--accent); border-radius: 12px; padding: calc(10px * var(--scale)) calc(20px * var(--scale)) calc(10px * var(--scale)) calc(14px * var(--scale));
+    box-shadow: 0 6px 18px rgba(0,0,0,.45); max-width: 100%; }
+  .s-latest .lt img { width: calc(34px * var(--scale)); height: calc(34px * var(--scale)); object-fit: contain; flex: none; }
+  .s-latest .lt small { display: block; font: 700 calc(13px * var(--scale)) 'Chakra Petch', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .s-latest .lt b { display: block; font: 900 calc(28px * var(--scale))/1.1 'Big Shoulders Display', sans-serif; letter-spacing: .03em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-latest .lt span { display: block; font-size: calc(15px * var(--scale)); color: rgba(255,255,255,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-latest .lt.new { animation: swapIn .6s cubic-bezier(.2,.9,.25,1.2) both; }
+  .s-latest .lt.old { position: absolute; animation: swapOut .35s ease-in both; }
+  .s-latest .waiting { color: rgba(255,255,255,.55); font-size: calc(15px * var(--scale)); }
+  @keyframes swapIn { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes swapOut { to { opacity: 0; transform: translateY(-14px); } }
   @keyframes scroll { to { transform: translateX(-100%); } }
   @keyframes in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
 </style>
@@ -34,7 +47,21 @@
 <script type="module">
 import { connect, q } from '/widgets/common.js';
 const box = document.getElementById('ev');
-const STYLES = ['list', 'cards', 'ticker'];
+const STYLES = ['list', 'cards', 'ticker', 'latest'];
+const LATEST = { follow: 'Latest follower', sub: 'Latest subscriber', member: 'Latest member', giftsub: 'Latest gifted subs', cheer: 'Latest bits',
+  superchat: 'Latest Super Chat', rant: 'Latest Rant', gift: 'Latest gift', raid: 'Latest raid', like: 'Latest likes' };
+let shownId = null;
+function latest(e) {
+  const card = document.createElement('div'); card.className = 'lt';
+  const img = document.createElement('img'); img.src = `/icons/${e.platform}.png`; img.alt = ''; img.onerror = () => img.remove();
+  const txt = document.createElement('div');
+  const sm = document.createElement('small'); sm.textContent = LATEST[e.type] || 'Latest';
+  const b = document.createElement('b'); b.textContent = e.name;
+  txt.append(sm, b);
+  if (e.type !== 'follow' && e.label) { const s = document.createElement('span'); s.textContent = e.label; txt.append(s); }
+  card.append(img, txt);
+  return card;
+}
 const color = /^#[0-9a-f]{3,8}$/i.test(q.get('color') || '') ? q.get('color') : null;
 if (color) document.documentElement.style.setProperty('--accent', color);
 
@@ -45,6 +72,20 @@ function render(st) {
   const types = (q.get('types') || '').split(',').map(s => s.trim()).filter(Boolean);
   const shown = e => types.length ? types.includes(e.type) : (st.show?.[e.type] !== false);
   const events = (st.events || []).filter(shown).slice(0, style === 'ticker' ? 15 : max);
+  if (style === 'latest') {
+    if (!box.classList.contains('s-latest')) { box.textContent = ''; shownId = null; }   // switching from another style
+    box.className = 's-latest';
+    const e = (st.events || []).filter(shown)[0];
+    if (!e) { if (!box.querySelector('.waiting')) { box.textContent = ''; const wt = document.createElement('div'); wt.className = 'waiting'; wt.textContent = ''; box.append(wt); } shownId = null; return; }
+    if (e.id === shownId && box.querySelector('.lt')) return;          // same one: leave it on screen
+    box.querySelector('.waiting')?.remove();
+    const prev = box.querySelector('.lt:not(.old)');
+    if (prev) { prev.classList.add('old'); setTimeout(() => prev.remove(), 400); }
+    const card = latest(e); card.classList.add('new');
+    box.append(card); shownId = e.id;
+    return;
+  }
+  shownId = null;
   box.className = 's-' + style; box.textContent = '';
   const holder = style === 'ticker' ? Object.assign(document.createElement('div'), { className: 'track' }) : box;
   for (const e of events) {
@@ -56,7 +97,15 @@ function render(st) {
   }
   if (style === 'ticker') { box.append(holder); holder.style.setProperty('--dur', Math.max(15, events.length * 5) + 's'); }
 }
-if (q.get('demo') === '1') {
+if (q.get('demo') === '1' && q.get('style') === 'latest') {
+  const types = (q.get('types') || '').split(',').filter(Boolean);
+  const S = [{ id: 1, platform: 'tiktok', type: 'follow', name: 'jess.plays', label: 'followed' }, { id: 2, platform: 'twitch', type: 'follow', name: 'PixelDrifter', label: 'followed' },
+    { id: 3, platform: 'twitch', type: 'sub', name: 'ShadowStep', label: 'subscribed · 7 months' }, { id: 4, platform: 'kick', type: 'giftsub', name: 'cashout_carl', label: 'gifted 5 subs' },
+    { id: 5, platform: 'youtube', type: 'superchat', name: 'Dana R', label: 'Super Chat $5.00' }, { id: 6, platform: 'rumble', type: 'follow', name: 'QuietRiot', label: 'followed' }]
+    .filter(e => !types.length || types.includes(e.type));
+  let i = 0; const tick = () => { const e = S[i++ % S.length]; render({ style: 'latest', events: e ? [{ ...e, id: e.id + '-' + i }] : [] }); };
+  tick(); setInterval(tick, 2200);
+} else if (q.get('demo') === '1') {
   render({ style: q.get('style'), events: [
     { platform: 'twitch', name: 'ShadowStep', label: 'subscribed · 7 months' }, { platform: 'kick', name: 'cashout_carl', label: 'gifted 5 subs' },
     { platform: 'youtube', name: 'Dana R', label: 'Super Chat $5.00' }, { platform: 'tiktok', name: 'jess.plays', label: 'followed' },
