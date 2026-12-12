@@ -23,7 +23,8 @@ export default {
     const s = ctx.settings;
     const data = ctx.store.get();
     data.events ??= [];
-    const publish = () => ctx.setState({ events: data.events.slice(0, s.keep), style: s.style, max: s.max });
+    // Every kind is kept (except likes, which can flood); `show` decides what the dashboard and OBS widget display
+    const publish = () => ctx.setState({ events: data.events.slice(0, s.keep), style: s.style, max: s.max, show: s.show });
     const add = e => {
       data.events.unshift({ id: e.id || Math.random().toString(36).slice(2), ts: Date.now(), ...e });
       data.events.length = Math.min(data.events.length, s.keep);
@@ -33,7 +34,7 @@ export default {
     ctx.onFinal(msg => {
       if (msg.kind !== 'event' || !msg.event || msg.test || msg.platform === 'system') return;
       const type = msg.event.type;
-      if (s.show[type] === false || (s.show[type] === undefined && type === 'like')) return;
+      if (type === 'like' && !s.show.like) return;
       add({ id: msg.id, platform: msg.platform, type, name: msg.user?.name || 'someone', avatar: msg.user?.avatar || null,
         label: msg.event.label || type, amount: msg.event.amount ?? null, text: msg.text || '' });
     });

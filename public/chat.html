@@ -113,7 +113,7 @@ function renderPf() {
     const b = document.createElement('button'); b.title = `${label}: click to show/hide`;
     b.className = (hidden.has(p) ? 'off ' : '') + (status[p]?.state === 'connected' ? 'live' : '');
     const img = document.createElement('img'); img.src = `/icons/${p}.png`; img.alt = label;
-    const n = document.createElement('b'); n.textContent = viewers[p] != null ? Number(viewers[p]).toLocaleString() : status[p]?.state === 'connected' ? 'live' : '–';
+    const n = document.createElement('b'); n.textContent = viewers[p] != null ? Number(viewers[p]).toLocaleString() : status[p]?.state === 'connected' ? 'chat' : '–';
     n.title = 'Viewers';
     b.append(img, n);
     b.onclick = () => { hidden.has(p) ? hidden.delete(p) : hidden.add(p); localStorage.setItem('vc-chat-hidden', JSON.stringify([...hidden])); renderPf(); applyFilter(); };

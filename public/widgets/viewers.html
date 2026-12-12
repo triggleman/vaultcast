@@ -24,13 +24,21 @@
 <script type="module">
 import { connect, q } from '/widgets/common.js';
 const box = document.getElementById('v');
-const ORDER = ['twitch', 'youtube', 'kick', 'tiktok', 'rumble'];
-const style = ['row', 'stack', 'pills'].includes(q.get('style')) ? q.get('style') : 'row';
-const showOff = q.get('show') === 'offline';
-box.className = 's-' + style;
+const ALL = ['twitch', 'youtube', 'kick', 'tiktok', 'rumble'];
+// Settings come from the dashboard (live). Link options override them: ?platforms=tiktok,twitch ?style= ?show=offline
+let opts = { order: ALL, hidden: [], style: 'row', showOffline: false }, last = {};
+function settings() {
+  const fromUrl = (q.get('platforms') || '').split(',').map(s => s.trim().toLowerCase()).filter(p => ALL.includes(p));
+  const order = fromUrl.length ? fromUrl : opts.order.filter(p => !opts.hidden.includes(p));
+  const style = ['row', 'stack', 'pills'].includes(q.get('style')) ? q.get('style') : ['row', 'stack', 'pills'].includes(opts.style) ? opts.style : 'row';
+  return { order, style, showOff: q.get('show') === 'offline' || !!opts.showOffline };
+}
 function render(v) {
+  last = v || {};
+  const { order, style, showOff } = settings();
+  box.className = 's-' + style;
   box.textContent = '';
-  for (const p of ORDER) {
+  for (const p of order) {
     const n = v?.[p];
     if (n == null && !showOff) continue;
     const d = document.createElement('div'); d.className = 'p' + (n == null ? ' off' : '');
@@ -40,7 +48,10 @@ function render(v) {
   }
 }
 if (q.get('demo') === '1') render({ twitch: 142, youtube: 87, kick: 36, tiktok: 410, rumble: 12 });
-else connect((type, payload) => { if (type === 'viewers') render(payload); });
+else connect((type, payload) => {
+  if (type === 'viewers') render(payload);
+  if (type === 'addon:viewers:state') { opts = { ...opts, ...payload }; render(last); }
+});
 </script>
 </body>
 </html>

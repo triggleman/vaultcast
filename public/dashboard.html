@@ -322,6 +322,19 @@ label { font-size:12px; letter-spacing:0; }
 .cmdhead { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; font-weight:700; margin-bottom:6px; }
 .cmdrow { margin-bottom:8px; } .cmdrow input[type=checkbox] { width:18px; height:18px; accent-color:var(--gold); justify-self:center; }
 .cmdrow .x { padding:7px 0; }
+#impPaste { margin-top:10px; min-height:120px; }
+.imprev { margin-top:12px; border:1px solid var(--line); border-radius:10px; max-height:340px; overflow:auto; }
+.imprev label { display:grid; grid-template-columns: 22px 140px minmax(0,1fr); gap:8px; align-items:start; margin:0; padding:8px 10px; border-bottom:1px solid var(--line2); font-size:13px; color:var(--bone); cursor:pointer; }
+.imprev input { accent-color:var(--gold); width:16px; height:16px; margin-top:2px; } .imprev b { color:var(--gold); }
+.imprev small { display:block; color:var(--bad); } .imprev em { font-style:normal; color:var(--dim); font-size:11px; margin-left:6px; }
+.typechips { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.typechips label { margin:0; display:flex; align-items:center; gap:6px; padding:5px 10px; border:1px solid var(--line); border-radius:20px; font-size:12.5px; color:var(--bone); cursor:pointer; }
+.typechips input { accent-color:var(--gold); }
+.vworder { margin-top:6px; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.vworder div { display:flex; align-items:center; gap:10px; padding:8px 10px; border-bottom:1px solid var(--line2); background:var(--panel); cursor:grab; }
+.vworder div:last-child { border-bottom:0; } .vworder div.drag { opacity:.4; } .vworder div.over { box-shadow: inset 0 2px 0 var(--gold); }
+.vworder img { width:18px; height:18px; object-fit:contain; } .vworder .nm { flex:1; font-weight:600; } .vworder .grip { color:var(--dim); }
+.vworder input { accent-color:var(--gold); width:16px; height:16px; } .vworder button { padding:4px 8px; font-size:12px; }
 .dashlnk { display:inline-flex; align-self:flex-start; align-items:center; gap:6px; margin:-2px 0 4px; padding:6px 10px; border:1px solid var(--line); border-radius:8px; font-size:12px; font-weight:600; color:var(--bone); text-decoration:none; }
 .dashlnk:hover { border-color: var(--pc, var(--gold)); background:var(--ghost); }
 .dmpop { position:absolute; right:0; top:calc(100% + 6px); z-index:25; width:250px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px; box-shadow:0 18px 40px #000a; }
@@ -601,6 +614,8 @@ label { font-size:12px; letter-spacing:0; }
         <div><div class="card">
           <h2>Event list <small>recent follows, subs, gifts, raids and tips · OBS size 500 × 320</small></h2>
           <div class="url"><input type="text" id="u-events" readonly><button class="ghost" data-copy="u-events">Copy</button></div>
+          <label>Show these kinds</label>
+          <div class="typechips" id="evTypes"></div>
           <label>Style</label>
           <div class="stylechips" id="evStyles"></div>
           <div class="goalprev tall" style="height:230px"><iframe id="evPreview" title="Event list preview"></iframe></div>
@@ -613,6 +628,8 @@ label { font-size:12px; letter-spacing:0; }
           <label>Style</label>
           <div class="stylechips" id="vwStyles"></div>
           <div class="goalprev" style="height:110px"><iframe id="vwPreview" title="Viewer count preview"></iframe></div>
+          <label>Platforms and order <small style="color:var(--dim)">(tick to show, drag to reorder)</small></label>
+          <div class="vworder" id="vwOrder"></div>
           <label class="toggle" style="margin-top:10px"><input type="checkbox" id="vwOff"> Also show platforms that aren't live</label>
           <div class="vwnow" id="vwNow"></div>
           <p class="note">Twitch and Kick only share viewer numbers with your logged-in account (Connections). YouTube, TikTok and Rumble work without logging in.</p>
@@ -628,6 +645,18 @@ label { font-size:12px; letter-spacing:0; }
       <div data-cpane="live"><div class="chatframe"><iframe id="chatFrame" title="Live chat"></iframe></div>
         <p class="note">Hover any message to <b>pin</b>, <b>delete</b>, <b>time out</b> or <b>ban</b> (Twitch, Kick and YouTube; you must be logged in and a mod there). Click a name for more options. First-time chatters show in orange and messages that mention you in gold. <b>Pop out</b> opens it in its own window for a second monitor.</p></div>
       <div data-cpane="commands" hidden>
+        <div class="card" style="margin-bottom:18px">
+          <h2>Import commands <small>bring them over from another bot</small></h2>
+          <div class="row" style="margin-top:0">
+            <select id="impSource" style="width:auto">
+              <option value="nightbot">Nightbot</option><option value="streamelements">StreamElements</option><option value="paste">Paste a list (Fossabot, Streamlabs, Moobot, any bot)</option>
+            </select>
+            <input type="text" id="impChannel" placeholder="Your channel name on that bot" style="flex:1;min-width:180px">
+            <button id="impFetch">Find my commands</button>
+          </div>
+          <textarea id="impPaste" hidden placeholder="One command per line, any of these work:&#10;!discord Join the Discord: discord.gg/abc&#10;!lurk - {user} is lurking&#10;!socials: twitter.com/me&#10;!commands add !hi Hello there!"></textarea>
+          <div id="impResult"></div>
+        </div>
         <div class="card">
           <h2>Chat commands <small>viewers type these on any platform</small></h2>
           <div class="cmdhead"><span>Command</span><span>Reply</span><span>Cooldown</span><span>Mods</span><span>On</span><span></span></div>
@@ -1284,7 +1313,7 @@ async function load() {
   state = await api('/api/state');
   renderPlatforms(); renderAddons(); renderStats(state.stats); fillGoalForm(); fillAlertTheme(); await refreshSoundFiles(); renderSounds();
   if (state.viewers) viewersNow = state.viewers;
-  renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers();
+  renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers(); fillWidgetSettings();
 }
 
 function live() {
@@ -1385,7 +1414,8 @@ function renderChips() {
     const img = document.createElement('img'); img.src = `/icons/${p}.png`; img.alt = '';
     const dot = document.createElement('i'); dot.className = 'dot';
     const vn = typeof viewersNow !== 'undefined' ? viewersNow[p] : null;
-    const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = st === 'connected' ? (vn != null ? '👁 ' + Number(vn).toLocaleString() : 'Live') : st === 'connecting' ? '…' : st === 'disabled' ? 'Off' : st;
+    if (st === 'connected') c.title = `${PLATFORMS[p].label}: chat connected` + (vn == null ? ' (not live, or log in to see viewers)' : '');
+    const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = st === 'connected' ? (vn != null ? '👁 ' + Number(vn).toLocaleString() : 'Chat') : st === 'connecting' ? '…' : st === 'disabled' ? 'Off' : st;
     if (vn != null) c.title += ` · ${vn} watching`;
     c.append(img, dot, lbl); c.onclick = () => go('connections'); box.append(c);
   }
@@ -1667,29 +1697,78 @@ $('timerSave').onclick = () => {
 
 
 // ── Event list + viewer count widgets ──
-let evStyle = 'list', vwStyle = 'row', lastEvents = [], viewersNow = {};
+let evStyle = 'list', lastEvents = [], viewersNow = {}, evShow = {};
+const EV_TYPES = { follow: 'Follows', sub: 'Subs', member: 'Members', giftsub: 'Gift subs', cheer: 'Bits', superchat: 'Super Chats', rant: 'Rants', gift: 'TikTok gifts', raid: 'Raids', like: 'Likes' };
+const VW_ALL = ['twitch', 'youtube', 'kick', 'tiktok', 'rumble'];
+let vw = { order: [...VW_ALL], hidden: [], style: 'row', showOffline: false };
 const agoTxt = ts => { const s = Math.max(0, (Date.now() - ts) / 1000); return s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : Math.floor(s / 86400) + 'd'; };
+async function saveAddonQuiet(name, patch) {
+  const a = addonByName(name); if (!a) return alert('Turn on that add-on first (Add-ons page).');
+  Object.assign(a.settings, patch);
+  await api('/api/addons', { [name]: { enabled: true, settings: a.settings } });
+}
 function refreshWidgetURLs() {
   const base = location.origin + '/widgets/';
-  $('u-events').value = base + 'events.html' + (evStyle !== 'list' ? '?style=' + evStyle : '');
-  const vq = new URLSearchParams(); if (vwStyle !== 'row') vq.set('style', vwStyle); if ($('vwOff').checked) vq.set('show', 'offline');
-  $('u-viewers').value = base + 'viewers.html' + (vq.toString() ? '?' + vq : '');
-  $('evPreview').src = `/widgets/events.html?demo=1&style=${evStyle}`;
-  $('vwPreview').src = `/widgets/viewers.html?demo=1&style=${vwStyle}`;
+  $('u-events').value = base + 'events.html';            // style and kinds follow the dashboard live
+  $('u-viewers').value = base + 'viewers.html';
+  const kinds = Object.keys(EV_TYPES).filter(k => k === 'like' ? !!evShow.like : evShow[k] !== false);
+  $('evPreview').src = `/widgets/events.html?demo=1&style=${evStyle}&types=${kinds.join(',') || 'none'}`;
+  const vis = vw.order.filter(p => !vw.hidden.includes(p));
+  const vq = new URLSearchParams({ demo: 1, style: vw.style, platforms: vis.join(',') || 'none' }); if (vw.showOffline) vq.set('show', 'offline');
+  $('vwPreview').src = '/widgets/viewers.html?' + vq;
 }
 function chips(boxId, options, cur, onPick) {
   const box = $(boxId); box.textContent = '';
   for (const [k, v] of Object.entries(options)) { const b = document.createElement('button'); b.textContent = v; b.classList.toggle('on', k === cur); b.onclick = () => onPick(k); box.append(b); }
 }
-function renderEvStyles() { chips('evStyles', { list: 'List', cards: 'Cards', ticker: 'Ticker' }, evStyle, k => { evStyle = k; renderEvStyles(); refreshWidgetURLs(); const a = addonByName('events'); if (a) api('/api/addons', { events: { enabled: true, settings: { ...a.settings, style: k } } }); }); }
-function renderVwStyles() { chips('vwStyles', { row: 'Row', stack: 'Stacked', pills: 'Pills' }, vwStyle, k => { vwStyle = k; renderVwStyles(); refreshWidgetURLs(); }); }
-$('vwOff').onchange = refreshWidgetURLs;
+function renderEvStyles() { chips('evStyles', { list: 'List', cards: 'Cards', ticker: 'Ticker' }, evStyle, k => { evStyle = k; renderEvStyles(); refreshWidgetURLs(); saveAddonQuiet('events', { style: k }); }); }
+function renderEvTypes() {
+  const box = $('evTypes'); box.textContent = '';
+  for (const [k, label] of Object.entries(EV_TYPES)) {
+    const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox';
+    c.checked = k === 'like' ? !!evShow.like : evShow[k] !== false;
+    c.onchange = () => { evShow = { ...evShow, [k]: c.checked }; saveAddonQuiet('events', { show: evShow }); showEvents({ events: lastEvents, show: evShow }); refreshWidgetURLs(); };
+    l.append(c, label); box.append(l);
+  }
+}
+function renderVwStyles() { chips('vwStyles', { row: 'Row', stack: 'Stacked', pills: 'Pills' }, vw.style, k => { vw.style = k; renderVwStyles(); refreshWidgetURLs(); saveAddonQuiet('viewers', { style: k }); }); }
+function saveVw() { refreshWidgetURLs(); saveAddonQuiet('viewers', { order: vw.order, hidden: vw.hidden, showOffline: vw.showOffline }); }
+function renderVwOrder() {
+  const box = $('vwOrder'); box.textContent = '';
+  vw.order.forEach((p, i) => {
+    const row = document.createElement('div'); row.draggable = true; row.dataset.p = p;
+    const grip = document.createElement('span'); grip.className = 'grip'; grip.textContent = '⋮⋮';
+    const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !vw.hidden.includes(p); c.title = 'Show on stream';
+    c.onchange = () => { vw.hidden = c.checked ? vw.hidden.filter(x => x !== p) : [...vw.hidden, p]; saveVw(); };
+    const img = document.createElement('img'); img.src = `/icons/${p}.png`; img.alt = '';
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = PLATFORMS[p].label;
+    const up = document.createElement('button'); up.className = 'ghost'; up.textContent = '↑'; up.disabled = i === 0;
+    const dn = document.createElement('button'); dn.className = 'ghost'; dn.textContent = '↓'; dn.disabled = i === vw.order.length - 1;
+    const move = (from, to) => { const o = [...vw.order]; o.splice(to, 0, o.splice(from, 1)[0]); vw.order = o; renderVwOrder(); saveVw(); };
+    up.onclick = () => move(i, i - 1); dn.onclick = () => move(i, i + 1);
+    row.ondragstart = e => { row.classList.add('drag'); e.dataTransfer.setData('text/plain', String(i)); };
+    row.ondragend = () => row.classList.remove('drag');
+    row.ondragover = e => { e.preventDefault(); row.classList.add('over'); };
+    row.ondragleave = () => row.classList.remove('over');
+    row.ondrop = e => { e.preventDefault(); row.classList.remove('over'); const from = Number(e.dataTransfer.getData('text/plain')); if (from !== i) move(from, i); };
+    row.append(grip, c, img, nm, up, dn); box.append(row);
+  });
+}
+$('vwOff').onchange = () => { vw.showOffline = $('vwOff').checked; saveVw(); };
 $('evTest').onclick = () => addonCall('events', 'test');
 $('evClear').onclick = () => { if (confirm('Clear the event list?')) addonCall('events', 'clear'); };
+function fillWidgetSettings() {
+  const e = addonByName('events'); if (e) { evShow = e.settings.show || {}; evStyle = e.settings.style || 'list'; }
+  const v = addonByName('viewers');
+  if (v) { const o = (v.settings.order || []).filter(p => VW_ALL.includes(p)); vw = { order: [...new Set([...o, ...VW_ALL])], hidden: v.settings.hidden || [], style: v.settings.style || 'row', showOffline: !!v.settings.showOffline }; }
+  $('vwOff').checked = vw.showOffline;
+  renderEvStyles(); renderEvTypes(); renderVwStyles(); renderVwOrder(); refreshWidgetURLs();
+}
 function eventRows(box, events, limit) {
   box.textContent = '';
-  if (!events.length) { const d = document.createElement('div'); d.className = 'none'; d.textContent = 'No events yet. Follows, subs, gifts and tips land here.'; box.append(d); return; }
-  for (const e of events.slice(0, limit)) {
+  const list = events.filter(e => e.type === 'like' ? !!evShow.like : evShow[e.type] !== false);
+  if (!list.length) { const d = document.createElement('div'); d.className = 'none'; d.textContent = 'No events yet. Follows, subs, gifts and tips land here.'; box.append(d); return; }
+  for (const e of list.slice(0, limit)) {
     const d = document.createElement('div');
     const img = document.createElement('img'); img.src = `/icons/${e.platform}.png`; img.alt = '';
     const b = document.createElement('b'); b.textContent = e.name;
@@ -1700,7 +1779,7 @@ function eventRows(box, events, limit) {
 }
 function showEvents(st) {
   lastEvents = st?.events || [];
-  if (st?.style && st.style !== evStyle) { evStyle = st.style; renderEvStyles(); refreshWidgetURLs(); }
+  if (st?.show) evShow = st.show;
   eventRows($('evList'), lastEvents, 50);
   eventRows($('hEvents'), lastEvents, 8);
 }
@@ -1714,9 +1793,60 @@ function showViewers(v) {
   }
   renderHome();
 }
-renderEvStyles(); renderVwStyles(); refreshWidgetURLs();
 setInterval(() => { eventRows($('hEvents'), lastEvents, 8); }, 30_000);
 
+// ── Import commands from other bots ──
+function parsePasted(text) {
+  const out = [];
+  for (let line of String(text).split(/\r?\n/)) {
+    line = line.trim(); if (!line) continue;
+    line = line.replace(/^!(?:commands|cmd|command)\s+(?:add|edit)\s+/i, '').replace(/^!?addcom\s+/i, '');   // "!commands add !x reply"
+    const m = line.match(/^(!?[\w\-]+)\s*(?:[:\-–—|=,\t]|\s)\s*(.+)$/);
+    if (!m) continue;
+    let cmd = m[1].toLowerCase(); if (!cmd.startsWith('!')) cmd = '!' + cmd;
+    let reply = m[2].trim().replace(/^["']|["']$/g, '');
+    reply = reply.replace(/\$\((?:user|touser|sender)\)/gi, '{user}').replace(/\$\{(?:user|sender|source|touser)\}/gi, '{user}');
+    const odd = reply.match(/\$\([^)]*\)?|\$\{[^}]*\}/g);
+    out.push({ cmd, response: reply, cooldown: 30, modOnly: false, enabled: !odd, note: odd ? `uses ${[...new Set(odd)].join(', ')} which VaultCast doesn't support yet` : '' });
+  }
+  return out;
+}
+function showImport(list) {
+  const box = $('impResult'); box.textContent = '';
+  if (!list.length) { box.innerHTML = '<p class="note">No commands found.</p>'; return; }
+  const existing = new Set([...$('cmdRows').children].map(r => r.querySelector('[data-f=cmd]').value.trim().toLowerCase()));
+  const head = document.createElement('p'); head.className = 'note'; head.textContent = `Found ${list.length} command${list.length > 1 ? 's' : ''}. Untick any you don't want.`;
+  const rev = document.createElement('div'); rev.className = 'imprev';
+  list.forEach((c, i) => {
+    const l = document.createElement('label'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true; cb.dataset.i = i;
+    const n = document.createElement('b'); n.textContent = c.cmd;
+    if (existing.has(c.cmd)) { const em = document.createElement('em'); em.textContent = 'replaces yours'; n.append(em); }
+    const r = document.createElement('div'); r.textContent = c.response;
+    if (c.note) { const s = document.createElement('small'); s.textContent = '⚠ ' + c.note + ' (imported switched off)'; r.append(s); }
+    l.append(cb, n, r); rev.append(l);
+  });
+  const go = document.createElement('button'); go.textContent = 'Import selected'; go.style.marginTop = '10px';
+  go.onclick = () => {
+    const picked = [...rev.querySelectorAll('input:checked')].map(cb => list[Number(cb.dataset.i)]);
+    for (const c of picked) {
+      const old = [...$('cmdRows').children].find(r => r.querySelector('[data-f=cmd]').value.trim().toLowerCase() === c.cmd);
+      const row = cmdRow(c.cmd, c); if (old) old.replaceWith(row); else $('cmdRows').append(row);
+    }
+    cmdDirty = true; $('cmdSave').click();
+    box.innerHTML = ''; banner(`✔ Imported ${picked.length} command${picked.length === 1 ? '' : 's'}.`);
+  };
+  box.append(head, rev, go);
+}
+$('impSource').onchange = () => { const paste = $('impSource').value === 'paste'; $('impPaste').hidden = !paste; $('impChannel').hidden = paste; $('impFetch').textContent = paste ? 'Read my list' : 'Find my commands'; $('impResult').textContent = ''; };
+$('impFetch').onclick = async () => {
+  if ($('impSource').value === 'paste') return showImport(parsePasted($('impPaste').value));
+  const ch = $('impChannel').value.trim() || state?.config?.platforms?.twitch?.channel || '';
+  $('impChannel').value = ch;
+  $('impResult').innerHTML = '<p class="note">Looking up your commands…</p>';
+  const r = await api('/api/import-commands', { source: $('impSource').value, channel: ch });
+  if (!r.ok) { $('impResult').innerHTML = ''; const p = document.createElement('p'); p.className = 'note'; p.style.color = 'var(--bad)'; p.textContent = r.error; $('impResult').append(p); return; }
+  showImport(r.commands);
+};
 // Quick actions
 const QUICK = [
   ['✦', 'Test alert', () => testAlert()],
@@ -1735,6 +1865,11 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.5.0', date: 'December 12, 2026', title: 'Your widgets, your way', sub: 'Pick what shows, and bring your commands from other bots.', items: [
+    ['★', 'Choose event kinds', 'Tick which events show in the list (follows, subs, gifts, raids, tips…), on the dashboard and in OBS.'],
+    ['👁', 'Viewer platforms & order', 'Pick which platforms show viewers and drag them into any order. OBS updates live.'],
+    ['⇩', 'Import commands', 'Bring your commands over from Nightbot or StreamElements, or paste a list from any bot.'],
+    ['●', 'Clearer status', 'The top bar says Chat when chat is connected, and shows viewers once you\'re live.'] ] },
   { v: '1.4.0', date: 'December 12, 2026', title: 'Chat tools', sub: 'Run every chat from one window, and see who\'s watching where.', items: [
     ['💬', 'Live chat window', 'Every platform in one feed, with first-time chatters and mentions highlighted. Pop it out onto a second monitor.'],
     ['🛡', 'Moderation', 'Delete, time out and ban on Twitch, Kick and YouTube right from VaultCast. Log out and back in once to allow it.'],

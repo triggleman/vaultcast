@@ -9,6 +9,7 @@ import { AddonManager } from './src/addons.js';
 import { AccountManager, PROVIDERS } from './src/accounts/index.js';
 import { Moderation } from './src/moderation.js';
 import { startViewerPolling } from './src/viewers.js';
+import { importCommands } from './src/importers.js';
 import { FileStore } from './src/accounts/store.js';
 import twitch from './src/connectors/twitch.js';
 import youtube from './src/connectors/youtube.js';
@@ -219,6 +220,10 @@ app.post('/api/accounts/:platform/logout', async (req, res) => {
 });
 // Moderation: { action: delete|timeout|ban|unban, platform, messageId, userId, userName, userLogin, seconds, text }
 const moderation = new Moderation({ accounts, userId: USER, config, hub });
+app.post('/api/import-commands', async (req, res) => {
+  try { res.json({ ok: true, commands: await importCommands(String(req.body?.source || ''), String(req.body?.channel || '')) }); }
+  catch (e) { res.json({ ok: false, error: e.message }); }
+});
 app.post('/api/mod', async (req, res) => {
   const b = req.body || {};
   if (!['delete', 'timeout', 'ban', 'unban'].includes(b.action)) return res.status(400).json({ ok: false, error: 'unknown action' });

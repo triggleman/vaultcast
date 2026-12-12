@@ -41,7 +41,10 @@ if (color) document.documentElement.style.setProperty('--accent', color);
 function render(st) {
   const style = STYLES.includes(q.get('style')) ? q.get('style') : STYLES.includes(st.style) ? st.style : 'list';
   const max = Number(q.get('max')) || st.max || 6;
-  const events = (st.events || []).slice(0, style === 'ticker' ? 15 : max);
+  // Which kinds to show: ?types=follow,sub on the link, otherwise what's ticked in the dashboard
+  const types = (q.get('types') || '').split(',').map(s => s.trim()).filter(Boolean);
+  const shown = e => types.length ? types.includes(e.type) : (st.show?.[e.type] !== false);
+  const events = (st.events || []).filter(shown).slice(0, style === 'ticker' ? 15 : max);
   box.className = 's-' + style; box.textContent = '';
   const holder = style === 'ticker' ? Object.assign(document.createElement('div'), { className: 'track' }) : box;
   for (const e of events) {
