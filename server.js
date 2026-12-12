@@ -252,6 +252,7 @@ const server = http.createServer(app);
 
 // ---------- websockets ----------
 const wss = new WebSocketServer({ server, path: '/ws' });
+wss.on('error', () => {});   // the HTTP server reports listen errors (like port in use) itself
 const send = (ws, type, payload) => ws.readyState === 1 && ws.send(JSON.stringify({ type, payload }));
 wss.on('connection', ws => {
   send(ws, 'history', hub.history);
@@ -268,7 +269,7 @@ await startConnectors();
 
 export const ready = new Promise((resolve, reject) => {
   server.on('error', e => {
-    if (e.code === 'EADDRINUSE') console.error(`\n  Port ${config.port} is already in use — is VaultCast already running? (change "port" in config.json)\n`);
+    if (e.code === 'EADDRINUSE') console.error(`\n  VaultCast is already running (port ${config.port} is in use).\n  Close the other VaultCast window, or quit it from the tray (crown icon), then start this one again.\n  Want both at once? Change "port" in config.json.\n`);
     else console.error(e);
     if (IS_APP) reject(e); else process.exit(1);
   });
