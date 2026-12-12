@@ -27,7 +27,12 @@ async function lookupChatroomId(channel) {
   return { chatroomId: data?.chatroom?.id, channelId: data?.id };
 }
 
+// Pusher clusters to try if Kick moves its chat (error 4001 = "app key not in this cluster")
+const CLUSTERS = ['us2', 'mt1', 'us3', 'eu', 'ap1', 'ap2', 'ap3', 'ap4', 'sa1'];
+
 export default function kick(hub, cfg) {
+  let cluster = cfg.pusherCluster || 'us2';
+  const tried = new Set();
   let ws = null;
   let stopped = false;
   let retry = null;
@@ -51,7 +56,7 @@ export default function kick(hub, cfg) {
       hub.emit('config-learned', { platform: 'kick', chatroomId: cfg.chatroomId });
     }
 
-    const url = `wss://ws-${cfg.pusherCluster || 'us2'}.pusher.com/app/${cfg.pusherKey}?protocol=7&client=js&version=8.4.0&flash=false`;
+    const url = `wss://ws-${cluster}.pusher.com/app/${cfg.pusherKey}?protocol=7&client=js&version=8.4.0&flash=false`;
     // Look like the kick.com website (Kick's Pusher app may only accept its own origin)
     ws = new WebSocket(url, { headers: { Origin: 'https://kick.com', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 VaultCast' } });
     let lastClose = '';
@@ -67,7 +72,11 @@ export default function kick(hub, cfg) {
           ws.send(JSON.stringify({ event: 'pusher:subscribe', data: { auth: '', channel: `chatrooms.${chatroomId}.v2` } }));
           break;
         case 'pusher_internal:subscription_succeeded':
-          backoff = 2;
+          backoff = 2; tried.clear();
+          if (cluster !== cfg.pusherCluster) {             // found Kick's new home: remember it
+            cfg.pusherCluster = cluster;
+            hub.emit('config-learned', { platform: 'kick', pusherCluster: cluster });
+          }
           hub.setStatus('kick', 'connected', `${cfg.channel} (room ${chatroomId})`);
           break;
         case 'pusher:ping':
@@ -117,6 +126,17 @@ export default function kick(hub, cfg) {
       ws = null;
       if (stopped) return;
       const why = lastClose || [code, reason?.toString()].filter(Boolean).join(' ');
+      // Wrong cluster: hop straight to the next one instead of waiting
+      if (/^4001\b/.test(why) || code === 4001) {
+        tried.add(cluster);
+        const next = CLUSTERS.find(c => !tried.has(c));
+        if (next) {
+          console.log(`[kick] not on cluster ${cluster}, trying ${next}`);
+          hub.setStatus('kick', 'connecting', `finding Kick's chat server (trying ${next})…`);
+          cluster = next; retry = setTimeout(connect, 300); return;
+        }
+        tried.clear();
+      }
       console.log(`[kick] connection closed${why ? ' (' + why + ')' : ''}`);
       hub.setStatus('kick', 'connecting', `reconnecting in ${backoff}s${why ? ' · last close: ' + why : ''}`);
       retry = setTimeout(connect, backoff * 1000);
