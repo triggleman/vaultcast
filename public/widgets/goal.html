@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/widgets/vault.css">
 <!-- Options (all optional, the dashboard sets them live):
-     ?style=vault|clean|glass|neon|pill|minimal|segmented  ?color=%23ff4d8d  ?scale=1.2  ?demo=1 -->
+     ?style=vault|clean|glass|neon|pill|minimal|segmented|text|badge|ring|counter|thermo  ?color=%23ff4d8d  ?scale=1.2  ?demo=1 -->
 <style>
   :root { --accent: var(--gold); }
   #goal { position: absolute; left: calc(10px * var(--scale)); right: calc(10px * var(--scale)); top: calc(10px * var(--scale)); display: none; }
@@ -82,6 +82,55 @@
   .s-segmented .segs i.part { background: linear-gradient(90deg, var(--accent) var(--p), rgba(255,255,255,.12) var(--p)); }
   .s-segmented .pct { display: none; }
 
+
+  /* ═══ Styles without a bar ═══ */
+  #alt { position: absolute; left: calc(10px * var(--scale)); top: calc(10px * var(--scale)); display: none; }
+  #alt.on { display: block; animation: in .5s ease-out both; }
+  #alt > div { display: none; }
+  #alt .num { color: var(--accent); }
+  /* Text: SUB GOAL: 100/150 */
+  .a-text .tline { display: block !important; white-space: nowrap; font-size: calc(30px * var(--scale)); font-weight: 900; color: #fff;
+    text-shadow: 0 2px 0 #000, 0 0 8px rgba(0,0,0,.9); font-family: 'Big Shoulders Display', sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+  .a-text .tline .pc { color: rgba(255,255,255,.75); font-size: .7em; margin-left: .4em; }
+  /* Badge */
+  .a-badge .badge { display: inline-flex !important; align-items: center; gap: calc(10px * var(--scale)); white-space: nowrap;
+    padding: calc(8px * var(--scale)) calc(16px * var(--scale)) calc(8px * var(--scale)) calc(10px * var(--scale)); border-radius: 999px;
+    background: rgba(12,12,15,.85); border: 2px solid var(--accent); box-shadow: 0 4px 14px rgba(0,0,0,.5);
+    font: 700 calc(19px * var(--scale)) system-ui, sans-serif; color: #fff; }
+  .a-badge .badge .ic { width: calc(30px * var(--scale)); height: calc(30px * var(--scale)); border-radius: 50%; display: grid; place-items: center;
+    background: var(--accent); color: #111; font-size: calc(16px * var(--scale)); }
+  .a-badge .badge .sep { opacity: .45; }
+  .a-badge .badge .mini { width: calc(70px * var(--scale)); height: calc(6px * var(--scale)); border-radius: 6px; background: rgba(255,255,255,.18); overflow: hidden; }
+  .a-badge .badge .mini i { display: block; height: 100%; background: var(--accent); transition: width 1s; }
+  /* Ring */
+  .a-ring .ring { display: flex !important; align-items: center; gap: calc(16px * var(--scale)); }
+  .ring svg { overflow: visible; width: calc(120px * var(--scale)); height: calc(120px * var(--scale)); transform: rotate(-90deg); filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
+  .ring .bg { fill: rgba(10,10,12,.75); stroke: rgba(255,255,255,.14); stroke-width: 10; }
+  .ring .fg { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1); filter: drop-shadow(0 0 6px var(--accent)); }
+  .ring .mid { position: absolute; left: 0; top: 0; width: calc(120px * var(--scale)); height: calc(120px * var(--scale)); display: grid; place-items: center; text-align: center; line-height: 1; }
+  .ring .mid b { display: block; font: 900 calc(34px * var(--scale)) 'Big Shoulders Display', sans-serif; color: #fff; }
+  .ring .mid small { display: block; font: 700 calc(14px * var(--scale)) 'Chakra Petch', sans-serif; color: rgba(255,255,255,.7); margin-top: 2px; }
+  .ring .side b { display: block; font: 900 calc(26px * var(--scale)) 'Big Shoulders Display', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 6px #000; }
+  .ring .side span { font: 700 calc(16px * var(--scale)) 'Chakra Petch', sans-serif; color: var(--accent); text-shadow: 0 2px 6px #000; }
+  /* Counter (scoreboard) */
+  .a-counter .counter { display: inline-block !important; text-align: center; padding: calc(10px * var(--scale)) calc(22px * var(--scale)) calc(12px * var(--scale));
+    background: rgba(10,10,12,.82); border: 1px solid rgba(255,255,255,.14); border-top: 3px solid var(--accent); border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+  .counter .big { font: 900 calc(56px * var(--scale))/1 'Big Shoulders Display', sans-serif; color: #fff; white-space: nowrap; }
+  .counter .big .of { color: rgba(255,255,255,.45); font-size: .55em; }
+  .counter .lbl { font: 700 calc(15px * var(--scale)) 'Chakra Petch', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-top: 4px; }
+  /* Thermometer */
+  .a-thermo .thermo { display: flex !important; flex-direction: column; align-items: center; gap: calc(8px * var(--scale)); width: calc(110px * var(--scale)); }
+  .thermo .tt { font: 900 calc(20px * var(--scale)) 'Big Shoulders Display', sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 6px #000; text-align: center; }
+  .thermo .tube { position: relative; width: calc(44px * var(--scale)); height: calc(220px * var(--scale)); border-radius: 30px 30px 0 0; background: rgba(10,10,12,.8); border: 3px solid rgba(255,255,255,.25); border-bottom: 0; overflow: hidden; }
+  .thermo .tube i { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; background: linear-gradient(0deg, color-mix(in srgb, var(--accent) 60%, #000), var(--accent)); transition: height 1.2s cubic-bezier(.2,.8,.2,1); }
+  .thermo .bulb { width: calc(70px * var(--scale)); height: calc(70px * var(--scale)); margin-top: calc(-14px * var(--scale)); border-radius: 50%; background: var(--accent); border: 3px solid rgba(255,255,255,.25); display: grid; place-items: center;
+    font: 800 calc(17px * var(--scale)) 'Chakra Petch', sans-serif; color: #111; box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 50%, transparent); }
+  .thermo .tc { font: 700 calc(17px * var(--scale)) 'Chakra Petch', sans-serif; color: #fff; text-shadow: 0 2px 6px #000; }
+  #alt.hide-title .tt, #alt.hide-title .side b, #alt.hide-title .lbl, #alt.hide-title .gt { display: none; }
+  #alt.hide-pct .pc, #alt.hide-pct .bulb span { visibility: hidden; }
+  #alt.bump > div { animation: bump2 .5s ease-out; }
+  @keyframes bump2 { 30% { transform: scale(1.06); filter: brightness(1.3); } }
+
   /* Reached */
   .done .title::after { content: '  ✔'; color: var(--accent); }
   #spark { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
@@ -94,10 +143,20 @@
   <div class="row"><div class="title display"></div><div class="count display"></div></div>
   <div class="track"><div class="fill"></div><div class="segs"></div><div class="inside"><span class="ititle"></span><span class="icount"></span></div><div class="pct display"></div></div>
 </div>
+<div id="alt">
+  <div class="tline"><span class="gt"></span><span class="num"></span><span class="pc"></span></div>
+  <div class="badge"><span class="ic">🎯</span><span class="gt"></span><span class="sep">·</span><span class="num"></span><span class="mini"><i></i></span></div>
+  <div class="ring"><div style="position:relative"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52"/></svg><div class="mid"><div><b class="rc"></b><small class="pc"></small></div></div></div><div class="side"><b class="gt"></b><span class="num"></span></div></div>
+  <div class="counter"><div class="big"><span class="cur"></span><span class="of"></span></div><div class="lbl gt"></div></div>
+  <div class="thermo"><div class="tt gt"></div><div class="tube"><i></i></div><div class="bulb"><span class="pc"></span></div><div class="tc num"></div></div>
+</div>
 <div id="spark"></div>
 <script type="module">
 import { connect, q } from '/widgets/common.js';
-const STYLES = ['vault', 'clean', 'glass', 'neon', 'pill', 'minimal', 'segmented'];
+const BAR_STYLES = ['vault', 'clean', 'glass', 'neon', 'pill', 'minimal', 'segmented'];
+const ALT_STYLES = ['text', 'badge', 'ring', 'counter', 'thermo'];
+const STYLES = [...BAR_STYLES, ...ALT_STYLES];
+const alt = document.getElementById('alt');
 const g = document.getElementById('goal');
 for (let i = 0; i < 10; i++) g.querySelector('.segs').append(document.createElement('i'));
 let last = null, lastDone = false;
@@ -106,7 +165,11 @@ const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : null;
 
 function look(s) {
   const style = STYLES.includes(q.get('style')) ? q.get('style') : STYLES.includes(s.style) ? s.style : 'vault';
-  g.className = 'on s-' + style + (g.classList.contains('done') ? ' done' : '');
+  const isAlt = ALT_STYLES.includes(style);
+  g.className = (isAlt ? '' : 'on ') + 's-' + style + (g.classList.contains('done') ? ' done' : '');
+  alt.className = isAlt ? 'on a-' + style : '';
+  alt.classList.toggle('hide-title', s.showTitle === false);
+  alt.classList.toggle('hide-pct', s.showPercent === false);
   const color = safeColor(q.get('color')) || safeColor(s.color);
   document.documentElement.style.setProperty('--accent', color || (style === 'neon' ? '#00e5ff' : 'var(--gold)'));
   g.classList.toggle('hide-title', s.showTitle === false);
@@ -115,7 +178,8 @@ function look(s) {
 }
 
 function burst() {
-  const box = document.getElementById('spark'), r = g.querySelector('.track').getBoundingClientRect();
+  const box = document.getElementById('spark');
+  const r = (alt.classList.contains('on') ? alt.firstElementChild && [...alt.children].find(c => getComputedStyle(c).display !== 'none') : g.querySelector('.track'))?.getBoundingClientRect() || g.getBoundingClientRect();
   const colors = [getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#F7C948', '#ffffff', '#ffe08a', '#ff6fb1', '#7cf0ff'];
   for (let i = 0; i < 60; i++) {
     const p = document.createElement('i');
@@ -143,9 +207,26 @@ function show(s) {
     seg.className = part >= 1 ? 'on' : part > 0 ? 'part' : '';
     seg.style.setProperty('--p', Math.round(part * 100) + '%');
   });
+  // styles without a bar
+  const num = fmt(s.current, s.money) + '/' + fmt(s.target, s.money);
+  alt.querySelectorAll('.gt').forEach(e => e.textContent = s.title);
+  alt.querySelector('.tline .gt').textContent = s.title + ': ';
+  alt.querySelectorAll('.num').forEach(e => e.textContent = num);
+  alt.querySelectorAll('.pc').forEach(e => e.textContent = Math.floor(pct) + '%');
+  alt.querySelector('.tline .pc').textContent = '(' + Math.floor(pct) + '%)';
+  alt.querySelector('.mini i').style.width = pct + '%';
+  const C = 2 * Math.PI * 52, fg = alt.querySelector('.fg');
+  fg.style.strokeDasharray = C; fg.style.strokeDashoffset = C * (1 - pct / 100);
+  alt.querySelector('.rc').textContent = fmt(s.current, s.money);
+  alt.querySelector('.cur').textContent = fmt(s.current, s.money);
+  alt.querySelector('.of').textContent = ' / ' + fmt(s.target, s.money);
+  alt.querySelector('.tube i').style.height = pct + '%';
   const done = s.current >= s.target;
   g.classList.toggle('done', done);
-  if (last !== null && s.current > last) { g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump'); }
+  if (last !== null && s.current > last) {
+    g.classList.remove('bump'); alt.classList.remove('bump'); void g.offsetWidth;
+    g.classList.add('bump'); if (alt.classList.contains('on')) alt.classList.add('bump');
+  }
   if (done && !lastDone && last !== null && s.confetti !== false) burst();
   last = s.current; lastDone = done;
 }

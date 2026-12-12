@@ -22,7 +22,7 @@ export default {
     target: 25,
     celebrate: true,         // banner on the chat overlay when the goal is hit
     // Look (changes live in OBS)
-    style: 'vault',          // vault · clean · glass · neon · pill · minimal · segmented
+    style: 'vault',          // bars: vault · clean · glass · neon · pill · minimal · segmented | no bar: text · badge · ring · counter · thermo
     color: '',               // bar color, e.g. "#ff4d8d" (blank = the style's own color)
     showTitle: true, showCount: true, showPercent: true,
     confetti: true,          // confetti on the bar when the goal is hit
