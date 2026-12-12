@@ -182,7 +182,7 @@ export class AccountManager {
         ownKeys: this.ownKeys(id), via: acc?.via || null,
         clientId: app.clientId || '', hasSecret: !!app.clientSecret,
         connected: !!acc,
-        profile: acc ? { name: acc.profile.name, login: acc.profile.login, avatar: acc.profile.avatar } : null,
+        profile: acc ? { name: acc.profile.name, login: acc.profile.login, avatar: acc.profile.avatar, channelId: acc.profile.channelId || null } : null,
         canSend: !!acc && typeof p.send === 'function'
       };
     }

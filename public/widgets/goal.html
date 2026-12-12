@@ -5,63 +5,160 @@
 <title>VaultCast — Goal</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/widgets/vault.css">
+<!-- Options (all optional, the dashboard sets them live):
+     ?style=vault|clean|glass|neon|pill|minimal|segmented  ?color=%23ff4d8d  ?scale=1.2  ?demo=1 -->
 <style>
-  /* ?scale=1.2 */
+  :root { --accent: var(--gold); }
   #goal { position: absolute; left: calc(10px * var(--scale)); right: calc(10px * var(--scale)); top: calc(10px * var(--scale)); display: none; }
   #goal.on { display: block; animation: in .5s ease-out both; }
   .row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: calc(6px * var(--scale)); }
-  .title { font-size: calc(24px * var(--scale)); font-weight: 900; color: var(--bone); text-shadow: 0 2px 6px rgba(0,0,0,.8); }
-  .count { font-size: calc(22px * var(--scale)); font-weight: 800; color: var(--gold); text-shadow: 0 2px 6px rgba(0,0,0,.8); white-space: nowrap; }
+  .title { font-size: calc(24px * var(--scale)); font-weight: 900; color: var(--bone); text-shadow: 0 2px 6px rgba(0,0,0,.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .count { font-size: calc(22px * var(--scale)); font-weight: 800; color: var(--accent); text-shadow: 0 2px 6px rgba(0,0,0,.8); white-space: nowrap; }
   .count small { color: var(--dim); font-size: .72em; }
-  .track {
-    position: relative; height: calc(30px * var(--scale));
-    background: rgba(11,11,13,.88); box-shadow: inset 0 0 0 1px rgba(247,201,72,.35);
-    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
-  }
-  .fill {
-    position: absolute; inset: 0 auto 0 0; width: 0%;
-    background: linear-gradient(90deg, #8a5c0a, var(--gold-deep) 35%, var(--gold) 80%, #ffe9a6);
-    transition: width 1.2s cubic-bezier(.2,.8,.2,1);
-    overflow: hidden;
-  }
-  .fill::after { content:''; position:absolute; inset:0; width: 40%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
-    animation: shine 2.8s ease-in-out infinite; }
-  .pct { position: absolute; right: calc(12px * var(--scale)); top: 50%; transform: translateY(-50%);
-    font-size: calc(15px * var(--scale)); font-weight: 800; color: var(--bone); text-shadow: 0 1px 3px #000; }
+  .track { position: relative; height: calc(30px * var(--scale)); overflow: hidden; }
+  .fill { position: absolute; inset: 0 auto 0 0; width: 0%; transition: width 1.2s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
+  .pct { position: absolute; right: calc(12px * var(--scale)); top: 50%; transform: translateY(-50%); font-size: calc(15px * var(--scale)); font-weight: 800; color: var(--bone); text-shadow: 0 1px 3px #000; z-index: 2; }
+  .inside { display: none; }
+  .segs { display: none; }
+  .hide-title .title, .hide-count .count, .hide-pct .pct { visibility: hidden; }
+  .hide-title.hide-count .row { display: none; }
   #goal.bump .track { animation: bump .5s ease-out; }
-  #goal.done .track { box-shadow: inset 0 0 0 2px var(--gold), 0 0 18px rgba(247,201,72,.55); }
-  #goal.done .title::after { content: '  ✔ REACHED'; color: var(--gold); }
-  @keyframes shine { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
-  @keyframes bump { 30% { transform: scaleY(1.18); filter: brightness(1.35); } }
+  @keyframes bump { 30% { transform: scaleY(1.15); filter: brightness(1.35); } }
   @keyframes in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  @keyframes shine { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+
+  /* ── Gold (ToadFx) ── */
+  .s-vault .track { background: rgba(11,11,13,.88); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+  .s-vault .fill { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 45%, #000), var(--accent) 75%, color-mix(in srgb, var(--accent) 55%, #fff)); }
+  .s-vault .fill::after { content:''; position:absolute; inset:0; width:40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation: shine 2.8s ease-in-out infinite; }
+  .s-vault.done .track { box-shadow: inset 0 0 0 2px var(--accent), 0 0 18px color-mix(in srgb, var(--accent) 55%, transparent); }
+
+  /* ── Clean ── */
+  .s-clean, .s-glass, .s-pill, .s-minimal, .s-segmented { font-family: 'Inter', system-ui, sans-serif; }
+  .s-clean .title, .s-glass .title, .s-pill .title, .s-minimal .title, .s-segmented .title { font-family: system-ui, sans-serif; text-transform: none; letter-spacing: 0; font-weight: 800; }
+  .s-clean .track { background: rgba(255,255,255,.14); border-radius: 10px; }
+  .s-clean .fill { background: var(--accent); border-radius: 10px; }
+  .s-clean .pct { color: #fff; }
+
+  /* ── Glass ── */
+  .s-glass { background: rgba(20,22,28,.45); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.18); border-radius: 16px; padding: calc(10px * var(--scale)) calc(14px * var(--scale)); }
+  .s-glass .track { background: rgba(255,255,255,.12); border-radius: 999px; height: calc(22px * var(--scale)); }
+  .s-glass .fill { border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent)); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent); }
+  .s-glass .title { font-size: calc(20px * var(--scale)); } .s-glass .count { font-size: calc(19px * var(--scale)); color: #fff; }
+  .s-glass .pct { font-size: calc(13px * var(--scale)); }
+
+  /* ── Neon ── */
+  .s-neon { --accent-glow: 0 0 6px var(--accent), 0 0 16px var(--accent); }
+  .s-neon .title { color: #fff; text-shadow: var(--accent-glow); font-family: 'Chakra Petch', sans-serif; }
+  .s-neon .count { color: #fff; text-shadow: var(--accent-glow); font-family: 'Chakra Petch', sans-serif; }
+  .s-neon .track { background: rgba(0,0,0,.75); border: 2px solid var(--accent); border-radius: 8px; box-shadow: var(--accent-glow), inset 0 0 10px color-mix(in srgb, var(--accent) 40%, transparent); }
+  .s-neon .fill { background: repeating-linear-gradient(135deg, var(--accent) 0 10px, color-mix(in srgb, var(--accent) 70%, #fff) 10px 20px); box-shadow: 0 0 18px var(--accent); }
+  .s-neon .pct { font-family: 'Chakra Petch', sans-serif; }
+
+  /* ── Pill (text inside the bar) ── */
+  .s-pill .row { display: none; }
+  .s-pill .track { height: calc(46px * var(--scale)); border-radius: 999px; background: rgba(12,12,15,.85); border: 2px solid rgba(255,255,255,.14); }
+  .s-pill .fill { border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, #000), var(--accent)); }
+  .s-pill .inside { display: flex; position: absolute; inset: 0; z-index: 2; align-items: center; justify-content: space-between; padding: 0 calc(18px * var(--scale)); gap: 10px; }
+  .s-pill .inside .ititle { font-weight: 800; font-size: calc(19px * var(--scale)); text-shadow: 0 1px 4px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-pill .inside .icount { font-weight: 800; font-size: calc(18px * var(--scale)); text-shadow: 0 1px 4px #000; white-space: nowrap; }
+  .s-pill .pct { display: none; }
+  .s-pill.hide-title .ititle, .s-pill.hide-count .icount { visibility: hidden; }
+
+  /* ── Minimal (thin line) ── */
+  .s-minimal .title { font-size: calc(15px * var(--scale)); letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: rgba(255,255,255,.85); }
+  .s-minimal .count { font-size: calc(15px * var(--scale)); font-weight: 700; color: #fff; }
+  .s-minimal .track { height: calc(6px * var(--scale)); border-radius: 6px; background: rgba(255,255,255,.18); overflow: visible; }
+  .s-minimal .fill { border-radius: 6px; background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); }
+  .s-minimal .pct { display: none; }
+
+  /* ── Segmented (blocks) ── */
+  .s-segmented .track { background: none; height: calc(26px * var(--scale)); overflow: visible; }
+  .s-segmented .fill { display: none; }
+  .s-segmented .segs { display: grid; grid-template-columns: repeat(10, 1fr); gap: calc(5px * var(--scale)); height: 100%; }
+  .s-segmented .segs i { background: rgba(255,255,255,.12); border-radius: 4px; transition: background .4s, box-shadow .4s; }
+  .s-segmented .segs i.on { background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .s-segmented .segs i.part { background: linear-gradient(90deg, var(--accent) var(--p), rgba(255,255,255,.12) var(--p)); }
+  .s-segmented .pct { display: none; }
+
+  /* Reached */
+  .done .title::after { content: '  ✔'; color: var(--accent); }
+  #spark { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #spark i { position: absolute; width: 7px; height: 7px; border-radius: 2px; animation: pop 1.4s ease-out forwards; }
+  @keyframes pop { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
 </style>
 </head>
 <body>
 <div id="goal">
   <div class="row"><div class="title display"></div><div class="count display"></div></div>
-  <div class="track"><div class="fill"></div><div class="pct display"></div></div>
+  <div class="track"><div class="fill"></div><div class="segs"></div><div class="inside"><span class="ititle"></span><span class="icount"></span></div><div class="pct display"></div></div>
 </div>
+<div id="spark"></div>
 <script type="module">
-import { connect } from '/widgets/common.js';
+import { connect, q } from '/widgets/common.js';
+const STYLES = ['vault', 'clean', 'glass', 'neon', 'pill', 'minimal', 'segmented'];
 const g = document.getElementById('goal');
-let last = null;
+for (let i = 0; i < 10; i++) g.querySelector('.segs').append(document.createElement('i'));
+let last = null, lastDone = false;
 const fmt = (n, money) => money ? '$' + n.toFixed(n % 1 ? 2 : 0) : String(n);
+const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : null;
+
+function look(s) {
+  const style = STYLES.includes(q.get('style')) ? q.get('style') : STYLES.includes(s.style) ? s.style : 'vault';
+  g.className = 'on s-' + style + (g.classList.contains('done') ? ' done' : '');
+  const color = safeColor(q.get('color')) || safeColor(s.color);
+  document.documentElement.style.setProperty('--accent', color || (style === 'neon' ? '#00e5ff' : 'var(--gold)'));
+  g.classList.toggle('hide-title', s.showTitle === false);
+  g.classList.toggle('hide-count', s.showCount === false);
+  g.classList.toggle('hide-pct', s.showPercent === false);
+}
+
+function burst() {
+  const box = document.getElementById('spark'), r = g.querySelector('.track').getBoundingClientRect();
+  const colors = [getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#F7C948', '#ffffff', '#ffe08a', '#ff6fb1', '#7cf0ff'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('i');
+    p.style.left = (r.left + Math.random() * r.width) + 'px'; p.style.top = (r.top + r.height / 2) + 'px';
+    p.style.background = colors[i % colors.length];
+    p.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); p.style.setProperty('--dy', (Math.random() * -90 - 10) + 'px');
+    p.style.animationDelay = (Math.random() * .25) + 's';
+    box.append(p); setTimeout(() => p.remove(), 1800);
+  }
+}
 
 function show(s) {
-  g.classList.add('on');
-  g.querySelector('.title').textContent = s.title;
-  const c = g.querySelector('.count'); c.textContent = '';
-  c.append(fmt(s.current, s.money) + ' / ' + fmt(s.target, s.money));
-  if (s.unit && !s.money) { const sm = document.createElement('small'); sm.textContent = ' ' + s.unit; c.append(sm); }
+  look(s);
   const pct = Math.min(100, (s.current / s.target) * 100);
+  const countText = fmt(s.current, s.money) + ' / ' + fmt(s.target, s.money) + (s.unit && !s.money ? ' ' + s.unit : '');
+  g.querySelector('.title').textContent = s.title;
+  g.querySelector('.ititle').textContent = s.title;
+  g.querySelector('.icount').textContent = countText;
+  const c = g.querySelector('.count'); c.textContent = fmt(s.current, s.money) + ' / ' + fmt(s.target, s.money);
+  if (s.unit && !s.money) { const sm = document.createElement('small'); sm.textContent = ' ' + s.unit; c.append(sm); }
   g.querySelector('.fill').style.width = pct + '%';
   g.querySelector('.pct').textContent = Math.floor(pct) + '%';
-  g.classList.toggle('done', s.current >= s.target);
+  [...g.querySelectorAll('.segs i')].forEach((seg, i) => {
+    const part = Math.max(0, Math.min(1, pct / 10 - i));
+    seg.className = part >= 1 ? 'on' : part > 0 ? 'part' : '';
+    seg.style.setProperty('--p', Math.round(part * 100) + '%');
+  });
+  const done = s.current >= s.target;
+  g.classList.toggle('done', done);
   if (last !== null && s.current > last) { g.classList.remove('bump'); void g.offsetWidth; g.classList.add('bump'); }
-  last = s.current;
+  if (done && !lastDone && last !== null && s.confetti !== false) burst();
+  last = s.current; lastDone = done;
 }
-connect((type, payload) => { if (type === 'addon:goal:state') show(payload); });
+
+if (q.get('demo') === '1') {
+  // Preview loop for the dashboard's style picker
+  let n = 3;
+  const base = { title: 'SUB GOAL', unit: 'subs', target: 10, money: false, style: q.get('style'), color: q.get('color') };
+  show({ ...base, current: n });
+  setInterval(() => { n = n >= 10 ? 3 : n + 1; show({ ...base, current: n }); }, 1400);
+} else {
+  connect((type, payload) => { if (type === 'addon:goal:state') show(payload); });
+}
 </script>
 </body>
 </html>
