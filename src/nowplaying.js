@@ -106,17 +106,36 @@ export class NowPlaying {
     }
     return null;
   }
-  // Album art without a login: Apple's free music search
+  // Album art without a login: Apple's music search, then Deezer's. Both are free and need no key.
+  // Spotify titles often carry extras ("- Remastered 2011", "(feat. X)") that the stores don't, so we try a cleaned-up name too.
   async artFor(artist, title) {
     const key = (artist + ' - ' + title).toLowerCase();
-    if (this.artCache.has(key)) return this.artCache.get(key);
+    const hit = this.artCache.get(key);
+    if (hit && (hit.art || Date.now() - hit.at < 60_000)) return hit.art;       // a miss is retried after a minute
+    const simple = s => String(s || '').replace(/\s*[-–]\s*(\d{4}\s+)?(remaster(ed)?|live|radio edit|single version|mono|stereo|deluxe|bonus track|version|mix|edit).*$/i, '')
+      .replace(/\s*[([](feat|ft|with|from|prod)\.?[^)\]]*[)\]]/gi, '').replace(/\s*[([][^)\]]*(remaster|version|edit|live|mix)[^)\]]*[)\]]/gi, '').trim();
+    const firstArtist = String(artist || '').split(/,|&| feat\.? | x | and /i)[0].trim();
+    const tries = [[artist, title], [firstArtist, simple(title)]].filter(([, t]) => t);
     let art = null;
-    try {
-      const r = await fetch(`https://itunes.apple.com/search?entity=song&limit=1&term=${encodeURIComponent(artist + ' ' + title)}`, { signal: AbortSignal.timeout(5000) });
-      const d = await r.json(); art = d.results?.[0]?.artworkUrl100?.replace('100x100', '600x600') || null;
-    } catch {}
+    const get = async url => { const r = await fetch(url, { signal: AbortSignal.timeout(6000), headers: { 'User-Agent': 'VaultCast' } }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+    for (const [ar, ti] of tries) {
+      try {
+        const d = await get(`https://itunes.apple.com/search?media=music&entity=song&limit=5&term=${encodeURIComponent(ar + ' ' + ti)}`);
+        const best = (d.results || []).find(x => x.artistName?.toLowerCase().includes(String(ar).toLowerCase().split(' ')[0])) || d.results?.[0];
+        art = best?.artworkUrl100?.replace(/\d+x\d+bb/, '600x600bb') || null;
+      } catch (e) { this.artError = 'Apple: ' + e.message; }
+      if (art) break;
+      try {
+        const d = await get(`https://api.deezer.com/search?limit=5&q=${encodeURIComponent(`artist:"${ar}" track:"${ti}"`)}`);
+        const r = d.data?.[0] || (await get(`https://api.deezer.com/search?limit=1&q=${encodeURIComponent(ar + ' ' + ti)}`)).data?.[0];
+        art = r?.album?.cover_xl || r?.album?.cover_big || null;
+      } catch (e) { this.artError = 'Deezer: ' + e.message; }
+      if (art) break;
+    }
+    if (art) this.artError = null;
     if (this.artCache.size > 300) this.artCache.clear();
-    this.artCache.set(key, art); return art;
+    this.artCache.set(key, { art, at: Date.now() });
+    return art;
   }
 
   async tick() {

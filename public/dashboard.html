@@ -1366,7 +1366,7 @@ function live() {
     if (type === 'message') onHomeMessage(payload);
     if (type === 'addon:events:state') showEvents(payload);
     if (type === 'viewers') showViewers(payload);
-    if (type === 'nowplaying') showNowPlaying(payload);
+    if (type === 'nowplaying') { if (!payload?.art) api('/api/spotify').then(i => { spInfo = i; showNowPlaying(payload); }); else showNowPlaying(payload); }
     if (type === 'nowplaying:account') loadSpotify();
     if (type === 'app:update') showUpdate(payload);
     if (type === 'status' || type === 'alerts:outputs') setTimeout(renderHome, 0);
@@ -1948,6 +1948,7 @@ function showNowPlaying(s) {
   const t = document.createElement('div'); const b = document.createElement('b'); b.textContent = (s.playing ? '♪ ' : '⏸ ') + s.title;
   const a = document.createElement('div'); a.textContent = s.artist || '';
   const src = document.createElement('div'); src.className = 'src'; src.textContent = s.source === 'spotify' ? 'from your Spotify account' : 'from the Spotify app on this PC';
+  if (!s.art) src.textContent += ' · no album cover found for this song yet' + (spInfo?.artError ? ` (${spInfo.artError})` : '');
   t.append(b, a, src); box.append(t);
 }
 async function loadSpotify() {
@@ -2001,6 +2002,9 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.6.1', date: 'December 12, 2026', title: 'Album covers fixed', sub: 'Now playing finds album covers far more often.', items: [
+    ['♪', 'Better cover search', 'Looks songs up on Apple Music and Deezer, and ignores extras like "Remastered" or "(feat. …)".'],
+    ['⟳', 'Retries', 'A cover that wasn\'t found is looked up again a minute later instead of never.'] ] },
   { v: '1.6.0', date: 'December 12, 2026', title: 'Spotify now playing', sub: 'Show the song you\'re listening to on stream.', items: [
     ['♪', 'Now playing widget', 'Song, artist and album art in 5 looks: Card, Pill, Text, Vinyl and Minimal, with your own color.'],
     ['⚡', 'No login needed', 'Just keep the Spotify app open on this PC. It hides itself when you pause or an ad plays.'],

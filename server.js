@@ -226,7 +226,7 @@ const nowPlaying = new NowPlaying({ hub, store: accounts.store, userId: USER, co
 app.get('/api/spotify', async (req, res) => {
   const acc = await nowPlaying.account();
   res.json({ clientIdSet: !!nowPlaying.clientId(), clientId: config.spotify?.clientId || '', connected: !!acc, name: acc?.name || null,
-    redirectUri: nowPlaying.redirectUri(), platform: process.platform, current: nowPlaying.current });
+    redirectUri: nowPlaying.redirectUri(), platform: process.platform, current: nowPlaying.current, artError: nowPlaying.artError || null });
 });
 app.post('/api/spotify/client', (req, res) => {
   config.spotify = { ...(config.spotify || {}), clientId: String(req.body?.clientId || '').trim().slice(0, 64) };
