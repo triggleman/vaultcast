@@ -76,8 +76,12 @@ app.use(express.static(path.join(ROOT, 'public')));
 app.get('/', (req, res) => res.redirect('/dashboard.html'));
 
 // Lets the desktop app report updates to the dashboard (and the dashboard ask it to install one)
-export const appBridge = { update: null, onInstall: null,
+export const appBridge = { update: null, onInstall: null, onCheck: null,
   setUpdate(u) { this.update = { ...(this.update || {}), ...u }; hub.broadcast('app:update', this.update); } };
+app.post('/api/app/check-update', (req, res) => {
+  if (!appBridge.onCheck) return res.json({ ok: false, status: 'browser' });
+  appBridge.onCheck(); res.json({ ok: true });
+});
 app.post('/api/app/install-update', (req, res) => {
   if (!appBridge.onInstall || !(appBridge.update?.ready || appBridge.update?.downloading >= 100)) return res.status(400).json({ ok: false });
   res.json({ ok: true }); setTimeout(() => appBridge.onInstall(), 300);

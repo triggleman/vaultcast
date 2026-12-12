@@ -3,6 +3,7 @@
 // and keeps running in the system tray while you stream.
 import { app, BrowserWindow, Tray, Menu, shell, clipboard, nativeImage, dialog, Notification } from 'electron';
 import path from 'node:path';
+import fs from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import updaterPkg from 'electron-updater';
 const { autoUpdater } = updaterPkg;
@@ -86,33 +87,49 @@ function buildTray() {
 // ── Self-updating ──
 // Checks GitHub Releases when VaultCast opens (and every few hours), downloads a newer version
 // in the background, and installs it when you quit or reopen. Windows + Linux: Mac needs a signed app.
-function installUpdate() { quitting = true; autoUpdater.quitAndInstall(true, true); }
+function installUpdate() { ulog('restarting to install'); quitting = true; autoUpdater.quitAndInstall(true, true); }
+// Everything the updater does is written to <VaultCast folder>/logs/update.log
+function ulog(msg) {
+  try {
+    const dir = path.join(app.getPath('userData'), 'logs'); fs.mkdirSync(dir, { recursive: true });
+    fs.appendFileSync(path.join(dir, 'update.log'), `[${new Date().toISOString()}] ${msg}\n`);
+  } catch {}
+  console.log('[update] ' + msg);
+}
 function setupUpdates() {
-  if (!app.isPackaged || process.platform === 'darwin') return;
+  bridge?.setUpdate({ current: app.getVersion(), status: app.isPackaged ? 'idle' : 'dev' });
+  if (!app.isPackaged) { if (bridge) bridge.onCheck = () => bridge.setUpdate({ status: 'dev' }); return; }
+  if (process.platform === 'darwin') { bridge?.setUpdate({ status: 'mac' }); return; }
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   // An update found right after opening installs straight away (you're not live yet).
   // One found later (while you might be streaming) waits for you: tray, banner, or next launch.
   let atStartup = true;
-  setTimeout(() => { atStartup = false; }, 90_000);
+  setTimeout(() => { atStartup = false; }, 120_000);
+  autoUpdater.on('checking-for-update', () => { ulog('checking GitHub'); bridge?.setUpdate({ status: 'checking' }); });
+  autoUpdater.on('update-not-available', i => { ulog(`up to date (latest ${i?.version})`); bridge?.setUpdate({ status: 'latest', latest: i?.version }); });
   autoUpdater.on('update-available', info => {
-    if (atStartup) bridge?.setUpdate({ version: info.version, installing: true, downloading: 0 });
+    ulog(`found ${info.version}, downloading`);
+    bridge?.setUpdate({ status: 'downloading', version: info.version, downloading: 0, installing: atStartup });
   });
   autoUpdater.on('download-progress', p => bridge?.setUpdate({ downloading: Math.round(p.percent) }));
   autoUpdater.on('update-downloaded', info => {
+    ulog(`downloaded ${info.version}${atStartup ? ', installing now' : ', waiting for restart'}`);
     updateReady = info.version;
     if (atStartup) {
-      bridge?.setUpdate({ version: info.version, installing: true, downloading: 100 });
+      bridge?.setUpdate({ status: 'installing', version: info.version, installing: true, downloading: 100 });
       setTimeout(installUpdate, 1500);          // installs quietly, then VaultCast reopens itself
       return;
     }
-    bridge?.setUpdate({ version: info.version, ready: true });
+    bridge?.setUpdate({ status: 'ready', version: info.version, ready: true });
     buildTray();
     if (Notification.isSupported()) new Notification({ title: `VaultCast ${info.version} is ready`,
       body: 'It installs the next time you open VaultCast. Or right-click the tray icon → Restart to update.', icon: ICON }).show();
   });
-  autoUpdater.on('error', e => { console.log('[update] ' + (e?.message || e)); bridge?.setUpdate({ installing: false }); });
-  const check = () => autoUpdater.checkForUpdates().catch(e => console.log('[update] ' + e.message));
+  autoUpdater.on('error', e => { ulog('error: ' + (e?.stack || e?.message || e)); bridge?.setUpdate({ status: 'error', error: String(e?.message || e).slice(0, 200), installing: false }); });
+  const check = () => autoUpdater.checkForUpdates().catch(e => ulog('check failed: ' + e.message));
+  if (bridge) bridge.onCheck = () => { atStartup = true; setTimeout(() => { atStartup = false; }, 120_000); check(); };
+  ulog(`VaultCast ${app.getVersion()} started`);
   check(); setInterval(check, 4 * 60 * 60 * 1000);
 }
 
