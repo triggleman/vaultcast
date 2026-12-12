@@ -75,7 +75,16 @@ app.use('/sounds/custom', express.static(IS_APP ? path.join(DATA_DIR, 'sounds') 
 app.use(express.static(path.join(ROOT, 'public')));
 app.get('/', (req, res) => res.redirect('/dashboard.html'));
 
+// Lets the desktop app report updates to the dashboard (and the dashboard ask it to install one)
+export const appBridge = { update: null, onInstall: null,
+  setUpdate(u) { this.update = { ...(this.update || {}), ...u }; hub.broadcast('app:update', this.update); } };
+app.post('/api/app/install-update', (req, res) => {
+  if (!appBridge.onInstall || !appBridge.update?.ready) return res.status(400).json({ ok: false });
+  res.json({ ok: true }); setTimeout(() => appBridge.onInstall(), 300);
+});
+const APP_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 app.get('/api/state', async (req, res) => res.json({
+  version: APP_VERSION, update: appBridge.update,
   config: { ...config, apps: undefined },
   status: hub.status, stats: hub.stats,
   accounts: (await accounts.checkBroker(), await accounts.summary(USER)),

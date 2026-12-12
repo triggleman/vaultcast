@@ -31,6 +31,7 @@ One chat overlay for **Twitch, YouTube, Kick, TikTok and Rumble**, styled in the
 VaultCast installs like any other program. It opens in its own window and sits in your system tray, so there's no black command window and no Node.js to install.
 
 - **Install:** grab it from **Download** above: `VaultCast-Windows-Setup.exe`, `VaultCast-Mac.dmg` or `VaultCast-Linux.AppImage`.
+- **Updates itself (Windows & Linux):** every time VaultCast opens it checks GitHub for a newer version and downloads it in the background. It installs when you quit or reopen VaultCast, or right away with **Restart & update now**. (Mac needs a signed app for this; Mac users download new versions by hand for now.)
 - **Closing the window** keeps VaultCast running in the tray, so your OBS overlays keep working. Right-click the tray icon (the crown) to copy overlay links, turn on **Start with my computer**, open your VaultCast folder, or **Quit**.
 - **Your stuff** (settings, logins, uploaded sounds, your own add-ons) is saved in your user folder, not the install folder, so updates never wipe it:
   - Windows: `%APPDATA%\VaultCast`

@@ -4,6 +4,8 @@
 import { app, BrowserWindow, Tray, Menu, shell, clipboard, nativeImage, dialog, Notification } from 'electron';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import updaterPkg from 'electron-updater';
+const { autoUpdater } = updaterPkg;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
@@ -15,7 +17,7 @@ if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
 // Settings, logins and custom sounds live in the user's folder, not the install folder
 process.env.VAULTCAST_DATA = app.getPath('userData');
 
-let win = null, tray = null, base = null, quitting = false;
+let win = null, tray = null, base = null, quitting = false, bridge = null, updateReady = null;
 
 function isLocal(url) { try { const u = new URL(url); return u.origin === base; } catch { return false; } }
 
@@ -75,9 +77,31 @@ function buildTray() {
       click: item => app.setLoginItemSettings({ openAtLogin: item.checked, args: ['--hidden'] }) },
     { label: 'Open my VaultCast folder', click: () => shell.openPath(process.env.VAULTCAST_DATA) },
     { type: 'separator' },
+    ...(updateReady ? [{ label: `Restart to update (v${updateReady})`, click: installUpdate }, { type: 'separator' }] : []),
     { label: 'Quit VaultCast', click: () => { quitting = true; app.quit(); } }
   ]));
   tray.on('click', showWindow);
+}
+
+// ── Self-updating ──
+// Checks GitHub Releases when VaultCast opens (and every few hours), downloads a newer version
+// in the background, and installs it when you quit or reopen. Windows + Linux: Mac needs a signed app.
+function installUpdate() { quitting = true; autoUpdater.quitAndInstall(true, true); }
+function setupUpdates() {
+  if (!app.isPackaged || process.platform === 'darwin') return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('update-downloaded', info => {
+    updateReady = info.version;
+    bridge?.setUpdate({ version: info.version, ready: true });
+    buildTray();
+    if (Notification.isSupported()) new Notification({ title: `VaultCast ${info.version} is ready`,
+      body: 'It installs the next time you open VaultCast. Or right-click the tray icon → Restart to update.', icon: ICON }).show();
+  });
+  autoUpdater.on('download-progress', p => bridge?.setUpdate({ downloading: Math.round(p.percent) }));
+  autoUpdater.on('error', e => console.log('[update] ' + (e?.message || e)));
+  const check = () => autoUpdater.checkForUpdates().catch(e => console.log('[update] ' + e.message));
+  check(); setInterval(check, 4 * 60 * 60 * 1000);
 }
 
 app.on('second-instance', showWindow);
@@ -89,6 +113,8 @@ app.whenReady().then(async () => {
     const server = await import(pathToFileURL(path.join(ROOT, 'server.js')).href);
     const { port } = await server.ready;
     base = `http://localhost:${port}`;
+    bridge = server.appBridge;
+    if (bridge) bridge.onInstall = installUpdate;
   } catch (e) {
     dialog.showErrorBox('VaultCast could not start',
       e?.code === 'EADDRINUSE'
@@ -99,4 +125,5 @@ app.whenReady().then(async () => {
   }
   buildTray();
   if (!process.argv.includes('--hidden')) createWindow();
+  setupUpdates();
 });

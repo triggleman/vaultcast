@@ -8,7 +8,7 @@
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('vc-theme') || 'vault'; } catch { document.documentElement.dataset.theme = 'vault'; }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   /* ── App themes (picker in the header). Each theme only sets colors. ── */
   :root, [data-theme="vault"] {
@@ -55,7 +55,7 @@
   .swatches i { width:14px; height:14px; border-radius:50%; cursor:pointer; outline:1px solid var(--line); }
   .swatches i.on { outline:2px solid var(--bone); }
   * { box-sizing: border-box; }
-  body { margin:0; background: var(--vault); color: var(--bone); font: 15px/1.45 'Chakra Petch', system-ui, sans-serif; }
+  body { margin:0; background: var(--vault); color: var(--bone); font: 15px/1.45 'Chakra Petch', ui-monospace, Consolas, monospace, system-ui, sans-serif; }
   header { display:flex; align-items:center; justify-content:space-between; padding: 18px 28px; border-bottom: 1px solid var(--line);
     background: linear-gradient(90deg, var(--header), var(--vault) 55%); }
   h1 { margin:0; font: 900 34px/1 'Big Shoulders Display', sans-serif; letter-spacing:.05em; }
@@ -111,7 +111,7 @@
   .acc .who { display:flex; align-items:center; gap:10px; min-height: 36px; }
   .acc .who img { width:34px; height:34px; border-radius:2px; object-fit:cover; }
   .acc .who .nm { font: 800 17px/1.1 'Big Shoulders Display', sans-serif; letter-spacing:.05em; text-transform: uppercase; }
-  .acc .who small { display:block; color: var(--dim); font: 12px 'Chakra Petch', sans-serif; text-transform:none; letter-spacing:0; }
+  .acc .who small { display:block; color: var(--dim); font: 12px 'Chakra Petch', ui-monospace, Consolas, monospace, sans-serif; text-transform:none; letter-spacing:0; }
   .acc button { align-self:flex-start; }
   .pill { font-size: 11px; letter-spacing:.08em; text-transform: uppercase; padding: 2px 6px; background:var(--ghost); color: var(--dim); }
   .pill.on { background: var(--ok-bg); color: var(--ok); }
@@ -141,7 +141,7 @@
   #chatResult { font-size: 12px; color: var(--dim); margin-top: 8px; min-height: 16px; }
   .widget { border:1px solid var(--line); background:var(--card); padding: 12px 14px; margin-bottom: 14px; }
   .widget h3 { margin:0 0 8px; font: 800 17px/1 'Big Shoulders Display', sans-serif; letter-spacing:.08em; text-transform: uppercase; display:flex; justify-content:space-between; align-items:center; }
-  .widget h3 small { font: 12px 'Chakra Petch', sans-serif; color: var(--dim); letter-spacing: 0; text-transform: none; }
+  .widget h3 small { font: 12px 'Chakra Petch', ui-monospace, Consolas, monospace, sans-serif; color: var(--dim); letter-spacing: 0; text-transform: none; }
   .btns { display:flex; flex-wrap: wrap; gap: 6px; }
   .btns button { padding: 7px 10px; font-size: 13px; }
   .goalnow { font: 900 30px/1 'Big Shoulders Display', sans-serif; color: var(--gold); }
@@ -167,27 +167,266 @@
   .stat { font: 800 28px/1 'Big Shoulders Display', sans-serif; color: var(--gold); }
   .stats { display:flex; gap: 22px; flex-wrap: wrap; } .stats div span { display:block; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing:.08em; }
 </style>
+
+<style>
+/* ═══ Control Center layout ═══ */
+[data-theme="vault"], :root:not([data-theme]) {
+  --vault:#060607; --panel:#0c0c0e; --card:#111114; --card2:#0e0e11; --input:#0a0a0c; --line:#1f1f25; --line2:#18181d;
+  --ghost:#1a1a1f; --header:#1a1405; }
+body { font: 14px/1.45 'Inter', system-ui, sans-serif; overflow:hidden; }
+.app { display:flex; height:100vh; }
+/* left rail */
+.rail { width:78px; flex:none; background:var(--vault); border-right:1px solid var(--line2); display:flex; flex-direction:column; align-items:stretch; padding:10px 6px; gap:4px; }
+.railtop { display:flex; justify-content:center; padding:4px 0 12px; }
+.raillogo { width:38px; height:38px; object-fit:contain; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--gold) 35%, transparent)); }
+.railnav { display:flex; flex-direction:column; gap:4px; }
+.railbottom { margin-top:auto; border-top:1px solid var(--line2); padding-top:8px; }
+.rail button { all:unset; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 2px 8px; border-radius:10px;
+  color:var(--dim); font:600 11px/1.1 'Inter', sans-serif; cursor:pointer; text-align:center; position:relative; }
+.rail button .ic { font-size:18px; line-height:1; color:var(--bone); opacity:.8; }
+.rail button:hover { background:var(--ghost); color:var(--bone); }
+.rail button.on { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); color:var(--bone); }
+.rail button.on .ic { color:var(--gold); opacity:1; }
+.rail button.on::before { content:''; position:absolute; left:-6px; top:10px; bottom:10px; width:3px; border-radius:3px; background:var(--gold); }
+/* shell + top bar */
+.shell { flex:1; min-width:0; display:flex; flex-direction:column; }
+.topbar { height:56px; flex:none; display:flex; align-items:center; gap:12px; padding:0 18px; border-bottom:1px solid var(--line2); background:var(--vault); }
+.brand { display:flex; flex-direction:column; line-height:1.05; margin-right:4px; }
+.brand small { font:700 9.5px/1 'Inter'; letter-spacing:.22em; color:var(--dim); }
+.brand b { font:700 14px 'Inter'; color:var(--bone); }
+.search { all:unset; display:flex; align-items:center; gap:10px; padding:7px 10px; border:1px solid var(--line); border-radius:8px; color:var(--dim); cursor:pointer; font-size:13px; }
+.search kbd { font:600 10.5px 'Chakra Petch', ui-monospace, Consolas, monospace; border:1px solid var(--line); border-radius:4px; padding:1px 5px; color:var(--dim); }
+.chips { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; min-width:0; }
+.chip { display:flex; align-items:center; gap:6px; padding:7px 11px; font-size:12px; color:var(--dim); border-right:1px solid var(--line2); white-space:nowrap; cursor:pointer; }
+.chip:last-child { border-right:0; } .chip:hover { background:var(--ghost); }
+.chip img { width:14px; height:14px; object-fit:contain; } .chip b { color:var(--bone); font-weight:600; }
+.chip .dot { width:7px; height:7px; }
+.tbright { margin-left:auto; display:flex; align-items:center; gap:14px; }
+.tbstat { display:flex; flex-direction:column; align-items:flex-end; line-height:1.05; }
+.tbstat span { font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+.tbstat b { font:600 17px 'Chakra Petch', ui-monospace, Consolas, monospace; color:var(--gold); }
+@media (max-width: 1250px) { .tbright .credit, .brand { display:none; } }
+@media (max-width: 1050px) { .chip span.lbl { display:none; } }
+/* pages */
+main#pages { flex:1; overflow:auto; display:block; padding:0; max-width:none; margin:0; }
+.page, section.page { padding:0 28px 50px; max-width:1500px; background:none; border:0; clip-path:none; margin:0; }
+.page[hidden] { display:none; }
+.phead { display:flex; align-items:baseline; gap:12px; padding:22px 0 18px; margin:0 -28px 20px; padding-left:28px; border-bottom:1px solid var(--line2);
+  background: radial-gradient(60% 140% at 0% 0%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 70%); }
+.phead h1 { font:800 26px/1 'Inter', sans-serif; letter-spacing:-.01em; color:var(--bone); }
+.phead span { color:var(--dim); font-size:14px; }
+.pbody > * + * { margin-top:18px; }
+.card, section.card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; clip-path:none; margin:0; }
+.card + .card { margin-top:18px; }
+h2 { font:700 16px/1.2 'Inter', sans-serif; letter-spacing:0; text-transform:none; color:var(--bone); margin:0 0 14px; }
+h2 small, .card h2 small { font:400 12px 'Inter'; color:var(--dim); margin-left:8px; }
+.cols { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap:18px; align-items:start; }
+@media (max-width: 1100px) { .cols { grid-template-columns:1fr; } }
+/* controls */
+button { font:600 13px/1 'Inter', sans-serif; letter-spacing:0; text-transform:none; border-radius:8px; clip-path:none; padding:9px 14px; }
+button.ghost { background:transparent; border:1px solid var(--line); color:var(--bone); }
+button.ghost:hover { background:var(--ghost); }
+button.sm { padding:6px 10px; font-size:12px; }
+.btnlink { display:inline-block; padding:8px 12px; border:1px solid var(--line); border-radius:8px; color:var(--bone); text-decoration:none; font-size:13px; font-weight:600; }
+input[type=text], input[type=password], input[type=number], textarea, select { border-radius:8px; font-family:'Inter', sans-serif; }
+label { font-size:12px; letter-spacing:0; }
+.pname, .acc .who .nm, .pcard .acct .who b, .addon h3, .widget h3 { font-family:'Inter', sans-serif; font-weight:700; letter-spacing:0; text-transform:none; }
+.pname { font-size:16px; }
+.pcard, .addon, .widget, .acc { border-radius:10px; }
+.pcard { border-top-width:1px; box-shadow: inset 0 3px 0 var(--pc); }
+.state { font-size:11px; }
+.goalnow, .stat { font-family:'Chakra Petch', ui-monospace, Consolas, monospace, sans-serif; font-weight:600; }
+.banner { margin:12px 28px 0; border-radius:8px; }
+/* home */
+.homegrid { display:grid; grid-template-columns: minmax(0,1fr) 340px; gap:22px; }
+@media (max-width: 1150px) { .homegrid { grid-template-columns:1fr; } }
+.hero { display:flex; gap:20px; align-items:stretch; justify-content:space-between; flex-wrap:wrap; padding:20px; }
+.heroL { display:flex; gap:20px; align-items:center; }
+.herologo { width:120px; height:120px; object-fit:contain; filter: drop-shadow(0 10px 26px color-mix(in srgb, var(--gold) 30%, transparent)); }
+.heroname { font:900 30px/1 'Big Shoulders Display', sans-serif; letter-spacing:.06em; } .heroname b { color:var(--gold); }
+.herostat { display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px; color:var(--bone); }
+.herochips { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+.herochips span { display:flex; align-items:center; gap:6px; padding:3px 9px 3px 4px; border-radius:20px; background:var(--ok-bg); color:var(--ok); font-size:12px; font-weight:600; }
+.herochips img { width:18px; height:18px; border-radius:50%; object-fit:cover; }
+.herochips span.off { background:var(--ghost); color:var(--dim); padding-left:9px; }
+.livebox { background:var(--vault); border:1px solid var(--line); border-radius:12px; padding:14px 16px; min-width:260px; }
+.lbtitle { font-weight:700; margin-bottom:10px; }
+.lbgrid { display:grid; grid-template-columns: repeat(3, 1fr); gap:10px 14px; }
+.lbgrid div { text-align:center; } .lbgrid img { width:16px; height:16px; object-fit:contain; display:block; margin:0 auto 4px; }
+.lbgrid b { display:block; font:600 22px/1 'Chakra Petch', ui-monospace, Consolas, monospace; color:var(--bone); border:1px solid var(--line); border-radius:6px; padding:6px 4px; background:var(--panel); }
+.lbgrid small { color:var(--dim); font-size:11px; }
+.side .sideh { display:flex; align-items:center; gap:8px; } .side .sideh small { margin-left:auto; font-weight:400; color:var(--dim); font-size:12px; }
+.dot.pulse { background:var(--gold); animation: blink 1.6s infinite; }
+.ready > div { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line2); }
+.ready > div .dot { margin-top:5px; flex:none; }
+.ready b { font-weight:600; display:block; } .ready small { color:var(--dim); font-size:12px; }
+.ready .ok .dot { background:var(--ok); } .ready .warn .dot { background:var(--gold); } .ready .bad .dot { background:var(--bad); }
+.pinbox { border-left:2px solid var(--gold); padding:4px 0 4px 12px; color:var(--dim); font-size:13px; } .pinbox b { color:var(--bone); }
+.band { display:grid; grid-template-columns: minmax(0,1fr) 190px; gap:16px; border-top:1px solid var(--line2); padding-top:18px; margin-top:22px !important; }
+.band.row2 { display:block; }
+.chartwrap { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; }
+#hChart { width:100%; height:150px; display:block; }
+.legend > div { border-left:2px solid var(--c); padding:2px 0 2px 10px; margin-bottom:8px; }
+.legend b { font:600 18px 'Chakra Petch', ui-monospace, Consolas, monospace; } .legend span { font-size:12px; color:var(--dim); display:block; }
+.feed { background:var(--panel); border:1px solid var(--line); border-radius:10px; max-height:220px; overflow:auto; }
+.feed .fm { display:flex; gap:8px; align-items:baseline; padding:6px 12px; border-bottom:1px solid var(--line2); font-size:13px; }
+.feed .fm img { width:14px; height:14px; object-fit:contain; align-self:center; } .feed .fm b { flex:none; }
+.feed .fm .tx { color:var(--bone); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .feed .fm.ev .tx { color:var(--gold); }
+.feed .note { padding:12px; margin:0; }
+.blockh { margin-top:26px !important; padding-top:18px; border-top:1px solid var(--line2); }
+.settingsstrip { display:grid; grid-template-columns: repeat(6, minmax(0,1fr)); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+@media (max-width: 1150px) { .settingsstrip { grid-template-columns: repeat(3, 1fr); } }
+.settingsstrip > div { padding:12px 14px; border-right:1px solid var(--line2); cursor:pointer; } .settingsstrip > div:hover { background:var(--card); }
+.settingsstrip span { display:block; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); font-weight:600; }
+.settingsstrip b { display:block; font:600 17px 'Chakra Petch', ui-monospace, Consolas, monospace; margin-top:8px; color:var(--bone); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.quick { display:grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap:10px; }
+@media (max-width: 1150px) { .quick { grid-template-columns: repeat(3, 1fr); } }
+.quick button { all:unset; box-sizing:border-box; cursor:pointer; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; min-height:84px; display:flex; flex-direction:column; justify-content:space-between; position:relative; font:600 13.5px 'Inter'; color:var(--bone); }
+.quick button:hover { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); }
+.quick button .qi { width:30px; height:30px; border-radius:8px; display:grid; place-items:center; background: color-mix(in srgb, var(--gold) 18%, transparent); color:var(--gold); font-size:15px; }
+.quick button::after { content:'→'; position:absolute; right:12px; top:12px; color:var(--dim); }
+/* settings */
+.settingsgrid { display:grid; grid-template-columns: 220px minmax(0,1fr); gap:28px; }
+.subnav { display:flex; flex-direction:column; gap:4px; } .subh { font-size:11px; letter-spacing:.14em; color:var(--dim); font-weight:700; margin:4px 0 8px 10px; text-transform:uppercase; }
+.subnav button { all:unset; cursor:pointer; padding:9px 12px; border-radius:8px; color:var(--bone); font-size:14px; font-weight:500; }
+.subnav button:hover { background:var(--ghost); } .subnav button.on { background:var(--panel); box-shadow: inset 2px 0 0 var(--gold); }
+.sethead { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+.themegrid { display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap:12px; }
+.tcard { all:unset; cursor:pointer; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); }
+.tcard.on { outline:2px solid var(--gold); outline-offset:-1px; }
+.tmini { height:86px; background:var(--vault); display:grid; grid-template-columns:16px 1fr 34px; gap:6px; padding:8px; border-bottom:1px solid var(--line); }
+.tmini .r { border-radius:3px; background:var(--panel); display:flex; flex-direction:column; gap:3px; padding:3px; } .tmini .r i { height:5px; border-radius:2px; background:var(--line); } .tmini .r i:first-child { background:var(--gold); }
+.tmini .m { display:flex; flex-direction:column; gap:5px; padding-top:4px; } .tmini .m i { height:3px; border-radius:2px; background:var(--dim); opacity:.6; } .tmini .m i.a { background:var(--gold); opacity:1; width:70%; } .tmini .m i.b { width:45%; }
+.tmini .c { border-radius:4px; background:var(--panel); border:1px solid var(--line); display:grid; place-items:center; } .tmini .c i { width:14px; height:14px; border-radius:50%; border:2px solid var(--gold); }
+.tcard .tn { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; font-weight:600; color:var(--bone); background:var(--panel); }
+.tcard .tn em { font-style:normal; font-size:11px; font-weight:700; color:var(--ok); background:var(--ok-bg); padding:2px 8px; border-radius:10px; }
+.setrow { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 0; border-bottom:1px solid var(--line2); }
+.aboutcard { display:flex; gap:18px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; }
+.aboutcard img { width:90px; }
+/* about popover */
+.aboutpop { position:fixed; left:86px; bottom:16px; z-index:20; width:270px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px; box-shadow:0 20px 50px #000a; }
+.apbrand { display:flex; gap:10px; align-items:center; } .apbrand img { width:32px; } .apbrand b { display:block; } .apbrand small { color:var(--dim); font-size:12px; }
+.aboutpop a { display:flex; gap:10px; align-items:center; padding:8px; border-radius:8px; color:var(--bone); text-decoration:none; font-size:13px; }
+.aboutpop a:hover { background:var(--ghost); } .aboutpop a img { width:16px; height:16px; object-fit:contain; } .aboutpop .gh { width:16px; text-align:center; color:var(--gold); }
+/* modals */
+.modal { position:fixed; inset:0; z-index:30; background:#000b; display:grid; place-items:center; backdrop-filter: blur(3px); }
+.modal[hidden] { display:none; }
+.mbox { width:min(760px, 92vw); max-height:86vh; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+.mhead { display:flex; justify-content:space-between; align-items:center; padding:16px 20px; border-bottom:1px solid var(--line2); }
+.mhead .x { all:unset; cursor:pointer; color:var(--dim); font-size:16px; }
+.mbody { overflow:auto; padding:6px 20px 20px; }
+.mfoot { display:flex; justify-content:flex-end; padding:12px 20px; border-top:1px solid var(--line2); }
+.rel { padding:18px 0; border-bottom:1px solid var(--line2); }
+.rel .tag { display:inline-block; font:600 11px 'Chakra Petch', ui-monospace, Consolas, monospace; color:var(--gold); border:1px solid color-mix(in srgb, var(--gold) 50%, transparent); background: color-mix(in srgb, var(--gold) 12%, transparent); padding:1px 6px; border-radius:4px; margin-right:8px; }
+.rel .date { font:12px 'Chakra Petch', ui-monospace, Consolas, monospace; color:var(--dim); }
+.rel h3 { font:800 24px/1.15 'Inter'; margin:10px 0 4px; } .rel p { color:var(--dim); margin:0 0 12px; }
+.relgrid { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+.relitem { display:flex; gap:12px; background:var(--vault); border:1px solid var(--line); border-radius:10px; padding:12px; }
+.relitem .qi { flex:none; width:30px; height:30px; border-radius:8px; display:grid; place-items:center; border:1px solid var(--line); color:var(--gold); }
+.relitem b { display:block; margin-bottom:4px; } .relitem span { color:var(--dim); font-size:13px; }
+.cmd { width:min(560px, 92vw); } #cmdInput { border:0; border-bottom:1px solid var(--line); border-radius:0; padding:16px 18px; font-size:15px; background:var(--panel); }
+#cmdList { max-height:50vh; overflow:auto; padding:6px; }
+#cmdList div { padding:10px 12px; border-radius:8px; cursor:pointer; display:flex; justify-content:space-between; } #cmdList div small { color:var(--dim); }
+#cmdList div.sel, #cmdList div:hover { background:var(--ghost); }
+[data-theme="light"] .modal { background:#0006; }
+.updbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 18px; background: color-mix(in srgb, var(--gold) 14%, var(--vault)); border-bottom:1px solid color-mix(in srgb, var(--gold) 35%, transparent); font-size:13px; }
+</style>
 </head>
 <body>
-<header>
-  <div style="display:flex;align-items:baseline;gap:14px"><h1 style="display:flex;align-items:center;gap:10px"><img src="/icons/logo.png" alt="" style="height:1.15em;width:auto"><span>VAULT<b>CAST</b></span></h1><span class="credit" style="letter-spacing:.14em">Every chat. One broadcast.</span></div>
-  <div class="themepick">
-    <div class="swatches" id="swatches"></div>
-    <select id="appTheme" title="App theme">
-      <option value="vault">Gold (default)</option><option value="dark">Dark</option><option value="light">Light</option>
-      <option value="groove">Groove (green)</option><option value="twilight">Twilight (purple)</option>
-      <option value="midnight">Midnight (blurple)</option><option value="sunset">Sunset</option>
-      <option value="ocean">Ocean</option><option value="mono">Mono (high contrast)</option>
-    </select>
-    <div class="credit">Made by <b>ToadFx</b></div>
-  </div>
-</header>
+<div class="app">
+<aside class="rail" id="rail">
+  <div class="railtop"><img src="/icons/logo.png" alt="VaultCast" class="raillogo" title="VaultCast"></div>
+  <nav class="railnav">
+    <button data-go="home"><span class="ic">▦</span>Home</button>
+    <button data-go="connections"><span class="ic">⇄</span>Connections</button>
+    <button data-go="overlay"><span class="ic">▤</span>Overlay</button>
+    <button data-go="alerts"><span class="ic">✦</span>Alerts</button>
+    <button data-go="widgets"><span class="ic">◧</span>Widgets</button>
+    <button data-go="chat"><span class="ic">✎</span>Chat</button>
+    <button data-go="addons"><span class="ic">⧉</span>Add-ons</button>
+  </nav>
+  <nav class="railnav railbottom">
+    <button data-go="settings"><span class="ic">⚙</span>Settings</button>
+    <button id="aboutBtn"><span class="ic">ⓘ</span>About</button>
+  </nav>
+</aside>
+<div class="aboutpop" id="aboutPop" hidden>
+  <div class="apbrand"><img src="/icons/logo.png" alt=""><div><b>VaultCast</b><small>Control Center · v<span class="ver"></span></small></div></div>
+  <div class="note" style="margin:8px 0 6px">Made by ToadFx</div>
+  <a href="https://www.youtube.com/@toadfxx" target="_blank"><img src="/icons/youtube.png" alt="">YouTube @toadfxx</a>
+  <a href="https://twitch.tv/toadfxx" target="_blank"><img src="/icons/twitch.png" alt="">Twitch toadfxx</a>
+  <a href="https://kick.com/toadfx" target="_blank"><img src="/icons/kick.png" alt="">Kick toadfx</a>
+  <a href="https://github.com/triggleman/vaultcast" target="_blank"><span class="gh">⌥</span>GitHub · source &amp; downloads</a>
+  <a href="#" id="aboutNotes"><span class="gh">✦</span>Patch notes</a>
+</div>
 
+<div class="shell">
+<div class="topbar">
+  <div class="brand"><small>VAULTCAST</small><b>Control Center</b></div>
+  <button class="search" id="searchBtn"><span>⌕ Search</span><kbd>Ctrl K</kbd></button>
+  <div class="chips" id="topChips"></div>
+  <div class="tbright">
+    <div class="tbstat"><span>Messages</span><b id="tbMsgs">0</b></div>
+    <button class="ghost sm" id="tbNotes">What's new</button>
+    <span class="credit">Made by <b>ToadFx</b></span>
+  </div>
+</div>
 <div class="banner" id="banner"></div>
-<main>
-  <div>
-    <section id="connections">
-      <h2>Connections</h2>
+<main id="pages">
+  <section class="page" data-page="home" hidden>
+    <div class="phead"><h1>Home</h1><span>Your stream at a glance.</span></div>
+    <div class="pbody">
+      <div class="homegrid">
+        <div class="card hero">
+          <div class="heroL">
+            <img src="/icons/logo.png" alt="" class="herologo">
+            <div>
+              <div class="heroname">VAULT<b>CAST</b></div>
+              <div class="herostat"><i class="dot" id="hDot"></i><span id="hConn">Starting…</span></div>
+              <div class="herochips" id="hAccounts"></div>
+              <div class="row" style="margin-top:12px"><button class="ghost" data-go="connections">Connections</button><button class="ghost" id="hCopyOverlay">Copy overlay link</button></div>
+            </div>
+          </div>
+          <div class="livebox">
+            <div class="lbtitle">This session</div>
+            <div class="lbgrid" id="hSession"></div>
+          </div>
+        </div>
+        <div class="side">
+          <h2 class="sideh">Readiness <i class="dot pulse"></i><small id="hReadySum"></small></h2>
+          <div id="hReady" class="ready"></div>
+          <h2 class="sideh" style="margin-top:22px">Pinned</h2>
+          <div class="pinbox" id="hPinned">Nothing pinned.</div>
+          <button class="ghost sm" data-go="widgets" style="margin-top:10px">Open widgets →</button>
+        </div>
+      </div>
+
+      <div class="band">
+        <div class="bandmain">
+          <h2>Chat activity</h2>
+          <div class="chartwrap"><canvas id="hChart" height="150"></canvas></div>
+        </div>
+        <div class="legend" id="hLegend"></div>
+      </div>
+
+      <div class="band row2">
+        <h2>Live feed</h2>
+        <div class="feed" id="hFeed"><div class="note">Chat shows up here as it comes in. Try <b>Quick actions → Test message</b>.</div></div>
+      </div>
+
+      <h2 class="blockh">Current settings</h2>
+      <div class="settingsstrip" id="hSettings"></div>
+
+      <h2 class="blockh">Quick actions</h2>
+      <div class="quick" id="hQuick"></div>
+
+    </div>
+  </section>
+
+  <section class="page" data-page="connections" hidden>
+    <div class="phead"><h1>Connections</h1><span>Link your accounts and pick which chats to read.</span></div>
+    <div class="pbody">
+<div id="connections">
       <p class="note" style="margin-top:-4px">Each platform has two parts: <b>Reading chat</b> (top-right status, just needs your channel name) and <b>Logging in</b>
         (optional, lets VaultCast send chat as you, use !commands and pin from chat).</p>
       <div class="platforms" id="platforms"></div>
@@ -195,19 +434,15 @@
       <p class="note">YouTube and TikTok only connect while you're live; they check again on their own every minute.
         Kick: if the status says "lookup blocked", open <a id="kickLink" target="_blank">kick.com/api/v2/channels/…</a> in your browser,
         find <code>"chatroom":{"id":</code> and paste that number into Chatroom ID.</p>
-    </section>
+    </div>
+    </div>
+  </section>
 
-    <section>
-      <h2>Add-ons</h2>
-      <div id="addons"></div>
-      <div class="row"><button id="saveAddons">Save add-ons</button><button class="ghost" id="reloadAddons">Reload from disk</button></div>
-      <p class="note">New add-on? Copy <code>addons/_template</code>, rename the folder, then hit Reload.</p>
-    </section>
-  </div>
-
-  <div>
-    <section>
-      <h2>Overlay</h2>
+  <section class="page" data-page="overlay" hidden>
+    <div class="phead"><h1>Overlay</h1><span>Your chat overlay for OBS.</span></div>
+    <div class="pbody">
+      <div class="cols">
+        <div><div class="card"><h2>Overlay settings</h2>
       <div class="grid2">
         <div><label>Max messages</label><input type="number" id="o-max" value="10" min="1" max="50"></div>
         <div><label>Fade after (seconds, 0 = never)</label><input type="number" id="o-fade" value="60" min="0"></div>
@@ -234,9 +469,35 @@
         <input type="text" id="customText" placeholder="Type a custom test message (try !socials)" style="flex:1">
         <button class="ghost" id="sendCustom">Send</button>
       </div>
-    </section>
-    <section id="soundsPanel">
-      <h2>Alert sounds</h2>
+    </div></div>
+        <div><div class="card"><h2>Live preview</h2>
+      <div class="preview"><iframe id="preview"></iframe></div>
+      <div class="stats" style="margin-top:14px" id="stats"></div>
+    </div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" data-page="alerts" hidden>
+    <div class="phead"><h1>Alerts</h1><span>Alert box, themes and sounds.</span></div>
+    <div class="pbody">
+      <div class="cols">
+        <div><div class="card">
+        <h2>Alert box <small>OBS size 800 × 450</small></h2>
+        <div class="url"><input type="text" id="u-alerts" readonly><button class="ghost" data-copy="u-alerts">Copy</button></div>
+        <div class="row" style="margin-top:10px">
+          <label style="margin:0">Theme</label>
+          <select id="alertTheme" style="width:auto">
+            <option value="toadfx">ToadFx Molten Plate (your logo)</option><option value="card">Clean Card</option>
+            <option value="glass">Frosted Glass</option><option value="neon">Neon</option><option value="pill">Pill Banner</option>
+            <option value="esports">Esports Split</option><option value="pop">Pop Bubble</option></select>
+          <a href="/widgets/alert-gallery.html" target="_blank" style="color:var(--gold);font-size:13px">See all themes →</a>
+        </div>
+        <div class="btns" style="margin-top:10px" id="alertTests"></div>
+
+        <p class="note">Pick a theme above, and the OBS source switches on its own without a new link. The ToadFx theme uses your crown (<code>public/icons/crown.webp</code>). Add <code>?demo=1</code> to the link to loop sample alerts. Change which alerts show, minimum amounts and duration in Add-ons → Alert Box. Sounds and volume are under Alert sounds below.</p>
+      </div></div>
+        <div><div class="card"><h2>Alert sounds</h2><div id="soundsPanel">
       <div class="row" style="margin-top:0">
         <label style="margin:0;min-width:120px">Master volume</label>
         <input type="range" id="masterVol" min="0" max="100" step="1" style="flex:1;accent-color:var(--gold)">
@@ -267,40 +528,17 @@
       </label>
       <p id="obsSoundNote" class="note" style="margin:2px 0 6px"></p>
       <div class="alertprev"><iframe id="alertPreview" allow="autoplay"></iframe></div>
-    </section>
-
-
-    <section>
-      <h2>Send to chat</h2>
-      <div class="row" style="margin-top:0">
-        <select id="chatTarget" style="width:auto"><option value="all">All logged-in chats</option></select>
-        <input type="text" id="chatText" placeholder="Post a message as yourself" style="flex:1">
-        <button id="chatSend">Send</button>
+    </div></div></div>
       </div>
-      <div id="chatResult"></div>
-    </section>
+    </div>
+  </section>
 
-    <section>
-      <h2>Widgets</h2>
-
-      <div class="widget">
-        <h3>Alert box <small>OBS size 800 × 450</small></h3>
-        <div class="url"><input type="text" id="u-alerts" readonly><button class="ghost" data-copy="u-alerts">Copy</button></div>
-        <div class="row" style="margin-top:10px">
-          <label style="margin:0">Theme</label>
-          <select id="alertTheme" style="width:auto">
-            <option value="toadfx">ToadFx Molten Plate (your logo)</option><option value="card">Clean Card</option>
-            <option value="glass">Frosted Glass</option><option value="neon">Neon</option><option value="pill">Pill Banner</option>
-            <option value="esports">Esports Split</option><option value="pop">Pop Bubble</option></select>
-          <a href="/widgets/alert-gallery.html" target="_blank" style="color:var(--gold);font-size:13px">See all themes →</a>
-        </div>
-        <div class="btns" style="margin-top:10px" id="alertTests"></div>
-
-        <p class="note">Pick a theme above, and the OBS source switches on its own without a new link. The ToadFx theme uses your crown (<code>public/icons/crown.webp</code>). Add <code>?demo=1</code> to the link to loop sample alerts. Change which alerts show, minimum amounts and duration in Add-ons → Alert Box. Sounds and volume are under Alert sounds below.</p>
-      </div>
-
-      <div class="widget">
-        <h3>Goal bar <small>OBS size 800 × 90</small></h3>
+  <section class="page" data-page="widgets" hidden>
+    <div class="phead"><h1>Widgets</h1><span>Goal bar and pinned message.</span></div>
+    <div class="pbody">
+      <div class="cols">
+        <div><div class="card">
+        <h2>Goal bar <small>OBS size 800 × 90</small></h2>
         <div class="url"><input type="text" id="u-goal" readonly><button class="ghost" data-copy="u-goal">Copy</button></div>
         <div style="display:flex;align-items:baseline;gap:10px;margin-top:12px"><span class="goalnow" id="goalNow">–</span><span id="goalOf" class="note" style="margin:0"></span></div>
         <div class="goalbar"><div id="goalFill"></div></div>
@@ -318,10 +556,9 @@
           <div class="btns"><button class="ghost" data-goal="1">+1</button><button class="ghost" data-goal="5">+5</button><button class="ghost" data-goal="-1">−1</button>
           <button class="ghost" id="g-apply">Set</button><button class="ghost" id="g-reset">Reset</button></div>
         </div>
-      </div>
-
-      <div class="widget">
-        <h3>Pinned message <small>OBS size 600 × 200</small></h3>
+      </div></div>
+        <div><div class="card">
+        <h2>Pinned message <small>OBS size 600 × 200</small></h2>
         <div class="url"><input type="text" id="u-pinned" readonly><button class="ghost" data-copy="u-pinned">Copy</button></div>
         <div style="margin-top:10px" id="pinnedNow">Nothing pinned.</div>
         <div class="row" style="margin-top:0">
@@ -331,16 +568,88 @@
         <label style="margin-top:12px">Recent chat (click Pin)</label>
         <div id="recent"></div>
         <p class="note">Mods can also type <code>!pin username</code> to pin that person's last message, or <code>!unpin</code>, on any platform.</p>
+      </div></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section>
-      <h2>Live preview</h2>
-      <div class="preview"><iframe id="preview"></iframe></div>
-      <div class="stats" style="margin-top:14px" id="stats"></div>
-    </section>
-  </div>
+  <section class="page" data-page="chat" hidden>
+    <div class="phead"><h1>Chat</h1><span>Talk to every chat at once.</span></div>
+    <div class="pbody">
+<div class="card"><h2>Send to chat</h2>
+      <div class="row" style="margin-top:0">
+        <select id="chatTarget" style="width:auto"><option value="all">All logged-in chats</option></select>
+        <input type="text" id="chatText" placeholder="Post a message as yourself" style="flex:1">
+        <button id="chatSend">Send</button>
+      </div>
+      <div id="chatResult"></div>
+    <p class="note">Posts as you on every platform you're logged in to (Connections). Kick, Twitch and YouTube can send; TikTok and Rumble are read-only.</p></div>
+    </div>
+  </section>
+
+  <section class="page" data-page="addons" hidden>
+    <div class="phead"><h1>Add-ons</h1><span>Extra features you can switch on.</span></div>
+    <div class="pbody">
+<div class="card"><h2>Add-ons</h2>
+      <div id="addons"></div>
+      <div class="row"><button id="saveAddons">Save add-ons</button><button class="ghost" id="reloadAddons">Reload from disk</button></div>
+      <p class="note">New add-on? Copy <code>addons/_template</code>, rename the folder, then hit Reload.</p>
+    </div>
+    </div>
+  </section>
+
+  <section class="page" data-page="settings" hidden>
+    <div class="phead"><h1>Settings</h1><span>Theme and app info.</span></div>
+    <div class="pbody">
+      <div class="settingsgrid">
+        <nav class="subnav">
+          <div class="subh">Preferences</div>
+          <button class="on" data-sub="appearance">◐ Appearance</button>
+          <button data-sub="general">⚙ General</button>
+          <button data-sub="about">ⓘ About</button>
+        </nav>
+        <div>
+          <div data-subpage="appearance">
+            <div class="sethead"><div><h2 style="margin:0">Theme</h2><p class="note" style="margin:4px 0 0">Applies right away and is remembered. Your OBS overlays keep their own look.</p></div><span class="note" id="themeCount"></span></div>
+            <div class="themegrid" id="themeGrid"></div>
+            <select id="appTheme" hidden></select><div id="swatches" hidden></div>
+          </div>
+          <div data-subpage="general" hidden>
+            <h2>General</h2>
+            <div class="setrow"><div><b>Patch notes</b><div class="note" style="margin:2px 0 0">See what changed in each version.</div></div><button class="ghost" id="openNotes">Open</button></div>
+            <div class="setrow"><div><b>Check for updates</b><div class="note" style="margin:2px 0 0">Download the newest VaultCast from GitHub.</div></div><a class="btnlink" href="https://github.com/triggleman/vaultcast/releases/latest" target="_blank">Open releases</a></div>
+            <div class="setrow"><div><b>Your data folder</b><div class="note" style="margin:2px 0 0">Settings, logins and uploaded sounds stay on this computer.</div></div></div>
+          </div>
+          <div data-subpage="about" hidden>
+            <div class="aboutcard">
+              <img src="/icons/logo.png" alt="">
+              <div><div class="heroname" style="font-size:30px">VAULT<b>CAST</b></div><div class="note" style="margin:2px 0 0">Every chat. One broadcast. · v<span class="ver"></span></div>
+              <div style="margin-top:10px">Made by <b style="color:var(--gold)">ToadFx</b></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
 </main>
+</div>
+</div>
+
+<div class="modal" id="notesModal" hidden>
+  <div class="mbox">
+    <div class="mhead"><b>Patch notes</b><button class="x" data-close>✕</button></div>
+    <div class="mbody" id="notesBody"></div>
+    <div class="mfoot"><button data-close>Got it</button></div>
+  </div>
+</div>
+<div class="modal" id="cmdk" hidden>
+  <div class="mbox cmd">
+    <input type="text" id="cmdInput" placeholder="Jump to a page or action…" autocomplete="off">
+    <div id="cmdList"></div>
+  </div>
+</div>
 
 <script>
 const PLATFORMS = {
@@ -790,6 +1099,7 @@ function fillGoalForm() {
   $('g-title').value = g.settings.title; $('g-type').value = g.settings.type; $('g-target').value = g.settings.target;
 }
 function showGoal(gs) {
+  lastGoal = gs; setTimeout(renderHome, 0);
   $('goalNow').textContent = gs.money ? '$' + gs.current : gs.current;
   $('goalOf').textContent = `of ${gs.money ? '$' : ''}${gs.target} ${gs.money ? '' : gs.unit}`;
   $('goalFill').style.width = Math.min(100, gs.current / gs.target * 100) + '%';
@@ -804,6 +1114,7 @@ $('g-apply').onclick = () => { if ($('g-set').value !== '') addonCall('goal', 's
 $('g-reset').onclick = () => { if (confirm('Reset the goal to 0?')) addonCall('goal', 'reset'); };
 
 function showPinned(ps) {
+  lastPinned = ps; setTimeout(renderHome, 0);
   const box = $('pinnedNow'); box.textContent = '';
   if (!ps?.pinned) { box.textContent = 'Nothing pinned.'; return; }
   const b = document.createElement('b'); b.textContent = ps.pinned.user?.name + ': ';
@@ -840,6 +1151,7 @@ function renderStats(stats) {
 async function load() {
   state = await api('/api/state');
   renderPlatforms(); renderAddons(); renderStats(state.stats); fillGoalForm(); fillAlertTheme(); await refreshSoundFiles(); renderSounds();
+  renderHome(); maybeShowNotes(); if (state.update) showUpdate(state.update);
 }
 
 function live() {
@@ -847,6 +1159,10 @@ function live() {
   ws.onmessage = e => {
     const { type, payload } = JSON.parse(e.data);
     if (type === 'accounts') { const was = state && Object.keys(waiting); load().then(() => was?.forEach(p => state.accounts[p]?.connected && banner(`✔ ${PLATFORMS[p].label} connected.`))); }
+    if (type === 'message') onHomeMessage(payload);
+    if (type === 'app:update') showUpdate(payload);
+    if (type === 'status' || type === 'alerts:outputs') setTimeout(renderHome, 0);
+    if (type === 'alerts:outputs') alertOutputs = payload.count || 0;
     if (type === 'alerts:outputs') $('obsSoundNote').textContent = payload.count ? `🔊 ${payload.count === 1 ? 'Your OBS alert box is' : payload.count + ' alert boxes are'} open, so the sound plays there and the preview stays quiet (no double sound).` : '';
     if (type === 'addon:goal:state') showGoal(payload);
     if (type === 'addon:pinned:state') showPinned(payload);
@@ -870,6 +1186,288 @@ function live() {
   history.replaceState(null, '', location.pathname);
   setTimeout(() => b.style.display = 'none', 8000);
 })();
+
+
+// ═══════════ Control Center: pages, Home, themes, patch notes, search ═══════════
+let alertOutputs = 0, lastGoal = null, lastPinned = null;
+const PLAT_COLORS = { twitch:'#9146FF', youtube:'#FF0033', kick:'#53FC18', tiktok:'#25F4EE', rumble:'#85C742' };
+const PAGES = { home:'Home', connections:'Connections', overlay:'Overlay', alerts:'Alerts', widgets:'Widgets', chat:'Chat', addons:'Add-ons', settings:'Settings' };
+
+function go(page, focusId) {
+  if (!PAGES[page]) page = 'home';
+  document.querySelectorAll('.page').forEach(p => p.hidden = p.dataset.page !== page);
+  document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === page));
+  if (location.hash !== '#' + page) history.replaceState(null, '', '#' + page);
+  $('pages').scrollTop = 0;
+  if (page === 'alerts') setTimeout(() => typeof fitAlertPreview === 'function' && fitAlertPreview(), 30);
+  if (page === 'home') setTimeout(drawChart, 30);
+  if (focusId) setTimeout(() => { const el = $(focusId); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); el?.focus?.(); }, 60);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+window.addEventListener('hashchange', () => go(location.hash.slice(1)));
+go(location.hash.slice(1) || 'home');
+
+// About popover
+$('aboutBtn').onclick = e => { e.stopPropagation(); $('aboutPop').hidden = !$('aboutPop').hidden; };
+document.addEventListener('click', e => { if (!e.target.closest('#aboutPop')) $('aboutPop').hidden = true; });
+
+// Settings sub-pages
+document.querySelectorAll('.subnav [data-sub]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.subnav [data-sub]').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-subpage]').forEach(p => p.hidden = p.dataset.subpage !== b.dataset.sub);
+});
+
+// Theme cards (each preview card wears its own theme's colors)
+const THEME_NAMES = { vault:'Gold', dark:'Dark', light:'Light', groove:'Groove', twilight:'Twilight', midnight:'Midnight', sunset:'Sunset', ocean:'Ocean', mono:'Mono' };
+function renderThemeGrid() {
+  const grid = $('themeGrid'); grid.textContent = '';
+  const cur = document.documentElement.dataset.theme;
+  for (const [t, name] of Object.entries(THEME_NAMES)) {
+    const c = document.createElement('button'); c.className = 'tcard' + (t === cur ? ' on' : ''); c.dataset.theme = t;
+    c.innerHTML = `<div class="tmini"><div class="r"><i></i><i></i><i></i></div><div class="m"><i class="a"></i><i></i><i class="b"></i><i></i></div><div class="c"><i></i></div></div><div class="tn"><span></span></div>`;
+    c.querySelector('.tn span').textContent = name + (t === 'vault' ? ' (default)' : '');
+    if (t === cur) { const em = document.createElement('em'); em.textContent = 'Active'; c.querySelector('.tn').append(em); }
+    c.onclick = () => { setAppTheme(t); renderThemeGrid(); setTimeout(drawChart, 50); };
+    grid.append(c);
+  }
+  $('themeCount').textContent = Object.keys(THEME_NAMES).length + ' themes';
+}
+renderThemeGrid();
+
+// Top bar chips
+function renderChips() {
+  const box = $('topChips'); box.textContent = '';
+  for (const p of Object.keys(PLATFORMS)) {
+    const st = state?.status?.[p]?.state || 'disabled';
+    const c = document.createElement('div'); c.className = 'chip ' + st; c.title = `${PLATFORMS[p].label}: ${st}`;
+    const img = document.createElement('img'); img.src = `/icons/${p}.png`; img.alt = '';
+    const dot = document.createElement('i'); dot.className = 'dot';
+    const lbl = document.createElement('span'); lbl.className = 'lbl'; lbl.textContent = st === 'connected' ? 'Live' : st === 'connecting' ? '…' : st === 'disabled' ? 'Off' : st;
+    c.append(img, dot, lbl); c.onclick = () => go('connections'); box.append(c);
+  }
+}
+
+// Session counters + chart
+const BUCKETS = 60, series = Object.fromEntries(Object.keys(PLATFORMS).map(p => [p, new Array(BUCKETS).fill(0)]));
+let bucketAt = Math.floor(Date.now() / 1000);
+function roll() {
+  const now = Math.floor(Date.now() / 1000);
+  while (bucketAt < now) { bucketAt++; for (const p in series) { series[p].shift(); series[p].push(0); } }
+}
+function onHomeMessage(m) {
+  roll(); if (series[m.platform]) series[m.platform][BUCKETS - 1]++;
+  const feed = $('hFeed'); feed.querySelector('.note')?.remove();
+  const row = document.createElement('div'); row.className = 'fm' + (m.kind === 'event' ? ' ev' : '');
+  const ic = document.createElement('img'); ic.src = `/icons/${m.platform}.png`; ic.alt = ''; ic.onerror = () => ic.remove();
+  const b = document.createElement('b'); b.textContent = m.user?.name || ''; b.style.color = m.user?.color || PLAT_COLORS[m.platform] || 'var(--gold)';
+  const tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = m.kind === 'event' ? (m.event?.label || '') + (m.text ? ' · ' + m.text : '') : m.text;
+  row.append(ic, b, tx); feed.prepend(row);
+  while (feed.children.length > 60) feed.lastChild.remove();
+  $('tbMsgs').textContent = state?.stats?.total ?? '';
+  clearTimeout(onHomeMessage.t); onHomeMessage.t = setTimeout(renderHome, 250);
+}
+function drawChart() {
+  const cv = $('hChart'); if (!cv || cv.closest('.page').hidden) return;
+  roll();
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const css = getComputedStyle(document.documentElement);
+  const line = css.getPropertyValue('--line').trim(), dim = css.getPropertyValue('--dim').trim();
+  const pad = { l: 8, r: 8, t: 8, b: 20 }, cw = w - pad.l - pad.r, ch = h - pad.t - pad.b;
+  const max = Math.max(3, ...Object.values(series).flat());
+  g.strokeStyle = line; g.lineWidth = 1;
+  for (let i = 0; i <= 3; i++) { const y = pad.t + ch * i / 3; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(w - pad.r, y); g.stroke(); }
+  g.fillStyle = dim; g.font = '11px Inter, sans-serif';
+  g.fillText('−60 s', pad.l, h - 5); g.fillText('−30 s', pad.l + cw / 2 - 14, h - 5); g.fillText('now', w - pad.r - 22, h - 5);
+  for (const [p, arr] of Object.entries(series)) {
+    if (!arr.some(Boolean)) continue;
+    g.strokeStyle = PLAT_COLORS[p]; g.lineWidth = 2; g.beginPath();
+    arr.forEach((v, i) => { const x = pad.l + cw * i / (BUCKETS - 1), y = pad.t + ch - ch * v / max; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.stroke();
+  }
+  // legend
+  const lg = $('hLegend'); lg.textContent = '';
+  for (const [p, arr] of Object.entries(series)) {
+    const n = arr.reduce((a, b) => a + b, 0); if (!n && state?.status?.[p]?.state !== 'connected') continue;
+    const d = document.createElement('div'); d.style.setProperty('--c', PLAT_COLORS[p]);
+    d.innerHTML = '<b></b><span></span>'; d.querySelector('b').textContent = n; d.querySelector('span').textContent = `${PLATFORMS[p].label} · last minute`;
+    lg.append(d);
+  }
+  if (!lg.children.length) lg.innerHTML = '<div class="note" style="margin:0">No chats live yet.</div>';
+}
+setInterval(drawChart, 1000);
+addEventListener('resize', () => drawChart());
+
+function renderHome() {
+  if (!state) return;
+  renderChips();
+  $('tbMsgs').textContent = state.stats?.total ?? 0;
+  document.querySelectorAll('.ver').forEach(e => e.textContent = state.version || '');
+  const plats = Object.keys(PLATFORMS);
+  const enabled = plats.filter(p => state.config.platforms[p]?.enabled);
+  const live = plats.filter(p => state.status[p]?.state === 'connected');
+  $('hDot').className = 'dot ' + (live.length ? 'connected' : 'offline');
+  $('hDot').parentElement.className = 'herostat ' + (live.length ? 'connected' : 'offline');
+  $('hConn').textContent = live.length ? `Reading ${live.length} of ${enabled.length} chats` : enabled.length ? 'No chats live yet' : 'No chats turned on';
+  // logged-in accounts
+  const acc = $('hAccounts'); acc.textContent = '';
+  for (const p of plats) {
+    const a = state.accounts?.[p]; if (!a) continue;
+    const s = document.createElement('span');
+    if (a.connected) {
+      const img = document.createElement('img'); img.src = a.profile?.avatar || `/icons/${p}.png`; img.referrerPolicy = 'no-referrer'; img.alt = '';
+      s.append(img, `${PLATFORMS[p].label} · ${a.profile?.name || ''}`);
+    } else continue;
+    acc.append(s);
+  }
+  if (!acc.children.length) { const s = document.createElement('span'); s.className = 'off'; s.textContent = 'Not logged in anywhere yet'; acc.append(s); }
+  // session counters
+  const ses = $('hSession'); ses.textContent = '';
+  const tot = document.createElement('div'); tot.innerHTML = '<b></b><small>Total</small>'; tot.querySelector('b').textContent = state.stats?.total ?? 0; ses.append(tot);
+  for (const p of plats) {
+    const d = document.createElement('div'); d.innerHTML = `<b></b><small></small>`;
+    d.querySelector('b').textContent = state.stats?.byPlatform?.[p] ?? 0;
+    d.querySelector('small').textContent = PLATFORMS[p].label;
+    d.querySelector('b').style.color = state.status[p]?.state === 'connected' ? 'var(--bone)' : 'var(--dim)';
+    ses.append(d);
+  }
+  // readiness
+  const items = [];
+  const notLive = enabled.filter(p => !live.includes(p));
+  items.push(live.length
+    ? { k: notLive.length ? 'warn' : 'ok', t: `${live.length} chat${live.length > 1 ? 's' : ''} reading`, s: notLive.length ? 'Not live: ' + notLive.map(p => PLATFORMS[p].label).join(', ') : 'Every chat you turned on is connected' }
+    : { k: 'bad', t: 'No chats connected', s: 'Open Connections and log in or type your channel' });
+  const logged = plats.filter(p => state.accounts?.[p]?.connected);
+  items.push(logged.length ? { k: 'ok', t: `Logged in: ${logged.map(p => PLATFORMS[p].label).join(', ')}`, s: 'You can send chat from VaultCast' } : { k: 'warn', t: 'Not logged in', s: 'Optional: log in to send chat as you' });
+  items.push(alertOutputs ? { k: 'ok', t: 'Alert box open in OBS', s: alertOutputs > 1 ? `${alertOutputs} alert boxes running` : 'Alerts will pop on stream' } : { k: 'warn', t: 'Alert box not in OBS', s: 'Add the Alert box link as a Browser Source' });
+  const box = $('hReady'); box.textContent = '';
+  for (const it of items) {
+    const d = document.createElement('div'); d.className = it.k; d.innerHTML = '<i class="dot"></i><div><b></b><small></small></div>';
+    d.querySelector('b').textContent = it.t; d.querySelector('small').textContent = it.s; box.append(d);
+  }
+  const bad = items.filter(i => i.k !== 'ok').length;
+  $('hReadySum').textContent = bad ? `${bad} to check` : 'All good';
+  // pinned
+  const pin = $('hPinned'); pin.textContent = '';
+  if (lastPinned?.pinned) { const b = document.createElement('b'); b.textContent = (lastPinned.pinned.user?.name || '') + ': '; pin.append(b, lastPinned.pinned.text || ''); }
+  else pin.textContent = 'Nothing pinned.';
+  // current settings strip
+  const opt = id => $(id)?.selectedOptions?.[0]?.textContent || '–';
+  const strip = [
+    ['Overlay style', opt('o-style'), 'overlay'],
+    ['Alert theme', opt('alertTheme').replace(/ \(.*\)/, ''), 'alerts'],
+    ['Alert volume', ($('masterVol')?.value ?? '–') + '%', 'alerts'],
+    ['Goal', lastGoal ? `${lastGoal.money ? '$' : ''}${lastGoal.current} / ${lastGoal.target}` : 'Off', 'widgets'],
+    ['Accounts', `${logged.length} logged in`, 'connections'],
+    ['Version', 'v' + (state.version || '?'), 'settings']
+  ];
+  const ss = $('hSettings'); ss.textContent = '';
+  for (const [k, v, pg] of strip) { const d = document.createElement('div'); d.innerHTML = '<span></span><b></b>'; d.querySelector('span').textContent = k; d.querySelector('b').textContent = v; d.onclick = () => go(pg); ss.append(d); }
+}
+
+// Update ready (desktop app downloads new versions by itself)
+function showUpdate(u) {
+  let bar = $('updBar');
+  if (!u?.ready) return;
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'updBar'; bar.className = 'updbar';
+    bar.innerHTML = '<span>⟳ <b></b> is ready. It installs next time you open VaultCast.</span><button class="sm">Restart &amp; update now</button>';
+    bar.querySelector('button').onclick = async () => { bar.querySelector('button').textContent = 'Restarting…'; await api('/api/app/install-update', {}); };
+    document.querySelector('.topbar').after(bar);
+  }
+  bar.querySelector('b').textContent = 'VaultCast ' + u.version;
+}
+
+// Quick actions
+const QUICK = [
+  ['✦', 'Test alert', () => testAlert()],
+  ['✉', 'Test chat message', () => $('test').click()],
+  ['⧉', 'Copy overlay link', () => { navigator.clipboard.writeText($('o-url').value); banner('✔ Overlay link copied. Paste it into an OBS Browser Source.'); }],
+  ['♪', 'Alert sounds', () => go('alerts', 'soundsPanel')],
+  ['▲', 'Goal +1', () => addonCall('goal', 'add', { n: 1 })],
+  ['✎', 'Send to chat', () => go('chat', 'chatText')]
+];
+for (const [ic, label, fn] of QUICK) {
+  const b = document.createElement('button'); b.innerHTML = '<span class="qi"></span><span></span>';
+  b.querySelector('.qi').textContent = ic; b.lastChild.textContent = label; b.onclick = fn; $('hQuick').append(b);
+}
+$('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').value); banner('✔ Overlay link copied.'); };
+
+// Patch notes (shown once after each update, and from "What's new")
+const CHANGELOG = [
+  { v: '1.2.0', date: 'December 11, 2026', title: 'Control Center', sub: 'A whole new layout: everything in one place, easier to find.', items: [
+    ['▦', 'New Home page', 'Your stream at a glance: live chat counts, an activity graph, a readiness checklist and quick actions.'],
+    ['☰', 'Side menu', 'Every part of VaultCast has its own page. Press Ctrl+K to jump anywhere.'],
+    ['◐', 'Theme gallery', 'Pick a theme from live previews under Settings → Appearance.'],
+    ['⟳', 'Updates itself', 'The desktop app downloads new versions in the background and installs them when you reopen it.'] ] },
+  { v: '1.1.0', date: 'December 11, 2026', title: 'One-click login', sub: 'Link your accounts without any developer keys.', items: [
+    ['⇄', 'Log in with one click', 'Click Log in, approve on Twitch or Kick, done.'],
+    ['K', 'Kick chat fixed', 'Kick changed its chat key in October. VaultCast now finds the current one by itself.'],
+    ['♪', 'No double sounds', 'The preview stays quiet while your OBS alert box plays the sound.'],
+    ['♛', 'New logo', 'The crown-play logo is now the app icon.'] ] },
+  { v: '1.0.0', date: 'December 11, 2026', title: 'VaultCast', sub: 'Every chat. One broadcast.', items: [
+    ['▤', 'Five chats, one overlay', 'Twitch, YouTube, Kick, TikTok and Rumble in a single OBS overlay.'],
+    ['✦', 'Alerts, goals, pins', 'Alert box with 7 themes and sounds, a goal bar and pinned messages.'] ] }
+];
+function renderNotes() {
+  const body = $('notesBody'); body.textContent = '';
+  for (const r of CHANGELOG) {
+    const d = document.createElement('div'); d.className = 'rel';
+    d.innerHTML = '<span class="tag"></span><span class="date"></span><h3></h3><p></p><div class="relgrid"></div>';
+    d.querySelector('.tag').textContent = 'v' + r.v; d.querySelector('.date').textContent = r.date;
+    d.querySelector('h3').textContent = `VaultCast ${r.v}: ${r.title}`; d.querySelector('p').textContent = r.sub;
+    for (const [ic, t, x] of r.items) {
+      const it = document.createElement('div'); it.className = 'relitem'; it.innerHTML = '<span class="qi"></span><div><b></b><span class="rx"></span></div>';
+      it.querySelector('.qi').textContent = ic; it.querySelector('b').textContent = t; it.querySelector('.rx').textContent = x;
+      d.querySelector('.relgrid').append(it);
+    }
+    body.append(d);
+  }
+}
+function openNotes() { renderNotes(); $('notesModal').hidden = false; }
+function maybeShowNotes() {
+  if (!state?.version) return;
+  let seen = null; try { seen = localStorage.getItem('vc-seen-version'); } catch {}
+  if (seen === state.version) return;
+  try { localStorage.setItem('vc-seen-version', state.version); } catch {}
+  if (seen && CHANGELOG.some(r => r.v === state.version)) openNotes();   // not on the very first run
+}
+$('tbNotes').onclick = openNotes; $('openNotes').onclick = openNotes;
+$('aboutNotes').onclick = e => { e.preventDefault(); $('aboutPop').hidden = true; openNotes(); };
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.hidden = true; }));
+
+// Ctrl+K search
+const CMDS = [
+  ...Object.entries(PAGES).map(([k, v]) => [v, 'Page', () => go(k)]),
+  ['Test alert', 'Action', () => testAlert()], ['Test chat message', 'Action', () => $('test').click()],
+  ['Copy overlay link', 'Action', () => QUICK[2][2]()], ['Alert sounds', 'Alerts', () => go('alerts', 'soundsPanel')],
+  ['Goal bar', 'Widgets', () => go('widgets')], ['Pinned message', 'Widgets', () => go('widgets', 'pinText')],
+  ['Theme', 'Settings', () => go('settings')], ['Patch notes', 'Help', openNotes],
+  ...Object.entries(PLATFORMS).map(([k, v]) => [`Log in with ${v.label}`, 'Connections', () => go('connections')])
+];
+let cmdSel = 0;
+function openCmd() { $('cmdk').hidden = false; $('cmdInput').value = ''; renderCmd(); setTimeout(() => $('cmdInput').focus(), 10); }
+function renderCmd() {
+  const q = $('cmdInput').value.toLowerCase().trim();
+  const list = CMDS.filter(c => !q || c[0].toLowerCase().includes(q) || c[1].toLowerCase().includes(q));
+  cmdSel = Math.min(cmdSel, Math.max(0, list.length - 1));
+  const box = $('cmdList'); box.textContent = '';
+  list.forEach((c, i) => { const d = document.createElement('div'); if (i === cmdSel) d.className = 'sel'; d.innerHTML = '<span></span><small></small>';
+    d.firstChild.textContent = c[0]; d.lastChild.textContent = c[1]; d.onclick = () => { $('cmdk').hidden = true; c[2](); }; box.append(d); });
+  renderCmd.list = list;
+}
+$('cmdInput').oninput = () => { cmdSel = 0; renderCmd(); };
+$('cmdInput').onkeydown = e => {
+  if (e.key === 'ArrowDown') { cmdSel++; renderCmd(); e.preventDefault(); }
+  if (e.key === 'ArrowUp') { cmdSel = Math.max(0, cmdSel - 1); renderCmd(); e.preventDefault(); }
+  if (e.key === 'Enter') { const c = renderCmd.list[cmdSel]; if (c) { $('cmdk').hidden = true; c[2](); } }
+  if (e.key === 'Escape') $('cmdk').hidden = true;
+};
+$('searchBtn').onclick = openCmd;
+addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openCmd(); }
+  if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => m.hidden = true);
+});
 
 load().then(() => { refreshURL(); live(); });
 </script>
