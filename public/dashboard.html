@@ -179,9 +179,27 @@ body { font: 14px/1.45 'Inter', system-ui, sans-serif; overflow:hidden; }
 .chip img { width:14px; height:14px; object-fit:contain; } .chip b { color:var(--bone); font-weight:600; }
 .chip .dot { width:7px; height:7px; }
 .tbright { margin-left:auto; display:flex; align-items:center; gap:14px; }
-.tbstat { display:flex; flex-direction:column; align-items:flex-end; line-height:1.05; }
-.tbstat span { font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
-.tbstat b { font:600 17px 'Chakra Petch', ui-monospace, Consolas, monospace; color:var(--gold); }
+.chk[hidden] { display:none; }
+.chk.ok { color:var(--ok); border-color:color-mix(in srgb, var(--ok) 55%, transparent); }
+.chk.bad { color:#ff8a8a; }
+.chk:disabled { opacity:.7; cursor:default; }
+.bell { position:relative; padding-left:10px; padding-right:10px; }
+.bell .dot { position:absolute; top:3px; right:3px; width:9px; height:9px; border-radius:50%; background:#ff4d4f; box-shadow:0 0 0 2px var(--panel); }
+.bell .dot[hidden] { display:none; }
+.notipop { width:300px; }
+.notipop h4 { margin:4px 8px 6px; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); }
+.noti { display:flex; gap:10px; padding:10px; border-radius:8px; }
+.noti + .noti { border-top:1px solid var(--line2); }
+.noti .ni { font-size:18px; line-height:1; }
+.noti b { display:block; font-size:13px; } .noti p { margin:3px 0 8px; font-size:12px; color:var(--dim); }
+.noti .nb { display:flex; gap:6px; }
+.noti .nb button { all:unset; cursor:pointer; padding:5px 10px; border-radius:7px; font-size:12px; font-weight:700; background:var(--gold); color:var(--ink); }
+.noti .nb button.later { background:var(--ghost); color:var(--bone); font-weight:600; }
+.noti.empty { color:var(--dim); font-size:13px; justify-content:center; padding:16px 10px; }
+.vtoast { position:fixed; top:70px; right:18px; z-index:60; width:320px; background:var(--panel); border:1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+  border-radius:14px; padding:6px; box-shadow:0 20px 50px #000b; animation: vtoastIn .35s cubic-bezier(.2,.8,.3,1); }
+.vtoast .x { all:unset; cursor:pointer; position:absolute; top:8px; right:10px; color:var(--dim); font-size:14px; }
+@keyframes vtoastIn { from { opacity:0; transform:translateY(-12px) scale(.97); } to { opacity:1; transform:none; } }
 @media (max-width: 1250px) { .tbright .credit, .brand { display:none; } }
 @media (max-width: 1050px) { .chip span.lbl { display:none; } }
 /* pages */
@@ -410,8 +428,10 @@ label { font-size:12px; letter-spacing:0; }
   <button class="search" id="searchBtn"><span>⌕ Search</span><kbd>Ctrl K</kbd></button>
   <div class="chips" id="topChips"></div>
   <div class="tbright">
-    <div class="tbstat"><span>Messages</span><b id="tbMsgs">0</b></div>
+    <button class="ghost sm chk" id="updCheckTop">⟳ Check for updates</button>
     <button class="updpill" id="updPill" hidden></button>
+    <div class="dashmenu"><button class="ghost sm bell" id="bellBtn" title="Notifications">🔔<i class="dot" hidden></i></button>
+      <div class="dmpop notipop" id="bellPop" hidden></div></div>
     <div class="dashmenu"><button class="ghost sm" id="dashBtn">Dashboards ▾</button>
       <div class="dmpop" id="dashPop" hidden></div></div>
     <button class="ghost sm" id="tbNotes">What's new</button>
@@ -1630,7 +1650,6 @@ function onHomeMessage(m) {
   const tx = document.createElement('span'); tx.className = 'tx'; tx.textContent = m.kind === 'event' ? (m.event?.label || '') + (m.text ? ' · ' + m.text : '') : m.text;
   row.append(ic, b, tx); feed.prepend(row);
   while (feed.children.length > 60) feed.lastChild.remove();
-  $('tbMsgs').textContent = state?.stats?.total ?? '';
   clearTimeout(onHomeMessage.t); onHomeMessage.t = setTimeout(renderHome, 250);
 }
 function drawChart() {
@@ -1668,7 +1687,6 @@ addEventListener('resize', () => drawChart());
 function renderHome() {
   if (!state) return;
   renderChips();
-  $('tbMsgs').textContent = state.stats?.total ?? 0;
   document.querySelectorAll('.ver').forEach(e => e.textContent = state.version || '');
   const plats = Object.keys(PLATFORMS);
   const enabled = plats.filter(p => state.config.platforms[p]?.enabled);
@@ -1767,6 +1785,8 @@ function showUpdate(u) {
     pill.hidden = false; pill.classList.add('dl');
     pill.style.setProperty('--p', (u.downloading || 0) + '%');
     pill.textContent = u.status === 'installing' || u.downloading >= 100 ? 'Installing…' : `Updating ${u.downloading || 0}%`;
+    if ($('updCheckTop')) $('updCheckTop').hidden = true;
+    closeToast(); renderBell();
   }
   if (!u?.ready && !u?.installing) { $('updBar')?.remove(); return; }
   let bar = $('updBar');
@@ -2123,6 +2143,10 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.7.1', date: 'December 12, 2026', title: 'Easier updates', sub: 'Know right away when a new version is out.', items: [
+    ['⟳', 'Check for updates', 'A button at the top tells you if you\'re up to date, or turns into an Update button.'],
+    ['🔔', 'Update alerts', 'When a new version is out, a pop-up and the bell let you update in one click.'],
+    ['✂', 'Cleaner top bar', 'The message counter is gone from the top bar.'] ] },
   { v: '1.7.0', date: 'December 12, 2026', title: 'Your own alert boxes', sub: 'Bring your own alerts: images, GIFs, videos or a full HTML design.', items: [
     ['🖼', 'Image, GIF or video', 'Upload one file for every alert or one per alert type, then set the text, font, colors, layout and animation.'],
     ['</>', 'HTML designs', 'Upload a custom .html alert. The starter template shows how, and designs run sealed off from the app.'],
@@ -2239,17 +2263,21 @@ let latestInfo = null;
 const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
   for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 async function checkLatest(force) {
-  try { latestInfo = await api('/api/app/latest' + (force ? '?force=1' : '')); } catch { return; }
-  const pill = $('updPill');
-  if (latestInfo?.latest && newer(latestInfo.latest, latestInfo.current)) {
+  try { latestInfo = await api('/api/app/latest' + (force ? '?force=1' : '')); } catch { return null; }
+  const pill = $('updPill'), busy = pill.classList.contains('dl');
+  const has = !!(latestInfo?.latest && newer(latestInfo.latest, latestInfo.current));
+  if (has && !busy) {
     pill.hidden = false; pill.textContent = `⬆ Update to v${latestInfo.latest}`;
     pill.title = `You're on v${latestInfo.current}. Click to update.`;
-  } else pill.hidden = true;
+  } else if (!busy) pill.hidden = true;
+  $('updCheckTop').hidden = has || busy;
+  if (has) notifyUpdate(latestInfo);
   return latestInfo;
 }
 async function updateNow() {
+  closeToast(); $('bellPop').hidden = true;
   const r = await api('/api/app/check-update', {});
-  if (r.ok) { $('updPill').classList.add('dl'); $('updPill').textContent = 'Updating 0%'; return; }
+  if (r.ok) { $('updPill').hidden = false; $('updCheckTop').hidden = true; $('updPill').classList.add('dl'); $('updPill').textContent = 'Updating 0%'; return; }
   // Not the installed desktop app (browser tab, npm start or Mac): send them to the download
   window.open(latestInfo?.url || 'https://github.com/triggleman/vaultcast/releases/latest', '_blank');
 }
@@ -2260,6 +2288,53 @@ async function checkForUpdates() {
   if (info?.latest) $('updStatus').textContent = `You're on v${info.current}, the newest version. ✓`;
   else $('updStatus').textContent = `Couldn't reach GitHub right now. Try again in a minute.`;
 }
+
+// Top-bar "Check for updates": says "Up to date" or turns into the Update button
+let chkT;
+function setCheck(mode, text) { const b = $('updCheckTop'); b.classList.remove('ok', 'bad'); if (mode) b.classList.add(mode); b.textContent = text; b.disabled = mode === 'busy'; }
+$('updCheckTop').onclick = async () => {
+  clearTimeout(chkT); setCheck('busy', 'Checking…');
+  const [info] = await Promise.all([checkLatest(true), new Promise(r => setTimeout(r, 600))]);
+  if (info?.latest && newer(info.latest, info.current)) { setCheck('', '⟳ Check for updates'); openToast(); return; }
+  if (info?.latest) setCheck('ok', `✓ Up to date (v${info.current})`);
+  else setCheck('bad', "Couldn't check. Try again");
+  chkT = setTimeout(() => setCheck('', '⟳ Check for updates'), 6000);
+};
+
+// Notifications: the bell, plus a pop-up when a new version is out
+var updNote = null, toastShownFor = null;   // var: showUpdate can run before this line
+function notiCard(n, inToast) {
+  const d = document.createElement('div'); d.className = 'noti';
+  d.innerHTML = '<span class="ni"></span><div><b></b><p></p><div class="nb"><button class="go"></button><button class="later">Later</button></div></div>';
+  d.querySelector('.ni').textContent = n.icon; d.querySelector('b').textContent = n.title; d.querySelector('p').textContent = n.text;
+  d.querySelector('.go').textContent = n.action; d.querySelector('.go').onclick = n.run;
+  const later = d.querySelector('.later');
+  if (inToast) later.onclick = closeToast; else later.remove();
+  return d;
+}
+function notifyUpdate(info) {
+  updNote = { icon: '⬆', title: `VaultCast v${info.latest} is out`, text: `You're on v${info.current}. Update to get the newest features and fixes.`, action: 'Update now', run: updateNow };
+  renderBell();
+  if (toastShownFor !== info.latest) { toastShownFor = info.latest; openToast(); }   // once per version each time the app opens
+}
+function renderBell() {
+  const pop = $('bellPop'); pop.textContent = '';
+  pop.append(Object.assign(document.createElement('h4'), { textContent: 'Notifications' }));
+  if (updNote && !$('updPill').classList.contains('dl')) pop.append(notiCard(updNote));
+  else { const e = document.createElement('div'); e.className = 'noti empty'; e.textContent = "You're all caught up. ✓"; pop.append(e); }
+  $('bellBtn').querySelector('.dot').hidden = !updNote || $('updPill').classList.contains('dl');
+}
+function openToast() {
+  if (!updNote || $('updPill').classList.contains('dl')) return;
+  closeToast();
+  const t = document.createElement('div'); t.className = 'vtoast'; t.id = 'vToast';
+  const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = 'Close'; x.onclick = closeToast;
+  t.append(notiCard(updNote, true), x); document.body.append(t);
+}
+function closeToast() { $('vToast')?.remove(); }
+$('bellBtn').onclick = e => { e.stopPropagation(); renderBell(); $('bellPop').hidden = !$('bellPop').hidden; };
+document.addEventListener('click', e => { if (!e.target.closest('#bellPop, #bellBtn')) $('bellPop').hidden = true; });
+renderBell();
 $('updPill').onclick = updateNow;
 $('aboutUpdate').onclick = e => { e.preventDefault(); $('aboutPop').hidden = true; checkForUpdates(); };
 $('updCheck').onclick = checkForUpdates;
