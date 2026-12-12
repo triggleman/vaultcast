@@ -78,6 +78,20 @@ app.get('/', (req, res) => res.redirect('/dashboard.html'));
 // Lets the desktop app report updates to the dashboard (and the dashboard ask it to install one)
 export const appBridge = { update: null, onInstall: null, onCheck: null,
   setUpdate(u) { this.update = { ...(this.update || {}), ...u }; hub.broadcast('app:update', this.update); } };
+// Newest VaultCast on GitHub (cached 10 minutes), so the dashboard can say "update available"
+let latestCache = { at: 0, data: null };
+app.get('/api/app/latest', async (req, res) => {
+  if (req.query.force || Date.now() - latestCache.at > 10 * 60_000) {
+    try {
+      const r = await fetch('https://api.github.com/repos/triggleman/vaultcast/releases/latest',
+        { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'VaultCast' }, signal: AbortSignal.timeout(8000) });
+      const j = await r.json();
+      if (r.ok && j.tag_name) latestCache = { at: Date.now(), data: { latest: String(j.tag_name).replace(/^v/, ''), url: j.html_url, name: j.name, published: j.published_at } };
+      else latestCache.at = Date.now() - 9 * 60_000;      // try again in a minute
+    } catch { latestCache.at = Date.now() - 9 * 60_000; }
+  }
+  res.json({ current: APP_VERSION, ...(latestCache.data || {}) });
+});
 app.post('/api/app/check-update', (req, res) => {
   if (!appBridge.onCheck) return res.json({ ok: false, status: 'browser' });
   appBridge.onCheck(); res.json({ ok: true });
