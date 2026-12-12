@@ -36,7 +36,7 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => {
     // Logins open in your normal browser: Google blocks sign-in inside embedded app windows,
     // and your browser is usually already signed in to Twitch/YouTube/Kick.
-    if (isLocal(url) && /^\/(auth|spotify)\//.test(new URL(url).pathname)) { shell.openExternal(url); return { action: 'deny' }; }
+    if (isLocal(url) && new URL(url).pathname.startsWith('/auth/')) { shell.openExternal(url); return { action: 'deny' }; }
     if (isLocal(url)) return { action: 'allow', overrideBrowserWindowOptions: { icon: ICON, autoHideMenuBar: true, backgroundColor: '#0b0b0d' } };
     shell.openExternal(url);
     return { action: 'deny' };

@@ -1,73 +1,17 @@
-// "Now playing" for the Spotify widget.
-//   1. Spotify account (optional): exact song, album art and progress, through Spotify's API (log in once).
-//   2. No login: reads the Spotify app on this computer.
-//        Windows: the Spotify window title ("Artist - Song"), album art from Apple's free music search.
-//        Mac:     Spotify's own AppleScript (song, art, progress).
+// "Now playing" for the Spotify widget. No login: it reads the Spotify app on this computer.
+//   Windows: Windows' media controls (song, artist, album, position), album art from Apple / Deezer search.
+//   Mac:     Spotify's own AppleScript (song, art, progress).
 import { spawn, execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import crypto from 'node:crypto';
 
-const b64url = b => Buffer.from(b).toString('base64url');
 const IDLE_TITLES = /^(spotify( free| premium)?|advertisement|spotify\s*-\s*web player)$/i;
 
 export class NowPlaying {
-  constructor({ hub, store, userId, config, baseUrl }) {
-    Object.assign(this, { hub, store, userId, config, baseUrl });
-    this.current = null; this.pending = new Map(); this.artCache = new Map(); this.local = null;
-  }
-
-  // ── Spotify account (Authorization Code + PKCE: no secret needed) ──
-  clientId() { return (process.env.VAULTCAST_SPOTIFY_ID || this.config.spotify?.clientId || '').trim(); }
-  redirectUri() { const port = new URL(this.baseUrl).port || 80; return `http://127.0.0.1:${port}/spotify/callback`; }   // Spotify requires 127.0.0.1, not "localhost"
-  loginUrl() {
-    if (!this.clientId()) throw new Error('Add your Spotify Client ID first (Widgets → Now playing → Log in with Spotify).');
-    const state = b64url(crypto.randomBytes(18)), verifier = b64url(crypto.randomBytes(48));
-    this.pending.set(state, { verifier, at: Date.now() });
-    const q = new URLSearchParams({ client_id: this.clientId(), response_type: 'code', redirect_uri: this.redirectUri(), state,
-      scope: 'user-read-currently-playing user-read-playback-state', code_challenge_method: 'S256',
-      code_challenge: b64url(crypto.createHash('sha256').update(verifier).digest()) });
-    return 'https://accounts.spotify.com/authorize?' + q;
-  }
-  async token(params) {
-    const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: this.clientId(), ...params }) });
-    const t = await res.json().catch(() => ({}));
-    if (!res.ok || !t.access_token) throw new Error(t.error_description || t.error || `Spotify HTTP ${res.status}`);
-    return t;
-  }
-  async finishLogin({ code, state, error }) {
-    if (error) throw new Error(error === 'access_denied' ? 'You cancelled the Spotify login.' : error);
-    const p = this.pending.get(state); this.pending.delete(state);
-    if (!p) throw new Error('Login expired. Try again.');
-    const t = await this.token({ grant_type: 'authorization_code', code, redirect_uri: this.redirectUri(), code_verifier: p.verifier });
-    const me = await fetch('https://api.spotify.com/v1/me', { headers: { Authorization: `Bearer ${t.access_token}` } }).then(r => r.json()).catch(() => ({}));
-    const acc = { accessToken: t.access_token, refreshToken: t.refresh_token, expiresAt: Date.now() + t.expires_in * 1000, name: me.display_name || me.id || 'Spotify' };
-    await this.store.set(this.userId, 'spotify', acc);
-    this.hub.broadcast('nowplaying:account', { connected: true, name: acc.name });
-    return acc;
-  }
-  async account() { return this.store.get(this.userId, 'spotify'); }
-  async logout() { await this.store.remove(this.userId, 'spotify'); this.hub.broadcast('nowplaying:account', { connected: false }); }
-  async apiToken() {
-    const acc = await this.account(); if (!acc) return null;
-    if (acc.expiresAt - Date.now() < 60_000) {
-      const t = await this.token({ grant_type: 'refresh_token', refresh_token: acc.refreshToken });
-      acc.accessToken = t.access_token; if (t.refresh_token) acc.refreshToken = t.refresh_token; acc.expiresAt = Date.now() + t.expires_in * 1000;
-      await this.store.set(this.userId, 'spotify', acc);
-    }
-    return acc.accessToken;
-  }
-  async fromApi() {
-    const token = await this.apiToken(); if (!token) return undefined;
-    const res = await fetch('https://api.spotify.com/v1/me/player/currently-playing?additional_types=episode', { headers: { Authorization: `Bearer ${token}` } });
-    if (res.status === 204) return null;
-    if (res.status === 401) throw new Error('Spotify login expired');
-    const d = await res.json(); const it = d.item; if (!it) return null;
-    return { source: 'spotify', playing: !!d.is_playing, title: it.name, artist: (it.artists || []).map(a => a.name).join(', ') || it.show?.name || '',
-      album: it.album?.name || '', art: (it.album?.images || it.images || [])[0]?.url || null, url: it.external_urls?.spotify || null,
-      progressMs: d.progress_ms ?? null, durationMs: it.duration_ms ?? null };
+  constructor({ hub }) {
+    this.hub = hub;
+    this.current = null; this.artCache = new Map(); this.local = null;
   }
 
   // ── No login: the Spotify app on this computer ──
@@ -193,8 +137,7 @@ while ($true) {
 
   async tick() {
     let np;
-    try { np = await this.fromApi(); } catch (e) { np = undefined; }
-    if (np === undefined) { try { np = await this.fromLocal(); } catch { np = null; } }
+    try { np = await this.fromLocal(); } catch { np = null; }
     const strip = o => o ? JSON.stringify({ ...o, progressMs: 0, at: 0 }) : 'null';
     const same = strip(np) === strip(this.current);
     const jumped = np && this.current && np.progressMs != null && Math.abs((np.progressMs || 0) - (this.current.progressMs || 0)) > 6000;

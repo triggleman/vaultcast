@@ -37,7 +37,6 @@ export const DEFAULT_CONFIG = {
     tiktok: { enabled: true, username: '', retrySeconds: 60, showLikes: false, apiKey: '' },
     rumble: { enabled: true }
   },
-  spotify: { clientId: '' },  // optional: your Spotify app's Client ID (Now playing widget, exact progress)
   addons: {}
 };
 
