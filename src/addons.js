@@ -110,7 +110,7 @@ export class AddonManager {
       /** Put a system message straight into the chat feed. */
       say: (text, extra = {}) => hub.push({ platform: 'system', kind: 'event', user: { name: extra.from || 'VaultCast' },
         text, event: { type: 'system', label: extra.label || '' }, ...extra }),
-      /** Reply in the chat a message came from (needs that account logged in under Accounts). */
+      /** Reply in the chat a message came from (needs that account logged in under Connections). */
       reply: (msg, text) => hub.sendChat ? hub.sendChat(msg.platform, text) : Promise.resolve({}),
       /** Post to one platform's chat, or 'all' logged-in platforms. */
       sendChat: (platform, text) => hub.sendChat ? hub.sendChat(platform, text) : Promise.resolve({}),

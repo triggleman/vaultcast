@@ -112,17 +112,35 @@ app.post('/api/apps', (req, res) => {
   res.json({ ok: true });
 });
 
+// Login runs in a popup (browser) or the system browser (desktop app). It ends on a small
+// "you're connected" page that tells the dashboard and closes itself.
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function loginResult(res, { ok, platform, name, msg }) {
+  const label = PROVIDERS[platform]?.label || platform;
+  const payload = JSON.stringify({ vaultcast: 'login', ok, platform, msg: msg || '' }).replace(/</g, '\\u003c');
+  res.set('Cache-Control', 'no-store').type('html').send(`<!doctype html><html><head><meta charset="utf-8"><title>VaultCast · ${esc(label)}</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0d;color:#f4efe4;font:16px/1.5 system-ui,sans-serif;text-align:center}
+.box{max-width:420px;padding:32px}img{width:84px}h1{font-size:26px;margin:14px 0 6px;color:${ok ? '#F7C948' : '#ff6b6b'}}p{color:#a9a29a;margin:6px 0}
+a{color:#F7C948}</style></head><body><div class="box"><img src="/icons/logo.png" alt="">
+<h1>${ok ? `✔ ${esc(label)} connected` : `✖ ${esc(label)} login didn't finish`}</h1>
+<p>${ok ? `Logged in as <b>${esc(name)}</b>.` : esc(msg)}</p>
+<p>${ok ? 'You can close this window and go back to VaultCast.' : 'Close this window and try again from VaultCast.'}</p>
+<p><a href="/dashboard.html">Open the dashboard</a></p></div>
+<script>try{window.opener&&window.opener.postMessage(${payload},location.origin)}catch(e){}
+${ok ? 'setTimeout(()=>{try{window.close()}catch(e){}},2500)' : ''}</script></body></html>`);
+}
 app.get('/auth/:platform/start', (req, res) => {
   try { res.redirect(accounts.startLogin(USER, req.params.platform)); }
-  catch (e) { res.redirect(`/dashboard.html?login=error&platform=${req.params.platform}&msg=${encodeURIComponent(e.message)}`); }
+  catch (e) { loginResult(res, { ok: false, platform: req.params.platform, msg: e.message }); }
 });
 app.get('/auth/:platform/callback', async (req, res) => {
   const { platform } = req.params;
   try {
-    await accounts.finishLogin(platform, req.query);
-    res.redirect(`/dashboard.html?login=ok&platform=${platform}`);
+    const acc = await accounts.finishLogin(platform, req.query);
+    loginResult(res, { ok: true, platform, name: acc.profile?.name || acc.profile?.login || '' });
   } catch (e) {
-    res.redirect(`/dashboard.html?login=error&platform=${platform}&msg=${encodeURIComponent(e.message)}`);
+    loginResult(res, { ok: false, platform, msg: e.message });
   }
 });
 app.post('/api/accounts/:platform/key', async (req, res) => {

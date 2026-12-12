@@ -85,15 +85,17 @@ Use the color dots or the dropdown in the top-right of the dashboard to recolor 
 | YouTube | Your handle (`@toadfxx`) | No API key needed. Connects only while you're live, checking once a minute. If it can't find your stream, paste the live video's ID (the part after `watch?v=`) into *Live video ID*. Shows Super Chats and memberships. |
 | Kick | Channel name | The app tries to find your Chatroom ID on its own. Kick sometimes blocks that lookup. If the status says so, open `https://kick.com/api/v2/channels/toadfx` in your browser, find `"chatroom":{"id":12345678` and paste the number into **Chatroom ID**. You only do this once. |
 | TikTok | Username | Connects only while you're LIVE. Shows chat, gifts and follows; likes are optional. Under heavy use, get a free key from eulerstream.com and paste it into the dashboard. |
-| Rumble | Your Live Stream API URL (Accounts → Rumble) | Uses Rumble's official API. Get the URL at rumble.com/account/livestream-api. Shows chat, Rants, follows, subs and gifted subs. It checks every 3 seconds while you're live and every 15 seconds otherwise. |
+| Rumble | Your Live Stream API URL (Connections → Rumble) | Uses Rumble's official API. Get the URL at rumble.com/account/livestream-api. Shows chat, Rants, follows, subs and gifted subs. It checks every 3 seconds while you're live and every 15 seconds otherwise. |
 
 Reading chat never needs a login (except Rumble's API URL). Logging in is what lets VaultCast **post** in your chats.
 
 ---
 
-## Accounts (logging in)
+## Connections (reading chat + logging in)
 
-The **Accounts** section of the dashboard is where you connect your own accounts. Once you're connected:
+Each platform has one card under **Connections**. The status at the top right is **reading chat**, which only needs your channel name. The middle of the card is **logging in**, which is optional.
+
+Click **Log in with Twitch / YouTube / Kick** and the platform's own authorize page opens: a popup in the browser, or your normal web browser in the desktop app. Approve it, and the card flips to **● Logged in** with your name and avatar on its own. Once you're logged in:
 
 - the **Send to chat** box posts a message to one chat, or to all of your logged-in chats at once
 - add-ons can reply in chat. For example, Chat Commands answers `!socials` in whichever chat it was typed in
@@ -110,13 +112,13 @@ The **Accounts** section of the dashboard is where you connect your own accounts
 
 ### One-time setup: developer app keys
 
-Twitch, YouTube and Kick only show a login page to apps they know about. So each one needs a free "app" registered once. Under **Accounts → Developer app keys**, each platform shows the exact **Redirect URL** to paste in.
+Twitch, YouTube and Kick only show a login page to apps they know about. So each one needs a free "app" registered once. The first time you click **Log in**, the card opens a short step-by-step setup with links and the exact **Redirect URL** to paste in.
 
 - **Twitch**: dev.twitch.tv/console/apps → *Register Your Application*. Category: Chat Bot. Client type: Confidential. Add the redirect URL, then copy the Client ID and create a New Secret.
 - **YouTube**: console.cloud.google.com → create a project → enable **YouTube Data API v3** → *OAuth consent screen* (External, add yourself as a test user) → *Credentials → Create OAuth client ID → Web application* → add the redirect URL.
 - **Kick**: kick.com/settings/developer → create an app → add the redirect URL → copy the Client ID and Secret.
 
-Paste each ID and Secret into the dashboard, click **Save app keys**, then click **Log in**.
+Paste the Client ID and Secret into the card and click **Save & log in**. The authorize page opens right away.
 
 Your logins are saved in `data/accounts.json` on your PC. App keys are saved in `config.json`. **Don't share either file**, and keep them out of GitHub (`.gitignore` already does this). Logging out also cancels the login with the platform.
 

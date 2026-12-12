@@ -1,4 +1,4 @@
-// Rumble: reads your official Live Stream API URL (Accounts → Rumble).
+// Rumble: reads your official Live Stream API URL (Connections → Rumble).
 // Rumble only exposes this as one JSON snapshot, so we poll it and keep track of what we've shown.
 const FAST = 3, SLOW = 15;
 
@@ -30,7 +30,7 @@ export default function rumble(hub, cfg, { accounts, userId }) {
     let next = SLOW;
     try {
       const acc = await accounts.get(userId, 'rumble');
-      if (!acc?.key) { hub.setStatus('rumble', 'disabled', 'log in under Accounts (paste your Live Stream API URL)'); return; }
+      if (!acc?.key) { hub.setStatus('rumble', 'disabled', 'connect your Live Stream API URL above'); return; }
       owner = (acc.profile?.login || '').toLowerCase();
 
       const res = await fetch(acc.key, { headers: { Accept: 'application/json' } });
