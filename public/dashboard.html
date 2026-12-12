@@ -1372,15 +1372,23 @@ function renderHome() {
 
 // Update ready (desktop app downloads new versions by itself)
 function showUpdate(u) {
+  if (!u?.ready && !u?.installing) { $('updBar')?.remove(); return; }
   let bar = $('updBar');
-  if (!u?.ready) return;
   if (!bar) {
     bar = document.createElement('div'); bar.id = 'updBar'; bar.className = 'updbar';
-    bar.innerHTML = '<span>⟳ <b></b> is ready. It installs next time you open VaultCast.</span><button class="sm">Restart &amp; update now</button>';
+    bar.innerHTML = '<span></span><button class="sm">Restart &amp; update now</button>';
     bar.querySelector('button').onclick = async () => { bar.querySelector('button').textContent = 'Restarting…'; await api('/api/app/install-update', {}); };
     document.querySelector('.topbar').after(bar);
   }
-  bar.querySelector('b').textContent = 'VaultCast ' + u.version;
+  const txt = bar.querySelector('span'), btn = bar.querySelector('button');
+  if (u.installing) {
+    btn.hidden = true;
+    txt.textContent = u.downloading >= 100 ? `⟳ Installing VaultCast ${u.version}… it reopens by itself in a moment.`
+      : `⟳ Updating to VaultCast ${u.version || ''}… ${u.downloading || 0}%`;
+  } else {
+    btn.hidden = false;
+    txt.textContent = `⟳ VaultCast ${u.version} is ready. It installs next time you open VaultCast.`;
+  }
 }
 
 // Quick actions
@@ -1402,7 +1410,8 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 const CHANGELOG = [
   { v: '1.2.1', date: 'December 11, 2026', title: 'YouTube login', sub: 'One-click YouTube login, and smarter use of YouTube\'s daily limit.', items: [
     ['▶', 'Log in with YouTube', 'Click Log in, pick your channel, done. No developer keys.'],
-    ['⟳', 'Login always up to date', 'Log in now checks for newly added platforms right away.'] ] },
+    ['⟳', 'Login always up to date', 'Log in now checks for newly added platforms right away.'],
+    ['⬇', 'Updates when you open it', 'Open VaultCast and it checks GitHub. A new version downloads, installs and reopens by itself.'] ] },
   { v: '1.2.0', date: 'December 11, 2026', title: 'Control Center', sub: 'A whole new layout: everything in one place, easier to find.', items: [
     ['▦', 'New Home page', 'Your stream at a glance: live chat counts, an activity graph, a readiness checklist and quick actions.'],
     ['☰', 'Side menu', 'Every part of VaultCast has its own page. Press Ctrl+K to jump anywhere.'],

@@ -79,7 +79,7 @@ app.get('/', (req, res) => res.redirect('/dashboard.html'));
 export const appBridge = { update: null, onInstall: null,
   setUpdate(u) { this.update = { ...(this.update || {}), ...u }; hub.broadcast('app:update', this.update); } };
 app.post('/api/app/install-update', (req, res) => {
-  if (!appBridge.onInstall || !appBridge.update?.ready) return res.status(400).json({ ok: false });
+  if (!appBridge.onInstall || !(appBridge.update?.ready || appBridge.update?.downloading >= 100)) return res.status(400).json({ ok: false });
   res.json({ ok: true }); setTimeout(() => appBridge.onInstall(), 300);
 });
 const APP_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;

@@ -91,15 +91,27 @@ function setupUpdates() {
   if (!app.isPackaged || process.platform === 'darwin') return;
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
+  // An update found right after opening installs straight away (you're not live yet).
+  // One found later (while you might be streaming) waits for you: tray, banner, or next launch.
+  let atStartup = true;
+  setTimeout(() => { atStartup = false; }, 90_000);
+  autoUpdater.on('update-available', info => {
+    if (atStartup) bridge?.setUpdate({ version: info.version, installing: true, downloading: 0 });
+  });
+  autoUpdater.on('download-progress', p => bridge?.setUpdate({ downloading: Math.round(p.percent) }));
   autoUpdater.on('update-downloaded', info => {
     updateReady = info.version;
+    if (atStartup) {
+      bridge?.setUpdate({ version: info.version, installing: true, downloading: 100 });
+      setTimeout(installUpdate, 1500);          // installs quietly, then VaultCast reopens itself
+      return;
+    }
     bridge?.setUpdate({ version: info.version, ready: true });
     buildTray();
     if (Notification.isSupported()) new Notification({ title: `VaultCast ${info.version} is ready`,
       body: 'It installs the next time you open VaultCast. Or right-click the tray icon → Restart to update.', icon: ICON }).show();
   });
-  autoUpdater.on('download-progress', p => bridge?.setUpdate({ downloading: Math.round(p.percent) }));
-  autoUpdater.on('error', e => console.log('[update] ' + (e?.message || e)));
+  autoUpdater.on('error', e => { console.log('[update] ' + (e?.message || e)); bridge?.setUpdate({ installing: false }); });
   const check = () => autoUpdater.checkForUpdates().catch(e => console.log('[update] ' + e.message));
   check(); setInterval(check, 4 * 60 * 60 * 1000);
 }
