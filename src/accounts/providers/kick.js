@@ -7,7 +7,7 @@ export default {
   label: 'Kick',
   kind: 'oauth',
   setupUrl: 'https://kick.com/settings/developer',
-  scopes: ['user:read', 'channel:read', 'chat:write'],
+  scopes: ['user:read', 'channel:read', 'chat:write', 'moderation:ban', 'moderation:chat_message:manage'],
   usePkce: true,      // Kick requires PKCE (OAuth 2.1)
 
   authorizeUrl({ clientId, redirectUri, state, challenge }) {

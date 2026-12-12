@@ -67,7 +67,9 @@ export default function tiktok(hub, cfg) {
         user: userFrom(d.user), text: '', event: { type: 'like', label: `sent ${pick(d.likeCount, d.count, 1)} likes` } }));
     }
 
-    conn.on(WebcastEvent.STREAM_END, () => scheduleRetry('stream ended'));
+    // 'total' = watching right now ('totalUser' counts everyone who ever joined)
+    conn.on(WebcastEvent.ROOM_USER, d => { const n = d?.viewerCount ?? d?.total; if (n != null) hub.setViewers('tiktok', n); });
+    conn.on(WebcastEvent.STREAM_END, () => { hub.setViewers('tiktok', null); scheduleRetry('stream ended'); });
     conn.on(ControlEvent?.DISCONNECTED ?? 'disconnected', () => scheduleRetry('disconnected'));
     conn.on(ControlEvent?.ERROR ?? 'error', e => console.warn('[tiktok]', e?.info || e?.message || e));
 

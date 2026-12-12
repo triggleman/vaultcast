@@ -40,10 +40,12 @@ export default function rumble(hub, cfg, { accounts, userId }) {
 
       if (!live) {
         hub.setStatus('rumble', 'offline', `not live — checking every ${SLOW}s`);
+        hub.setViewers('rumble', null);
         primed = false;
       } else {
         next = FAST;
         if (hub.status.rumble?.state !== 'connected') hub.setStatus('rumble', 'connected', live.title || `stream ${live.id}`);
+        hub.setViewers('rumble', live.watching_now ?? null);
         const chat = live.chat || {};
         const msgs = [...(chat.recent_messages || [])].sort((a, b) => Date.parse(a.created_on) - Date.parse(b.created_on));
         const rants = [...(chat.recent_rants || [])];

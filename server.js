@@ -7,6 +7,8 @@ import { Hub } from './src/hub.js';
 import { loadConfig, saveConfig, ROOT, DATA_DIR, IS_APP, BUILTIN_AUTH_SERVER } from './src/config.js';
 import { AddonManager } from './src/addons.js';
 import { AccountManager, PROVIDERS } from './src/accounts/index.js';
+import { Moderation } from './src/moderation.js';
+import { startViewerPolling } from './src/viewers.js';
 import { FileStore } from './src/accounts/store.js';
 import twitch from './src/connectors/twitch.js';
 import youtube from './src/connectors/youtube.js';
@@ -31,6 +33,7 @@ hub.sendChat = (platform, text) => accounts.send(USER, platform, text);
 async function startConnector(name) {
   await running[name]?.stop?.();
   delete running[name];
+  hub.setViewers(name, null);
   const pcfg = config.platforms[name];
   if (!pcfg?.enabled) return hub.setStatus(name, 'disabled');
 
@@ -102,7 +105,7 @@ app.post('/api/app/install-update', (req, res) => {
 });
 const APP_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 app.get('/api/state', async (req, res) => res.json({
-  version: APP_VERSION, update: appBridge.update,
+  version: APP_VERSION, update: appBridge.update, viewers: hub.viewers,
   config: { ...config, apps: undefined },
   status: hub.status, stats: hub.stats,
   accounts: (await accounts.checkBroker(), await accounts.summary(USER)),
@@ -213,6 +216,14 @@ app.post('/api/accounts/:platform/logout', async (req, res) => {
   if (!PROVIDERS[req.params.platform]) return res.status(404).json({ ok: false });
   await accounts.logout(USER, req.params.platform);
   res.json({ ok: true });
+});
+// Moderation: { action: delete|timeout|ban|unban, platform, messageId, userId, userName, userLogin, seconds, text }
+const moderation = new Moderation({ accounts, userId: USER, config, hub });
+app.post('/api/mod', async (req, res) => {
+  const b = req.body || {};
+  if (!['delete', 'timeout', 'ban', 'unban'].includes(b.action)) return res.status(400).json({ ok: false, error: 'unknown action' });
+  try { await moderation.run(b.action, b); res.json({ ok: true }); }
+  catch (e) { res.json({ ok: false, error: e.message }); }
 });
 app.post('/api/chat', async (req, res) => {
   const text = String(req.body?.text || '').trim().slice(0, 500);
@@ -331,6 +342,7 @@ wss.on('connection', ws => {
   ws.on('close', () => { if (ws.vc?.widget === 'alerts') sendOutputs(); });
   send(ws, 'alerts:outputs', { count: alertOutputs() });
   send(ws, 'history', hub.history);
+  send(ws, 'viewers', hub.viewers);
   send(ws, 'status', hub.status);
   for (const [name, state] of Object.entries(hub.widgetState)) send(ws, `addon:${name}:state`, state);
 });
@@ -341,6 +353,7 @@ hub.on('status', () => wss.clients.forEach(ws => send(ws, 'status', hub.status))
 await addons.load();
 saveConfig(config);
 await startConnectors();
+startViewerPolling({ hub, accounts, userId: USER, config });
 
 export const ready = new Promise((resolve, reject) => {
   server.on('error', e => {

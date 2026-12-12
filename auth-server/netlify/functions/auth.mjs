@@ -23,7 +23,7 @@ const env = k => (globalThis.Netlify?.env?.get?.(k) ?? process.env[k] ?? '').tri
 
 export const PROVIDERS = {
   twitch: {
-    id: 'TWITCH', scopes: 'user:read:chat user:write:chat', pkce: false,
+    id: 'TWITCH', scopes: 'user:read:chat user:write:chat moderator:manage:chat_messages moderator:manage:banned_users', pkce: false,
     authorize: 'https://id.twitch.tv/oauth2/authorize', token: 'https://id.twitch.tv/oauth2/token',
     extra: { force_verify: 'true' }
   },
@@ -33,7 +33,7 @@ export const PROVIDERS = {
     extra: { access_type: 'offline', prompt: 'consent' }
   },
   kick: {
-    id: 'KICK', scopes: 'user:read channel:read chat:write', pkce: true,
+    id: 'KICK', scopes: 'user:read channel:read chat:write moderation:ban moderation:chat_message:manage', pkce: true,
     authorize: 'https://id.kick.com/oauth/authorize', token: 'https://id.kick.com/oauth/token',
     extra: {}
   }

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Viewers</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<!-- Live viewers on each platform. Platforms that aren't live are hidden.
+     Options: ?style=row|stack|pills  ?show=offline (show platforms that aren't live)  ?scale=1.2  ?demo=1 -->
+<style>
+  #v { position: absolute; left: calc(8px * var(--scale)); top: calc(8px * var(--scale)); display: flex; gap: calc(16px * var(--scale)); }
+  .s-stack { flex-direction: column; gap: calc(6px * var(--scale)) !important; }
+  .p { display: flex; align-items: center; gap: calc(7px * var(--scale)); font: 700 calc(24px * var(--scale)) 'Chakra Petch', sans-serif; color: #fff;
+    text-shadow: 0 2px 4px #000, 0 0 8px rgba(0,0,0,.7); }
+  .p img { width: calc(24px * var(--scale)); height: calc(24px * var(--scale)); object-fit: contain; filter: drop-shadow(0 1px 2px #000); }
+  .p .eye { opacity: .8; font-size: .7em; }
+  .p.off { opacity: .45; }
+  .s-pills .p { background: rgba(12,12,15,.82); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: calc(5px * var(--scale)) calc(14px * var(--scale)) calc(5px * var(--scale)) calc(8px * var(--scale));
+    font-size: calc(20px * var(--scale)); text-shadow: none; }
+</style>
+</head>
+<body>
+<div id="v"></div>
+<script type="module">
+import { connect, q } from '/widgets/common.js';
+const box = document.getElementById('v');
+const ORDER = ['twitch', 'youtube', 'kick', 'tiktok', 'rumble'];
+const style = ['row', 'stack', 'pills'].includes(q.get('style')) ? q.get('style') : 'row';
+const showOff = q.get('show') === 'offline';
+box.className = 's-' + style;
+function render(v) {
+  box.textContent = '';
+  for (const p of ORDER) {
+    const n = v?.[p];
+    if (n == null && !showOff) continue;
+    const d = document.createElement('div'); d.className = 'p' + (n == null ? ' off' : '');
+    const img = document.createElement('img'); img.src = `/icons/${p}.png`; img.alt = p;
+    const t = document.createElement('span'); t.textContent = n == null ? '–' : Number(n).toLocaleString();
+    d.append(img, t); box.append(d);
+  }
+}
+if (q.get('demo') === '1') render({ twitch: 142, youtube: 87, kick: 36, tiktok: 410, rumble: 12 });
+else connect((type, payload) => { if (type === 'viewers') render(payload); });
+</script>
+</body>
+</html>

@@ -27,6 +27,7 @@ export class Hub extends EventEmitter {
     this.historyLimit = 60;
     this.stats = { total: 0, byPlatform: {} };
     this.widgetState = {};         // addon name -> latest state, replayed to widgets when they connect
+    this.viewers = {};             // platform -> live viewer count (null = not live / unknown)
   }
 
   static id() { return crypto.randomUUID(); }
@@ -36,6 +37,14 @@ export class Hub extends EventEmitter {
     this.emit('status', { platform, ...this.status[platform] });
     const tag = { connected: '✔', connecting: '…', error: '✖', offline: '○', disabled: '-' }[state] || '?';
     console.log(`[${platform}] ${tag} ${state}${detail ? ' — ' + detail : ''}`);
+  }
+
+  /** Live viewer count for a platform (null when offline or unknown). */
+  setViewers(platform, n) {
+    const v = Number.isFinite(Number(n)) && n !== null ? Number(n) : null;
+    if (this.viewers[platform] === v) return;
+    this.viewers[platform] = v;
+    this.broadcast('viewers', this.viewers);
   }
 
   use(fn) { this.middleware.push(fn); }

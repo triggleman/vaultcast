@@ -3,8 +3,28 @@ import { PROVIDERS } from '../accounts/index.js';
 
 // No API key needed: youtube-chat reads the same live-chat feed the YouTube website uses.
 // When you're not live it waits and checks again every `retrySeconds`.
+// Viewer count: read from the public watch page (no API quota). Logged in? The API is the backup.
+async function youtubeViewers(videoId, accounts, userId) {
+  try {
+    const res = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9' } });
+    const html = await res.text();
+    const m = html.match(/"originalViewCount":"(\d+)"/) || html.match(/"concurrentViewers":"(\d+)"/);
+    if (m) return Number(m[1]);
+  } catch {}
+  try {
+    const token = await accounts?.token(userId, 'youtube');
+    if (!token) return null;
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=liveStreamingDetails&id=${encodeURIComponent(videoId)}`, { headers: { Authorization: `Bearer ${token}` } });
+    const d = await r.json();
+    const n = d.items?.[0]?.liveStreamingDetails?.concurrentViewers;
+    return n != null ? Number(n) : null;
+  } catch { return null; }
+}
+
 export default function youtube(hub, cfg, { accounts, userId } = {}) {
   let chat = null;
+  let viewTimer = null;
   let retryTimer = null;
   let stopped = false;
 
@@ -34,8 +54,13 @@ export default function youtube(hub, cfg, { accounts, userId } = {}) {
     hub.setStatus('youtube', 'connecting', Object.values(id)[0]);
 
     chat = new LiveChat(id, 1500);
-    chat.on('start', liveId => hub.setStatus('youtube', 'connected', `live ${liveId}`));
-    chat.on('end', () => { chat = null; scheduleRetry('stream ended'); });
+    chat.on('start', liveId => {
+      hub.setStatus('youtube', 'connected', `live ${liveId}`);
+      hub.ytLiveId = liveId;
+      const poll = async () => hub.setViewers('youtube', await youtubeViewers(liveId, accounts, userId));
+      clearInterval(viewTimer); poll(); viewTimer = setInterval(poll, 90_000);
+    });
+    chat.on('end', () => { chat = null; clearInterval(viewTimer); hub.setViewers('youtube', null); hub.ytLiveId = null; scheduleRetry('stream ended'); });
     chat.on('error', err => {
       const text = String(err?.message || err);
       // youtube-chat emits errors per poll; only surface them, don't spam reconnects
@@ -82,6 +107,6 @@ export default function youtube(hub, cfg, { accounts, userId } = {}) {
 
   return {
     start() { stopped = false; return connect(); },
-    stop() { stopped = true; clearTimeout(retryTimer); try { chat?.stop(); } catch {} chat = null; }
+    stop() { stopped = true; clearTimeout(retryTimer); clearInterval(viewTimer); hub.setViewers('youtube', null); try { chat?.stop(); } catch {} chat = null; }
   };
 }
