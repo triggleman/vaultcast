@@ -632,6 +632,11 @@ label { font-size:12px; letter-spacing:0; }
             <select id="evLatestKind" style="width:auto"><option value="">of any ticked kind</option></select>
             <span class="note" style="margin:0">Want several? Copy a link for each kind and add each as its own OBS source.</span>
           </div>
+          <div id="evLookRow" hidden>
+            <label>Look</label>
+            <div class="stylechips" id="evLooks"></div>
+            <div class="row" style="margin-top:8px"><label style="margin:0">Color</label><div class="colorrow"><input type="color" id="evColor" value="#F7C948"><button class="ghost sm" id="evColorReset">Default</button></div></div>
+          </div>
           <div class="goalprev tall" style="height:230px"><iframe id="evPreview" title="Event list preview"></iframe></div>
           <div class="row"><button class="ghost" id="evTest">Add a test event</button><button class="ghost" id="evClear">Clear list</button></div>
           <div class="evlist" id="evList"></div>
@@ -1737,11 +1742,18 @@ async function saveAddonQuiet(name, patch) {
 function refreshWidgetURLs() {
   const base = location.origin + '/widgets/';
   // style and kinds follow the dashboard live; a "latest" link for one kind carries it in the link
-  const lk = evStyle === 'latest' ? $('evLatestKind').value : '';
-  $('u-events').value = base + 'events.html' + (lk ? `?style=latest&types=${lk}` : '');
+  // a Latest link carries its own kind, look and color, so each OBS source can differ
+  const lq = new URLSearchParams();
+  if (evStyle === 'latest') {
+    lq.set('style', 'latest');
+    if ($('evLatestKind').value) lq.set('types', $('evLatestKind').value);
+    if (evLook !== 'card') lq.set('look', evLook);
+    if (evColor) lq.set('color', evColor);
+  }
+  $('u-events').value = base + 'events.html' + (lq.toString() ? '?' + lq : '');
   $('u-viewers').value = base + 'viewers.html';
   const kinds = Object.keys(EV_TYPES).filter(k => k === 'like' ? !!evShow.like : evShow[k] !== false);
-  $('evPreview').src = `/widgets/events.html?demo=1&style=${evStyle}&types=${(evStyle === 'latest' && $('evLatestKind').value) || kinds.join(',') || 'none'}`;
+  $('evPreview').src = `/widgets/events.html?demo=1&style=${evStyle}&types=${(evStyle === 'latest' && $('evLatestKind').value) || kinds.join(',') || 'none'}` + (evStyle === 'latest' ? `&look=${evLook}` + (evColor ? `&color=${encodeURIComponent(evColor)}` : '') : '');
   const vis = vw.order.filter(p => !vw.hidden.includes(p));
   const vq = new URLSearchParams({ demo: 1, style: vw.style, platforms: vis.join(',') || 'none' }); if (vw.showOffline) vq.set('show', 'offline');
   $('vwPreview').src = '/widgets/viewers.html?' + vq;
@@ -1750,7 +1762,9 @@ function chips(boxId, options, cur, onPick) {
   const box = $(boxId); box.textContent = '';
   for (const [k, v] of Object.entries(options)) { const b = document.createElement('button'); b.textContent = v; b.classList.toggle('on', k === cur); b.onclick = () => onPick(k); box.append(b); }
 }
-function renderEvStyles() { $('evLatestRow').hidden = evStyle !== 'latest'; chips('evStyles', { list: 'List', cards: 'Cards', ticker: 'Ticker', latest: 'Latest (one at a time)' }, evStyle, k => { evStyle = k; renderEvStyles(); refreshWidgetURLs(); saveAddonQuiet('events', { style: k }); }); }
+let evLook = 'card', evColor = '';
+function renderEvLooks() { chips('evLooks', { card: 'Card', text: 'Text', pill: 'Pill', neon: 'Neon', minimal: 'Minimal', gold: 'Gold', center: 'Centered' }, evLook, k => { evLook = k; renderEvLooks(); refreshWidgetURLs(); }); }
+function renderEvStyles() { $('evLatestRow').hidden = evStyle !== 'latest'; $('evLookRow').hidden = evStyle !== 'latest'; renderEvLooks(); chips('evStyles', { list: 'List', cards: 'Cards', ticker: 'Ticker', latest: 'Latest (one at a time)' }, evStyle, k => { evStyle = k; renderEvStyles(); refreshWidgetURLs(); saveAddonQuiet('events', { style: k }); }); }
 function renderEvTypes() {
   const box = $('evTypes'); box.textContent = '';
   for (const [k, label] of Object.entries(EV_TYPES)) {
@@ -1786,6 +1800,8 @@ function renderVwOrder() {
 $('vwOff').onchange = () => { vw.showOffline = $('vwOff').checked; saveVw(); };
 for (const [k, label] of Object.entries({ follow: 'follower', sub: 'subscriber', member: 'member', giftsub: 'gifted subs', cheer: 'bits', superchat: 'Super Chat', rant: 'Rant', gift: 'TikTok gift', raid: 'raid' })) { const o = document.createElement('option'); o.value = k; o.textContent = label + ' only'; $('evLatestKind').append(o); }
 $('evLatestKind').onchange = refreshWidgetURLs;
+$('evColor').addEventListener('change', () => { evColor = $('evColor').value; refreshWidgetURLs(); });
+$('evColorReset').onclick = () => { evColor = ''; $('evColor').value = '#F7C948'; refreshWidgetURLs(); };
 $('evTest').onclick = () => addonCall('events', 'test');
 $('evClear').onclick = () => { if (confirm('Clear the event list?')) addonCall('events', 'clear'); };
 function fillWidgetSettings() {
@@ -1896,6 +1912,9 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.5.3', date: 'December 12, 2026', title: 'Latest event looks', sub: 'Seven looks for your Latest follower / sub / tip boxes.', items: [
+    ['◐', '7 looks', 'Card, Text, Pill, Neon, Minimal, Gold and Centered, each with your own color.'],
+    ['⧉', 'Mix and match', 'Each Latest link remembers its own look, so every box on your scene can be different.'] ] },
   { v: '1.5.2', date: 'December 12, 2026', title: 'Latest event', sub: 'Show just your newest follower, sub or tip.', items: [
     ['★', 'Latest style', 'The event widget can show one event at a time ("Latest follower: name"). A new one slides in and replaces it.'],
     ['⧉', 'One link per kind', 'Make a Latest link for followers only, subs only, tips only… and add each as its own OBS source.'] ] },

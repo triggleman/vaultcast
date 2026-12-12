@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/widgets/vault.css">
 <!-- Recent follows, subs, gifts, raids and tips from every platform.
-     Options: ?style=list|cards|ticker|latest  ?types=follow,sub  ?max=6  ?color=%23ff4d8d  ?scale=1.2  ?demo=1 -->
+     Options: ?style=list|cards|ticker|latest  ?look=card|text|pill|neon|minimal|gold|center (latest only)  ?types=follow,sub  ?max=6  ?color=%23ff4d8d  ?scale=1.2  ?demo=1 -->
 <style>
   :root { --accent: var(--gold); }
   #ev { position: absolute; inset: calc(8px * var(--scale)); display: flex; flex-direction: column; gap: calc(6px * var(--scale)); }
@@ -36,6 +36,32 @@
   .s-latest .lt.new { animation: swapIn .6s cubic-bezier(.2,.9,.25,1.2) both; }
   .s-latest .lt.old { position: absolute; animation: swapOut .35s ease-in both; }
   .s-latest .waiting { color: rgba(255,255,255,.55); font-size: calc(15px * var(--scale)); }
+  .s-latest { align-items: flex-start; }
+  /* Latest looks (?look=) */
+  .lk-text .lt { background: none; border: 0; box-shadow: none; padding: 0; gap: calc(10px * var(--scale)); }
+  .lk-text .lt > div { display: flex; align-items: baseline; gap: .45em; white-space: nowrap; }
+  .lk-text .lt small { display: inline; font-size: calc(22px * var(--scale)); letter-spacing: .06em; text-shadow: 0 2px 4px #000; }
+  .lk-text .lt small::after { content: ':'; }
+  .lk-text .lt b { display: inline; font-size: calc(30px * var(--scale)); text-shadow: 0 2px 4px #000, 0 0 10px rgba(0,0,0,.8); }
+  .lk-text .lt span { display: inline; font-size: calc(17px * var(--scale)); text-shadow: 0 2px 4px #000; }
+  .lk-text .lt img { width: calc(28px * var(--scale)); height: calc(28px * var(--scale)); filter: drop-shadow(0 2px 3px #000); }
+  .lk-pill .lt { border-radius: 999px; border: 2px solid var(--accent); border-left-width: 2px; padding: calc(6px * var(--scale)) calc(24px * var(--scale)) calc(6px * var(--scale)) calc(6px * var(--scale)); }
+  .lk-pill .lt img { width: calc(46px * var(--scale)); height: calc(46px * var(--scale)); padding: calc(8px * var(--scale)); border-radius: 50%; background: var(--accent); }
+  .lk-pill .lt b { font-size: calc(24px * var(--scale)); }
+  .lk-neon .lt { background: rgba(0,0,0,.78); border: 2px solid var(--accent); border-radius: 10px; box-shadow: 0 0 8px var(--accent), 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 0 12px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .lk-neon .lt small { text-shadow: 0 0 6px var(--accent); } .lk-neon .lt b { font-family: 'Chakra Petch', sans-serif; font-weight: 700; text-shadow: 0 0 8px var(--accent), 0 0 18px var(--accent); }
+  .lk-minimal .lt { background: none; border: 0; box-shadow: none; padding: 0 0 calc(6px * var(--scale)); border-radius: 0; border-bottom: 2px solid var(--accent); gap: calc(10px * var(--scale)); }
+  .lk-minimal .lt img { width: calc(22px * var(--scale)); height: calc(22px * var(--scale)); align-self: flex-end; margin-bottom: calc(4px * var(--scale)); filter: drop-shadow(0 1px 2px #000); }
+  .lk-minimal .lt small { font-size: calc(11px * var(--scale)); color: rgba(255,255,255,.75); text-shadow: 0 1px 3px #000; }
+  .lk-minimal .lt b { font-family: system-ui, sans-serif; font-weight: 800; font-size: calc(24px * var(--scale)); letter-spacing: 0; text-shadow: 0 2px 5px #000; }
+  .lk-minimal .lt span { text-shadow: 0 1px 3px #000; }
+  .lk-gold .lt { border: 0; border-radius: 0; padding: calc(12px * var(--scale)) calc(30px * var(--scale)) calc(12px * var(--scale)) calc(16px * var(--scale));
+    background: linear-gradient(135deg, #ffe9a6, var(--accent) 45%, color-mix(in srgb, var(--accent) 55%, #000));
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); box-shadow: none; }
+  .lk-gold .lt img { background: #0b0b0d; border-radius: 8px; padding: calc(5px * var(--scale)); }
+  .lk-gold .lt small { color: #2a1c02; } .lk-gold .lt b { color: #0b0b0d; } .lk-gold .lt span { color: #3a2a08; }
+  .lk-center .lt { flex-direction: column; text-align: center; gap: calc(6px * var(--scale)); padding: calc(16px * var(--scale)) calc(26px * var(--scale)); border-left-width: 1px; border-top: 4px solid var(--accent); min-width: calc(220px * var(--scale)); }
+  .lk-center .lt img { width: calc(42px * var(--scale)); height: calc(42px * var(--scale)); }
   @keyframes swapIn { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
   @keyframes swapOut { to { opacity: 0; transform: translateY(-14px); } }
   @keyframes scroll { to { transform: translateX(-100%); } }
@@ -74,7 +100,10 @@ function render(st) {
   const events = (st.events || []).filter(shown).slice(0, style === 'ticker' ? 15 : max);
   if (style === 'latest') {
     if (!box.classList.contains('s-latest')) { box.textContent = ''; shownId = null; }   // switching from another style
-    box.className = 's-latest';
+    const LOOKS = ['card', 'text', 'pill', 'neon', 'minimal', 'gold', 'center'];
+    const look = LOOKS.includes(q.get('look')) ? q.get('look') : LOOKS.includes(st.look) ? st.look : 'card';
+    box.className = 's-latest lk-' + look;
+    if (look === 'neon' && !color) document.documentElement.style.setProperty('--accent', '#00e5ff');
     const e = (st.events || []).filter(shown)[0];
     if (!e) { if (!box.querySelector('.waiting')) { box.textContent = ''; const wt = document.createElement('div'); wt.className = 'waiting'; wt.textContent = ''; box.append(wt); } shownId = null; return; }
     if (e.id === shownId && box.querySelector('.lt')) return;          // same one: leave it on screen
@@ -103,7 +132,7 @@ if (q.get('demo') === '1' && q.get('style') === 'latest') {
     { id: 3, platform: 'twitch', type: 'sub', name: 'ShadowStep', label: 'subscribed · 7 months' }, { id: 4, platform: 'kick', type: 'giftsub', name: 'cashout_carl', label: 'gifted 5 subs' },
     { id: 5, platform: 'youtube', type: 'superchat', name: 'Dana R', label: 'Super Chat $5.00' }, { id: 6, platform: 'rumble', type: 'follow', name: 'QuietRiot', label: 'followed' }]
     .filter(e => !types.length || types.includes(e.type));
-  let i = 0; const tick = () => { const e = S[i++ % S.length]; render({ style: 'latest', events: e ? [{ ...e, id: e.id + '-' + i }] : [] }); };
+  let i = 0; const tick = () => { const e = S[i++ % S.length]; render({ style: 'latest', look: q.get('look'), events: e ? [{ ...e, id: e.id + '-' + i }] : [] }); };
   tick(); setInterval(tick, 2200);
 } else if (q.get('demo') === '1') {
   render({ style: q.get('style'), events: [
