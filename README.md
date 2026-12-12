@@ -10,11 +10,27 @@ One chat overlay for **Twitch, YouTube, Kick, TikTok and Rumble**, styled in the
 
 ---
 
+## ⬇ Download
+
+<p align="center">
+  <a href="https://github.com/triggleman/vaultcast/releases/latest/download/VaultCast-Windows-Setup.exe"><img src="https://img.shields.io/badge/Download-Windows-F7C948?style=for-the-badge&logo=windows&logoColor=black&labelColor=0b0b0d" alt="Download for Windows"></a>
+  <a href="https://github.com/triggleman/vaultcast/releases/latest/download/VaultCast-Mac.dmg"><img src="https://img.shields.io/badge/Download-Mac-F7C948?style=for-the-badge&logo=apple&logoColor=black&labelColor=0b0b0d" alt="Download for Mac"></a>
+  <a href="https://github.com/triggleman/vaultcast/releases/latest/download/VaultCast-Linux.AppImage"><img src="https://img.shields.io/badge/Download-Linux-F7C948?style=for-the-badge&logo=linux&logoColor=black&labelColor=0b0b0d" alt="Download for Linux"></a>
+</p>
+
+<p align="center"><a href="https://github.com/triggleman/vaultcast/releases/latest">All versions and release notes</a></p>
+
+**First time opening it?** The app isn't code-signed yet, so your computer will warn you once:
+- **Windows:** "Windows protected your PC" → click **More info** → **Run anyway**.
+- **Mac:** right-click VaultCast in Applications → **Open** → **Open**. (Or System Settings → Privacy & Security → **Open Anyway**.) Works on both Apple Silicon and Intel Macs.
+
+---
+
 ## The desktop app (recommended)
 
 VaultCast installs like any other program. It opens in its own window and sits in your system tray, so there's no black command window and no Node.js to install.
 
-- **Install:** run `VaultCast-Setup-1.0.0.exe` (Windows), `VaultCast-1.0.0.dmg` (Mac) or `VaultCast-1.0.0.AppImage` (Linux).
+- **Install:** grab it from **Download** above: `VaultCast-Windows-Setup.exe`, `VaultCast-Mac.dmg` or `VaultCast-Linux.AppImage`.
 - **Closing the window** keeps VaultCast running in the tray, so your OBS overlays keep working. Right-click the tray icon (the crown) to copy overlay links, turn on **Start with my computer**, open your VaultCast folder, or **Quit**.
 - **Your stuff** (settings, logins, uploaded sounds, your own add-ons) is saved in your user folder, not the install folder, so updates never wipe it:
   - Windows: `%APPDATA%\VaultCast`
@@ -26,14 +42,10 @@ VaultCast installs like any other program. It opens in its own window and sits i
 
 The project already includes everything needed to build installers automatically on GitHub, for free:
 
-1. Create a repo called `vaultcast` on your GitHub (`triggleman`) and push this folder to it.
-2. Tag a version and push it:
-   ```
-   git tag v1.0.0
-   git push --tags
-   ```
-3. GitHub Actions builds the Windows, Mac and Linux installers (about 10 minutes) and attaches them to a **Release** on your repo. Share that Releases page, and people download and install.
-4. For the next version, bump `"version"` in `package.json`, then tag `v1.0.1` and push.
+1. On GitHub, open the repo → **Actions** → **Build VaultCast** → **Run workflow**. (Pushing a tag like `v1.0.1` also starts it.)
+2. In about 10 minutes, the Windows, Mac and Linux installers get attached to a **Release** named after the version in `package.json`.
+3. The **Download** buttons at the top always point to the newest release, so they never need changing.
+4. For the next version, bump `"version"` in `package.json` (for example to `1.0.1`), push, and run the workflow again.
 
 You can also build on your own PC with `npm install` then `npm run dist:win` (Windows), `npm run dist:mac` (Mac) or `npm run dist:linux`. Installers land in the `dist` folder.
 
