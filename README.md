@@ -1,3 +1,5 @@
+<p align="center"><img src="public/icons/logo.png" width="140" alt="VaultCast logo"></p>
+
 # VaultCast ♛
 
 **Every chat. One broadcast.**
