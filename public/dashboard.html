@@ -1949,6 +1949,7 @@ function showNowPlaying(s) {
   const a = document.createElement('div'); a.textContent = s.artist || '';
   const src = document.createElement('div'); src.className = 'src'; src.textContent = s.source === 'spotify' ? 'from your Spotify account' : 'from the Spotify app on this PC';
   if (!s.art) src.textContent += ' · no album cover found for this song yet' + (spInfo?.artError ? ` (${spInfo.artError})` : '');
+  if (!s.durationMs && s.source !== 'spotify') src.textContent += ' · no time bar: Spotify isn\'t sharing the song position with Windows. Log in with Spotify (right) to get it.';
   t.append(b, a, src); box.append(t);
 }
 async function loadSpotify() {
@@ -2002,6 +2003,9 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.6.2', date: 'December 12, 2026', title: 'Spotify time bar', sub: 'The progress bar now works without logging in to Spotify.', items: [
+    ['▬', 'Time bar', 'VaultCast reads the song position from Windows\' media controls (the ones in the volume pop-up), so the bar and times show.'],
+    ['♪', 'Exact song info', 'Song, artist and album come straight from Windows too, so covers match more often.'] ] },
   { v: '1.6.1', date: 'December 12, 2026', title: 'Album covers fixed', sub: 'Now playing finds album covers far more often.', items: [
     ['♪', 'Better cover search', 'Looks songs up on Apple Music and Deezer, and ignores extras like "Remastered" or "(feat. …)".'],
     ['⟳', 'Retries', 'A cover that wasn\'t found is looked up again a minute later instead of never.'] ] },

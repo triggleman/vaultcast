@@ -4,6 +4,9 @@
 //        Windows: the Spotify window title ("Artist - Song"), album art from Apple's free music search.
 //        Mac:     Spotify's own AppleScript (song, art, progress).
 import { spawn, execFile } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import crypto from 'node:crypto';
 
 const b64url = b => Buffer.from(b).toString('base64url');
@@ -69,21 +72,59 @@ export class NowPlaying {
 
   // ── No login: the Spotify app on this computer ──
   startLocalReader() {
-    if (process.platform === 'win32') {
-      // One long-running PowerShell that prints Spotify's window title every 2 seconds (cheaper than starting one each time)
-      const script = `while ($true) { $t = (Get-Process Spotify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -ne '' } | Select-Object -First 1).MainWindowTitle; [Console]::Out.WriteLine("NP|" + $t); Start-Sleep -Seconds 2 }`;
-      try {
-        const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], { windowsHide: true });
-        ps.stdout.setEncoding('utf8');
-        let buf = '';
-        ps.stdout.on('data', chunk => {
-          buf += chunk; const lines = buf.split(/\r?\n/); buf = lines.pop();
-          for (const l of lines) if (l.startsWith('NP|')) this.local = { title: l.slice(3).trim(), at: Date.now() };
-        });
-        ps.on('exit', () => setTimeout(() => this.startLocalReader(), 10_000));
-        this.ps = ps;
-      } catch {}
-    }
+    if (process.platform !== 'win32') return;
+    // One long-running Windows PowerShell (5.1, which can use Windows' own media controls).
+    // Every 2 seconds it prints what Spotify is playing, from the same place as the Windows volume
+    // pop-up's media controls: song, artist, album, play/pause and the song's position + length.
+    // If that isn't available it falls back to the Spotify window title ("Artist - Song").
+    const ps1 = String.raw`
+$ErrorActionPreference = 'SilentlyContinue'
+$mgr = $null
+try {
+  Add-Type -AssemblyName System.Runtime.WindowsRuntime
+  $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation` + '`' + String.raw`1' })[0]
+  function Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $null = $t.Wait(3000); $t.Result }
+  [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager, Windows.Media.Control, ContentType = WindowsRuntime] | Out-Null
+  $mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
+} catch { $mgr = $null }
+while ($true) {
+  $out = @{ ok = 0 }
+  if ($mgr) {
+    try {
+      $s = $mgr.GetSessions() | Where-Object { $_.SourceAppUserModelId -like '*Spotify*' } | Select-Object -First 1
+      if ($s) {
+        $p = Await ($s.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])
+        $tl = $s.GetTimelineProperties()
+        $st = [int]$s.GetPlaybackInfo().PlaybackStatus
+        $out = @{ ok = 1; title = $p.Title; artist = $p.Artist; album = $p.AlbumTitle; status = $st;
+          pos = [math]::Round($tl.Position.TotalMilliseconds); end = [math]::Round($tl.EndTime.TotalMilliseconds);
+          upd = $tl.LastUpdatedTime.ToUnixTimeMilliseconds(); now = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
+      }
+    } catch {}
+  }
+  $w = (Get-Process Spotify | Where-Object { $_.MainWindowTitle -ne '' } | Select-Object -First 1).MainWindowTitle
+  $out.win = "$w"
+  [Console]::Out.WriteLine('NP|' + ($out | ConvertTo-Json -Compress))
+  Start-Sleep -Seconds 2
+}
+`;
+    try {
+      const file = path.join(os.tmpdir(), 'vaultcast-nowplaying.ps1');
+      fs.writeFileSync(file, '﻿' + ps1);       // BOM so Windows PowerShell reads it as UTF-8
+      const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', file], { windowsHide: true });
+      ps.stdout.setEncoding('utf8');
+      let buf = '';
+      ps.stdout.on('data', chunk => {
+        buf += chunk; const lines = buf.split(/\r?\n/); buf = lines.pop();
+        for (const l of lines) {
+          if (!l.startsWith('NP|')) continue;
+          try { this.local = { ...JSON.parse(l.slice(3)), at: Date.now() }; } catch {}
+        }
+      });
+      ps.on('error', () => {});                          // PowerShell missing/blocked: just no Spotify reading
+      ps.on('exit', () => { if (!this.stopRetry) setTimeout(() => this.startLocalReader(), 10_000); });
+      this.ps = ps;
+    } catch {}
   }
   async fromLocal() {
     if (process.platform === 'darwin') {
@@ -97,9 +138,21 @@ export class NowPlaying {
         progressMs: Math.round(parseFloat(pos) * 1000) || null, durationMs: Number(dur) || null };
     }
     if (process.platform === 'win32') {
-      const t = this.local?.title;
-      if (!t || Date.now() - this.local.at > 10_000) return null;          // Spotify isn't open
-      if (IDLE_TITLES.test(t)) return this.current?.source === 'spotify-app' ? { ...this.current, playing: false } : null;   // paused
+      const L = this.local;
+      if (!L || Date.now() - L.at > 10_000) return null;                       // Spotify isn't open (or the reader stopped)
+      if (L.ok && L.title) {
+        // Windows media controls: 4 = playing, 5 = paused. Position is as of `upd`, so add the time since then while playing.
+        const playing = L.status === 4;
+        let pos = L.pos || 0;
+        if (playing && L.upd && L.now) pos += Math.max(0, L.now - L.upd);
+        const hasTime = L.end > 0;
+        return { source: 'spotify-app', playing, title: L.title, artist: L.artist || '', album: L.album || '',
+          art: await this.artFor(L.artist || '', L.title), url: null,
+          progressMs: hasTime ? Math.min(pos, L.end) : null, durationMs: hasTime ? L.end : null };
+      }
+      const t = L.win;                                                          // fallback: the window title
+      if (!t) return null;
+      if (IDLE_TITLES.test(t)) return this.current?.source === 'spotify-app' ? { ...this.current, playing: false } : null;
       const i = t.indexOf(' - ');
       const artist = i > 0 ? t.slice(0, i) : '', title = i > 0 ? t.slice(i + 3) : t;
       return { source: 'spotify-app', playing: true, title, artist, album: '', art: await this.artFor(artist, title), url: null, progressMs: null, durationMs: null };
