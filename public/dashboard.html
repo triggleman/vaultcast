@@ -44,10 +44,42 @@
     --vault:#061519; --panel:#0b2026; --card:#0f272e; --card2:#0c2228; --input:#061519; --line:#18404a; --line2:#13343c;
     --ghost:#18404a; --gold:#2DD4BF; --ink:#04211d; --bone:#e3fbf8; --dim:#86b6b2; --header:#08302f;
     --check1:#0c2228; --check2:#08191d; }
-  [data-theme="mono"] {   /* high contrast */
-    --vault:#000000; --panel:#0a0a0a; --card:#111111; --card2:#0d0d0d; --input:#000000; --line:#3a3a3a; --line2:#2a2a2a;
-    --ghost:#2a2a2a; --gold:#ffffff; --ink:#000000; --bone:#ffffff; --dim:#a3a3a3; --header:#161616;
-    --check1:#141414; --check2:#0a0a0a; }
+  [data-theme="crimson"] {  /* red on near-black */
+    --vault:#060607; --panel:#0e0d0e; --card:#141214; --card2:#100f10; --input:#0a090a; --line:#241e21; --line2:#1a1618;
+    --ghost:#1e191b; --gold:#E63946; --ink:#ffffff; --bone:#f1ecec; --dim:#9b9193; --header:#2a0d10;
+    --check1:#151214; --check2:#0e0c0d; }
+  [data-theme="forest"] {   /* deep green */
+    --vault:#0a110d; --panel:#101a14; --card:#14201a; --card2:#111c16; --input:#0a110d; --line:#22352a; --line2:#1a2a21;
+    --ghost:#1e3027; --gold:#7BD389; --ink:#06140a; --bone:#e7f3ea; --dim:#8fa996; --header:#12301c;
+    --check1:#111c16; --check2:#0c1510; }
+  [data-theme="arctic"] {   /* cool blue-grey */
+    --vault:#20242c; --panel:#2a2f39; --card:#2f3541; --card2:#2b303b; --input:#232832; --line:#3b4252; --line2:#353c4a;
+    --ghost:#3b4252; --gold:#88C0D0; --ink:#1a1f27; --bone:#eceff4; --dim:#a3acbd; --header:#26303d;
+    --check1:#2b303b; --check2:#252a33; }
+  [data-theme="synthwave"] { /* neon pink + purple */
+    --vault:#120a1f; --panel:#1b1030; --card:#21143a; --card2:#1d1134; --input:#140b24; --line:#35235a; --line2:#2b1c4a;
+    --ghost:#2e1f50; --gold:#FF4FD8; --ink:#16061c; --bone:#fbeaff; --dim:#b49bcf; --header:#3a1050;
+    --check1:#1d1134; --check2:#160c28; }
+  [data-theme="ember"] {    /* orange on charcoal */
+    --vault:#0f0d0c; --panel:#181412; --card:#1e1916; --card2:#1a1613; --input:#100e0c; --line:#33291f; --line2:#28201a;
+    --ghost:#2c241d; --gold:#FF8A1F; --ink:#1a0d02; --bone:#fbefe4; --dim:#ad9a88; --header:#351a06;
+    --check1:#1a1613; --check2:#13100e; }
+  [data-theme="cyber"] {    /* yellow on dark navy */
+    --vault:#070b14; --panel:#0d1424; --card:#111a2e; --card2:#0f172a; --input:#080d18; --line:#1f2c47; --line2:#18233a;
+    --ghost:#1a2640; --gold:#FCEE0A; --ink:#0a0a00; --bone:#e9f1ff; --dim:#8b9bb8; --header:#1b2208;
+    --check1:#0f172a; --check2:#0a1120; }
+  [data-theme="sakura"] {   /* soft pink, dark */
+    --vault:#140e12; --panel:#1d1419; --card:#24191f; --card2:#20161b; --input:#150f13; --line:#3a2731; --line2:#2e2028;
+    --ghost:#33232c; --gold:#FF9EC7; --ink:#2a0a18; --bone:#fff0f6; --dim:#c3a2b2; --header:#3a1527;
+    --check1:#20161b; --check2:#181015; }
+  [data-theme="paper"] {    /* warm light */
+    --vault:#f4efe6; --panel:#fbf8f2; --card:#f7f2e9; --card2:#f2ece1; --input:#ffffff; --line:#e2d8c6; --line2:#ebe3d5;
+    --ghost:#ebe3d5; --gold:#B7791F; --ink:#ffffff; --bone:#2b2418; --dim:#7a6e5c; --header:#efe2c4;
+    --check1:#ebe3d5; --check2:#e2d8c6; --ok:#2f855a; --ok-bg:#e1f2e7; --bad:#c53030; --bad-bg:#fbe3e3; color-scheme: light; }
+  [data-theme="frost"] {    /* cool light */
+    --vault:#eef4fb; --panel:#ffffff; --card:#f5f9fe; --card2:#eef4fb; --input:#ffffff; --line:#d5e2f1; --line2:#e3ecf7;
+    --ghost:#e3ecf7; --gold:#0EA5E9; --ink:#ffffff; --bone:#0f1b2d; --dim:#5f7088; --header:#d9ecfb;
+    --check1:#e3ecf7; --check2:#d5e2f1; --ok:#15803d; --ok-bg:#dcfce7; --bad:#dc2626; --bad-bg:#fee2e2; color-scheme: light; }
   body, section, .pcard, .addon, .widget, .acc, input, textarea, select, button { transition: background-color .25s, border-color .25s, color .25s; }
   .themepick { display:flex; align-items:center; gap:10px; }
   .themepick select { width:auto; padding:6px 8px; font-size:13px; }
@@ -292,6 +324,8 @@ label { font-size:12px; letter-spacing:0; }
 .subnav button:hover { background:var(--ghost); } .subnav button.on { background:var(--panel); box-shadow: inset 2px 0 0 var(--gold); }
 .sethead { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
 .themegrid { display:grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap:12px; }
+.tgroup { grid-column: 1 / -1; font-size:12px; font-weight:700; color:var(--dim); margin:8px 0 -2px; }
+.tgroup:first-child { margin-top:0; }
 .tcard { all:unset; cursor:pointer; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel); }
 .tcard.on { outline:2px solid var(--gold); outline-offset:-1px; }
 .tmini { height:86px; background:var(--vault); display:grid; grid-template-columns:16px 1fr 34px; gap:6px; padding:8px; border-bottom:1px solid var(--line); }
@@ -696,7 +730,8 @@ const ACC_ORDER = ['twitch', 'youtube', 'kick', 'rumble', 'tiktok'];
 const $ = id => document.getElementById(id);
 
 // ---------- app theme ----------
-const APP_THEMES = { vault:'#F7C948', dark:'#5B8CFF', light:'#2563EB', groove:'#1DB954', twilight:'#A970FF', midnight:'#5865F2', sunset:'#FF7A59', ocean:'#2DD4BF', mono:'#ffffff' };
+const APP_THEMES = { vault:'#F7C948', dark:'#5B8CFF', midnight:'#5865F2', twilight:'#A970FF', groove:'#1DB954', ocean:'#2DD4BF', crimson:'#E63946', forest:'#7BD389', arctic:'#88C0D0',
+  sunset:'#FF7A59', synthwave:'#FF4FD8', ember:'#FF8A1F', cyber:'#FCEE0A', sakura:'#FF9EC7', light:'#2563EB', paper:'#B7791F', frost:'#0EA5E9' };
 function setAppTheme(t) {
   if (!APP_THEMES[t]) t = 'vault';
   document.documentElement.dataset.theme = t;
@@ -1300,17 +1335,23 @@ document.querySelectorAll('.subnav [data-sub]').forEach(b => b.onclick = () => {
 });
 
 // Theme cards (each preview card wears its own theme's colors)
-const THEME_NAMES = { vault:'Gold', dark:'Dark', light:'Light', groove:'Groove', twilight:'Twilight', midnight:'Midnight', sunset:'Sunset', ocean:'Ocean', mono:'Mono' };
+const THEME_NAMES = { vault:'Gold', dark:'Dark', midnight:'Midnight', twilight:'Twilight', groove:'Groove', ocean:'Ocean', crimson:'Crimson', forest:'Forest', arctic:'Arctic',
+  sunset:'Sunset', synthwave:'Synthwave', ember:'Ember', cyber:'Cyber', sakura:'Sakura', light:'Light', paper:'Paper', frost:'Frost' };
+const THEME_GROUPS = [['Dark', ['vault', 'dark', 'midnight', 'twilight', 'groove', 'ocean', 'crimson', 'forest', 'arctic']],
+  ['Bold', ['sunset', 'synthwave', 'ember', 'cyber', 'sakura']], ['Light', ['light', 'paper', 'frost']]];
 function renderThemeGrid() {
   const grid = $('themeGrid'); grid.textContent = '';
   const cur = document.documentElement.dataset.theme;
-  for (const [t, name] of Object.entries(THEME_NAMES)) {
-    const c = document.createElement('button'); c.className = 'tcard' + (t === cur ? ' on' : ''); c.dataset.theme = t;
-    c.innerHTML = `<div class="tmini"><div class="r"><i></i><i></i><i></i></div><div class="m"><i class="a"></i><i></i><i class="b"></i><i></i></div><div class="c"><i></i></div></div><div class="tn"><span></span></div>`;
-    c.querySelector('.tn span').textContent = name + (t === 'vault' ? ' (default)' : '');
-    if (t === cur) { const em = document.createElement('em'); em.textContent = 'Active'; c.querySelector('.tn').append(em); }
-    c.onclick = () => { setAppTheme(t); renderThemeGrid(); setTimeout(drawChart, 50); };
-    grid.append(c);
+  for (const [group, keys] of THEME_GROUPS) {
+    const h = document.createElement('div'); h.className = 'tgroup'; h.textContent = group; grid.append(h);
+    for (const t of keys) {
+      const c = document.createElement('button'); c.className = 'tcard' + (t === cur ? ' on' : ''); c.dataset.theme = t;
+      c.innerHTML = `<div class="tmini"><div class="r"><i></i><i></i><i></i></div><div class="m"><i class="a"></i><i></i><i class="b"></i><i></i></div><div class="c"><i></i></div></div><div class="tn"><span></span></div>`;
+      c.querySelector('.tn span').textContent = THEME_NAMES[t] + (t === 'vault' ? ' (default)' : '');
+      if (t === cur) { const em = document.createElement('em'); em.textContent = 'Active'; c.querySelector('.tn').append(em); }
+      c.onclick = () => { setAppTheme(t); renderThemeGrid(); setTimeout(drawChart, 50); };
+      grid.append(c);
+    }
   }
   $('themeCount').textContent = Object.keys(THEME_NAMES).length + ' themes';
 }
@@ -1519,6 +1560,9 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.3.2', date: 'December 11, 2026', title: 'More themes', sub: '17 themes, sorted into Dark, Bold and Light.', items: [
+    ['◐', '8 new themes', 'Crimson, Forest, Arctic, Synthwave, Ember, Cyber, Sakura, plus Paper and Frost for light mode.'],
+    ['▦', 'Grouped gallery', 'Settings → Appearance now groups themes into Dark, Bold and Light.'] ] },
   { v: '1.3.1', date: 'December 11, 2026', title: 'Goals without a bar', sub: 'Five new goal styles that aren\'t bars.', items: [
     ['T', 'Text', 'Just the words: SUB GOAL: 100/150.'],
     ['◉', 'Ring, counter & thermometer', 'A filling circle, a big scoreboard number, or a tube that fills from the bottom.'],
