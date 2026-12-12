@@ -344,6 +344,15 @@ label { font-size:12px; letter-spacing:0; }
 .updpill { all:unset; cursor:pointer; padding:7px 12px; border-radius:8px; background:var(--gold); color:var(--ink); font:700 12.5px 'Inter', sans-serif; white-space:nowrap; box-shadow:0 0 0 0 color-mix(in srgb, var(--gold) 60%, transparent); animation: updglow 2.4s infinite; }
 .updpill[hidden] { display:none; }
 @keyframes updglow { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--gold) 55%, transparent); } 70% { box-shadow:0 0 0 10px transparent; } 100% { box-shadow:0 0 0 0 transparent; } }
+.updbar .ut { white-space:nowrap; }
+.updbar .prog { flex:1; height:8px; min-width:120px; border-radius:8px; background: color-mix(in srgb, var(--gold) 18%, var(--vault)); overflow:hidden; position:relative; }
+.updbar .prog i, .setprog i { display:block; height:100%; width:0; border-radius:8px; background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 70%, #000), var(--gold)); transition: width .4s ease;
+  background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.22) 0 8px, transparent 8px 16px), linear-gradient(90deg, color-mix(in srgb, var(--gold) 70%, #000), var(--gold)); background-size: 22px 22px, 100% 100%; animation: stripes .8s linear infinite; }
+.updbar .prog.done i { width:100% !important; animation-duration:.4s; }
+.updbar .pc { font:600 12.5px 'Chakra Petch', ui-monospace, monospace; min-width:38px; text-align:right; }
+@keyframes stripes { to { background-position: 22px 0, 0 0; } }
+.setprog { height:6px; border-radius:6px; background:var(--ghost); overflow:hidden; margin-top:6px; max-width:360px; }
+.updpill.dl { animation:none; background: linear-gradient(90deg, var(--gold) var(--p, 0%), color-mix(in srgb, var(--gold) 35%, var(--vault)) var(--p, 0%)); }
 .updbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 18px; background: color-mix(in srgb, var(--gold) 14%, var(--vault)); border-bottom:1px solid color-mix(in srgb, var(--gold) 35%, transparent); font-size:13px; }
 </style>
 </head>
@@ -722,7 +731,7 @@ label { font-size:12px; letter-spacing:0; }
           <div data-subpage="general" hidden>
             <h2>General</h2>
             <div class="setrow"><div><b>Patch notes</b><div class="note" style="margin:2px 0 0">See what changed in each version.</div></div><button class="ghost" id="openNotes">Open</button></div>
-            <div class="setrow"><div><b>Updates</b><div class="note" style="margin:2px 0 0" id="updStatus">VaultCast checks GitHub every time it opens.</div></div>
+            <div class="setrow"><div><b>Updates</b><div class="note" style="margin:2px 0 0" id="updStatus">VaultCast checks GitHub every time it opens.</div><div class="setprog" id="updSetProg" hidden><i></i></div></div>
               <div style="display:flex;gap:8px"><button class="ghost" id="updCheck">Check now</button><a class="btnlink" href="https://github.com/triggleman/vaultcast/releases/latest" target="_blank">Releases</a></div></div>
             <div class="setrow"><div><b>Your data folder</b><div class="note" style="margin:2px 0 0">Settings, logins and uploaded sounds stay on this computer.</div></div></div>
           </div>
@@ -1565,21 +1574,34 @@ function updStatusText(u) {
 }
 function showUpdate(u) {
   if ($('updStatus')) $('updStatus').textContent = updStatusText(u);
+  // progress bar under the Settings status while downloading
+  const sp = $('updSetProg');
+  if (sp) { const dl = u?.status === 'downloading' || u?.status === 'installing'; sp.hidden = !dl; sp.querySelector('i').style.width = (u?.downloading || 0) + '%'; }
+  // the gold top-bar button fills up as it downloads
+  const pill = $('updPill');
+  if (pill && (u?.status === 'downloading' || u?.status === 'installing')) {
+    pill.hidden = false; pill.classList.add('dl');
+    pill.style.setProperty('--p', (u.downloading || 0) + '%');
+    pill.textContent = u.status === 'installing' || u.downloading >= 100 ? 'Installing…' : `Updating ${u.downloading || 0}%`;
+  }
   if (!u?.ready && !u?.installing) { $('updBar')?.remove(); return; }
   let bar = $('updBar');
   if (!bar) {
     bar = document.createElement('div'); bar.id = 'updBar'; bar.className = 'updbar';
-    bar.innerHTML = '<span></span><button class="sm">Restart &amp; update now</button>';
+    bar.innerHTML = '<span class="ut"></span><div class="prog"><i></i></div><span class="pc"></span><button class="sm">Restart &amp; update now</button>';
     bar.querySelector('button').onclick = async () => { bar.querySelector('button').textContent = 'Restarting…'; await api('/api/app/install-update', {}); };
     document.querySelector('.topbar').after(bar);
   }
-  const txt = bar.querySelector('span'), btn = bar.querySelector('button');
+  const txt = bar.querySelector('.ut'), btn = bar.querySelector('button'), prog = bar.querySelector('.prog'), pc = bar.querySelector('.pc');
+  const pct = Math.max(0, Math.min(100, u.downloading || 0));
   if (u.installing) {
-    btn.hidden = true;
-    txt.textContent = u.downloading >= 100 ? `⟳ Installing VaultCast ${u.version}… it reopens by itself in a moment.`
-      : `⟳ Updating to VaultCast ${u.version || ''}… ${u.downloading || 0}%`;
+    btn.hidden = true; prog.hidden = false; pc.hidden = false;
+    prog.querySelector('i').style.width = pct + '%';
+    prog.classList.toggle('done', pct >= 100);
+    pc.textContent = pct >= 100 ? '' : pct + '%';
+    txt.textContent = pct >= 100 ? `⟳ Installing VaultCast ${u.version}… it reopens by itself in a moment.` : `⟳ Downloading VaultCast ${u.version || ''}`;
   } else {
-    btn.hidden = false;
+    btn.hidden = false; prog.hidden = true; pc.hidden = true;
     txt.textContent = `⟳ VaultCast ${u.version} is ready. It installs next time you open VaultCast.`;
   }
 }
@@ -1865,6 +1887,9 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.5.1', date: 'December 12, 2026', title: 'Update progress', sub: 'See your update download, start to finish.', items: [
+    ['▬', 'Loading bar', 'A progress bar across the top shows the update downloading, then installing.'],
+    ['⬆', 'Button fills up', 'The gold Update button fills as it downloads, and Settings → Updates shows the bar too.'] ] },
   { v: '1.5.0', date: 'December 12, 2026', title: 'Your widgets, your way', sub: 'Pick what shows, and bring your commands from other bots.', items: [
     ['★', 'Choose event kinds', 'Tick which events show in the list (follows, subs, gifts, raids, tips…), on the dashboard and in OBS.'],
     ['👁', 'Viewer platforms & order', 'Pick which platforms show viewers and drag them into any order. OBS updates live.'],
@@ -1959,7 +1984,7 @@ async function checkLatest(force) {
 }
 async function updateNow() {
   const r = await api('/api/app/check-update', {});
-  if (r.ok) { $('updPill').textContent = 'Updating…'; banner('⟳ Updating VaultCast… it will reopen by itself when it\'s done.'); return; }
+  if (r.ok) { $('updPill').classList.add('dl'); $('updPill').textContent = 'Updating 0%'; return; }
   // Not the installed desktop app (browser tab, npm start or Mac): send them to the download
   window.open(latestInfo?.url || 'https://github.com/triggleman/vaultcast/releases/latest', '_blank');
 }
