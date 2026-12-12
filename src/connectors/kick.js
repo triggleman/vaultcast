@@ -27,12 +27,40 @@ async function lookupChatroomId(channel) {
   return { chatroomId: data?.chatroom?.id, channelId: data?.id };
 }
 
-// Pusher clusters to try if Kick moves its chat (error 4001 = "app key not in this cluster")
-const CLUSTERS = ['us2', 'mt1', 'us3', 'eu', 'ap1', 'ap2', 'ap3', 'ap4', 'sa1'];
+// Kick rotates its Pusher key now and then (Oct 2026: 32cbd69e… was retired). When Pusher refuses the
+// key (error 4000-4099), ask Kick for the current one, the same way kick.com's own chat does.
+const RETIRED_KEYS = new Set(['32cbd69e4b950bf97679', 'eb1d5f283081a78b932c']);
+const CURRENT_KEY = { key: '34bf7a0ff419a2a775b9', cluster: 'us2' };
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+
+function findPusher(obj, depth = 0) {
+  if (!obj || typeof obj !== 'object' || depth > 6) return null;
+  const key = obj.app_key || obj.appKey || obj.key, cluster = obj.cluster;
+  if (typeof key === 'string' && typeof cluster === 'string') return { key, cluster };
+  for (const v of Object.values(obj)) { const f = findPusher(v, depth + 1); if (f) return f; }
+  return null;
+}
+async function discoverPusher() {
+  const res = await fetch('https://web.kick.com/api/v1/realtime/connection', {
+    method: 'POST', signal: AbortSignal.timeout(8000),
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': UA, Origin: 'https://kick.com', Referer: 'https://kick.com/' },
+    body: JSON.stringify({ client: { id: 'vaultcast', type: 'web' }, capabilities: { accepted_providers: [{ provider: 'pusher' }] } })
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const found = findPusher(await res.json());
+  // these end up in the websocket address, so only accept plain values
+  if (!found || !/^[a-z0-9]{10,40}$/i.test(found.key) || !/^[a-z0-9-]{2,12}$/i.test(found.cluster)) throw new Error('no pusher key in reply');
+  return found;
+}
 
 export default function kick(hub, cfg) {
-  let cluster = cfg.pusherCluster || 'us2';
-  const tried = new Set();
+  let pusher = RETIRED_KEYS.has(cfg.pusherKey) || !cfg.pusherKey ? { ...CURRENT_KEY } : { key: cfg.pusherKey, cluster: cfg.pusherCluster || 'us2' };
+  let lastDiscover = 0;
+  const remember = () => {
+    if (pusher.key === cfg.pusherKey && pusher.cluster === cfg.pusherCluster) return;
+    cfg.pusherKey = pusher.key; cfg.pusherCluster = pusher.cluster;
+    hub.emit('config-learned', { platform: 'kick', pusherKey: pusher.key, pusherCluster: pusher.cluster });
+  };
   let ws = null;
   let stopped = false;
   let retry = null;
@@ -56,7 +84,7 @@ export default function kick(hub, cfg) {
       hub.emit('config-learned', { platform: 'kick', chatroomId: cfg.chatroomId });
     }
 
-    const url = `wss://ws-${cluster}.pusher.com/app/${cfg.pusherKey}?protocol=7&client=js&version=8.4.0&flash=false`;
+    const url = `wss://ws-${pusher.cluster}.pusher.com/app/${pusher.key}?protocol=7&client=js&version=8.4.0&flash=false`;
     // Look like the kick.com website (Kick's Pusher app may only accept its own origin)
     ws = new WebSocket(url, { headers: { Origin: 'https://kick.com', 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 VaultCast' } });
     let lastClose = '';
@@ -72,11 +100,8 @@ export default function kick(hub, cfg) {
           ws.send(JSON.stringify({ event: 'pusher:subscribe', data: { auth: '', channel: `chatrooms.${chatroomId}.v2` } }));
           break;
         case 'pusher_internal:subscription_succeeded':
-          backoff = 2; tried.clear();
-          if (cluster !== cfg.pusherCluster) {             // found Kick's new home: remember it
-            cfg.pusherCluster = cluster;
-            hub.emit('config-learned', { platform: 'kick', pusherCluster: cluster });
-          }
+          backoff = 2;
+          remember();
           hub.setStatus('kick', 'connected', `${cfg.channel} (room ${chatroomId})`);
           break;
         case 'pusher:ping':
@@ -126,16 +151,15 @@ export default function kick(hub, cfg) {
       ws = null;
       if (stopped) return;
       const why = lastClose || [code, reason?.toString()].filter(Boolean).join(' ');
-      // Wrong cluster: hop straight to the next one instead of waiting
-      if (/^4001\b/.test(why) || code === 4001) {
-        tried.add(cluster);
-        const next = CLUSTERS.find(c => !tried.has(c));
-        if (next) {
-          console.log(`[kick] not on cluster ${cluster}, trying ${next}`);
-          hub.setStatus('kick', 'connecting', `finding Kick's chat server (trying ${next})…`);
-          cluster = next; retry = setTimeout(connect, 300); return;
-        }
-        tried.clear();
+      // Key refused (Kick rotated it): ask Kick for the current one, at most once a minute
+      if (/^40\d\d\b/.test(why) && Date.now() - lastDiscover > 60_000) {
+        lastDiscover = Date.now();
+        hub.setStatus('kick', 'connecting', 'Kick changed its chat key, getting the new one…');
+        discoverPusher()
+          .then(p => { console.log(`[kick] new chat key ${p.key} (${p.cluster})`); pusher = p; })
+          .catch(e => { console.log(`[kick] couldn't get the new key (${e.message}), using the built-in one`); if (pusher.key !== CURRENT_KEY.key) pusher = { ...CURRENT_KEY }; })
+          .finally(() => { if (!stopped) retry = setTimeout(connect, 500); });
+        return;
       }
       console.log(`[kick] connection closed${why ? ' (' + why + ')' : ''}`);
       hub.setStatus('kick', 'connecting', `reconnecting in ${backoff}s${why ? ' · last close: ' + why : ''}`);

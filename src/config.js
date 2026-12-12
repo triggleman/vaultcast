@@ -31,7 +31,7 @@ export const DEFAULT_CONFIG = {
       enabled: true,
       channel: '',
       chatroomId: '',
-      pusherKey: '32cbd69e4b950bf97679',
+      pusherKey: '34bf7a0ff419a2a775b9',
       pusherCluster: 'us2'
     },
     tiktok: { enabled: true, username: '', retrySeconds: 60, showLikes: false, apiKey: '' },
