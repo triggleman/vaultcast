@@ -665,6 +665,8 @@ label { font-size:12px; letter-spacing:0; }
           <div class="url" style="margin-top:12px"><input type="text" id="u-np" readonly><button class="ghost" data-copy="u-np">Copy</button></div>
           <label>Style</label>
           <div class="stylechips" id="npStyles"></div>
+          <label>Time bar</label>
+          <div class="stylechips" id="npBars"></div>
           <div class="goalprev" style="height:130px"><iframe id="npPreview" title="Now playing preview"></iframe></div>
           <div class="row" style="margin-top:10px">
             <label style="margin:0">Color</label><div class="colorrow"><input type="color" id="npColor" value="#1DB954"><button class="ghost sm" id="npColorReset">Default</button></div>
@@ -1916,17 +1918,19 @@ $('impFetch').onclick = async () => {
 };
 
 // ── Now playing (Spotify) ──
-let npStyle = 'card', npColor = '', spInfo = null;
+let npStyle = 'card', npColor = '', npBar = 'glow', spInfo = null;
 function npURL(preview) {
   const p = new URLSearchParams();
   if (preview) p.set('demo', 1);
   if (npStyle !== 'card' || preview) p.set('style', npStyle);
   if (npColor) p.set('color', npColor);
+  if (npBar !== 'glow') p.set('bar', npBar);
   if (!$('npArt').checked) p.set('art', '0');
   if ($('npPaused').checked) p.set('paused', 'show');
   return (preview ? '' : location.origin) + '/widgets/nowplaying.html' + (p.toString() ? '?' + p : '');
 }
 function refreshNp() { $('u-np').value = npURL(false); $('npPreview').src = npURL(true); }
+function renderNpBars() { chips('npBars', { glow: 'Glow', shine: 'Shine', flow: 'Flow', pulse: 'Pulse', plain: 'Plain' }, npBar, k => { npBar = k; renderNpBars(); refreshNp(); }); }
 function renderNpStyles() { chips('npStyles', { card: 'Card', pill: 'Pill', text: 'Text', vinyl: 'Vinyl', minimal: 'Minimal' }, npStyle, k => { npStyle = k; renderNpStyles(); refreshNp(); }); }
 $('npColor').addEventListener('change', () => { npColor = $('npColor').value; refreshNp(); });
 $('npColorReset').onclick = () => { npColor = ''; $('npColor').value = '#1DB954'; refreshNp(); };
@@ -1947,7 +1951,7 @@ function showNowPlaying(s) {
   t.append(b, a, src); box.append(t);
 }
 async function loadSpotify() { spInfo = await api('/api/spotify'); showNowPlaying(spInfo.current); }
-renderNpStyles(); refreshNp(); loadSpotify();
+renderNpStyles(); renderNpBars(); refreshNp(); loadSpotify();
 
 // Quick actions
 const QUICK = [
@@ -1967,6 +1971,9 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.6.4', date: 'December 12, 2026', title: 'Animated time bar', sub: 'The Now playing bar fills smoothly and can animate.', items: [
+    ['▬', 'Smooth fill', 'The time bar glides instead of jumping once a second.'],
+    ['✦', '5 bar styles', 'Glow (a glowing dot), Shine, Flow, Pulse or Plain. They freeze when you pause.'] ] },
   { v: '1.6.3', date: 'December 12, 2026', title: 'Simpler Spotify', sub: 'Now playing needs no account at all.', items: [
     ['♪', 'No Spotify login', 'The Spotify account section is gone. Now playing just reads the Spotify app on your PC: song, cover and time bar.'] ] },
   { v: '1.6.2', date: 'December 12, 2026', title: 'Spotify time bar', sub: 'The progress bar now works without logging in to Spotify.', items: [
