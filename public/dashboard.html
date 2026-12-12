@@ -302,6 +302,9 @@ label { font-size:12px; letter-spacing:0; }
 .goalprev iframe { width:100%; height:100%; border:0; }
 .colorrow { display:flex; gap:8px; align-items:center; } .colorrow input[type=color] { width:46px; height:36px; padding:2px; border:1px solid var(--line); border-radius:8px; background:var(--input); cursor:pointer; }
 .dashmenu { position:relative; }
+.npnow { display:flex; align-items:center; gap:12px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); font-size:13px; color:var(--dim); }
+.npnow img { width:46px; height:46px; border-radius:6px; object-fit:cover; } .npnow b { display:block; color:var(--bone); font-size:14px; } .npnow .src { font-size:11px; color:var(--dim); }
+.spsteps { margin:8px 0; padding-left:18px; color:var(--dim); font-size:13px; } .spsteps li { margin:5px 0; } .spsteps b { color:var(--bone); }
 .evlist { margin-top:12px; max-height:260px; overflow:auto; border:1px solid var(--line); border-radius:10px; }
 .evlist div { display:flex; gap:8px; align-items:center; padding:7px 10px; border-bottom:1px solid var(--line2); font-size:13px; }
 .evlist img { width:15px; height:15px; object-fit:contain; } .evlist b { flex:none; } .evlist span { color:var(--gold); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .evlist small { color:var(--dim); flex:none; }
@@ -566,7 +569,7 @@ label { font-size:12px; letter-spacing:0; }
   </section>
 
   <section class="page" data-page="widgets" hidden>
-    <div class="phead"><h1>Widgets</h1><span>Goal, pinned message, event list and viewer count.</span></div>
+    <div class="phead"><h1>Widgets</h1><span>Goal, pinned message, events, viewers and now playing.</span></div>
     <div class="pbody">
       <div class="cols">
         <div><div class="card">
@@ -652,6 +655,26 @@ label { font-size:12px; letter-spacing:0; }
           <label class="toggle" style="margin-top:10px"><input type="checkbox" id="vwOff"> Also show platforms that aren't live</label>
           <div class="vwnow" id="vwNow"></div>
           <p class="note">Twitch and Kick only share viewer numbers with your logged-in account (Connections). YouTube, TikTok and Rumble work without logging in.</p>
+        </div></div>
+      </div>
+      <div class="cols">
+        <div><div class="card">
+          <h2>Now playing <small>the song you're playing on Spotify · OBS size 520 × 110</small></h2>
+          <div class="npnow" id="npNow">Checking Spotify…</div>
+          <div class="url" style="margin-top:12px"><input type="text" id="u-np" readonly><button class="ghost" data-copy="u-np">Copy</button></div>
+          <label>Style</label>
+          <div class="stylechips" id="npStyles"></div>
+          <div class="goalprev" style="height:130px"><iframe id="npPreview" title="Now playing preview"></iframe></div>
+          <div class="row" style="margin-top:10px">
+            <label style="margin:0">Color</label><div class="colorrow"><input type="color" id="npColor" value="#1DB954"><button class="ghost sm" id="npColorReset">Default</button></div>
+            <label class="toggle"><input type="checkbox" id="npArt" checked> Album art</label>
+            <label class="toggle"><input type="checkbox" id="npPaused"> Keep showing when paused</label>
+          </div>
+        </div></div>
+        <div><div class="card">
+          <h2>Spotify account <small>optional</small></h2>
+          <p class="note" style="margin-top:0">It already works without logging in: VaultCast reads the Spotify app on this computer (just keep Spotify open). Logging in adds an exact progress bar and works with Spotify on your phone or another device too.</p>
+          <div id="spAcct"></div>
         </div></div>
       </div>
     </div>
@@ -1343,6 +1366,8 @@ function live() {
     if (type === 'message') onHomeMessage(payload);
     if (type === 'addon:events:state') showEvents(payload);
     if (type === 'viewers') showViewers(payload);
+    if (type === 'nowplaying') showNowPlaying(payload);
+    if (type === 'nowplaying:account') loadSpotify();
     if (type === 'app:update') showUpdate(payload);
     if (type === 'status' || type === 'alerts:outputs') setTimeout(renderHome, 0);
     if (type === 'alerts:outputs') alertOutputs = payload.count || 0;
@@ -1894,6 +1919,70 @@ $('impFetch').onclick = async () => {
   if (!r.ok) { $('impResult').innerHTML = ''; const p = document.createElement('p'); p.className = 'note'; p.style.color = 'var(--bad)'; p.textContent = r.error; $('impResult').append(p); return; }
   showImport(r.commands);
 };
+
+// ── Now playing (Spotify) ──
+let npStyle = 'card', npColor = '', spInfo = null;
+function npURL(preview) {
+  const p = new URLSearchParams();
+  if (preview) p.set('demo', 1);
+  if (npStyle !== 'card' || preview) p.set('style', npStyle);
+  if (npColor) p.set('color', npColor);
+  if (!$('npArt').checked) p.set('art', '0');
+  if ($('npPaused').checked) p.set('paused', 'show');
+  return (preview ? '' : location.origin) + '/widgets/nowplaying.html' + (p.toString() ? '?' + p : '');
+}
+function refreshNp() { $('u-np').value = npURL(false); $('npPreview').src = npURL(true); }
+function renderNpStyles() { chips('npStyles', { card: 'Card', pill: 'Pill', text: 'Text', vinyl: 'Vinyl', minimal: 'Minimal' }, npStyle, k => { npStyle = k; renderNpStyles(); refreshNp(); }); }
+$('npColor').addEventListener('change', () => { npColor = $('npColor').value; refreshNp(); });
+$('npColorReset').onclick = () => { npColor = ''; $('npColor').value = '#1DB954'; refreshNp(); };
+$('npArt').onchange = refreshNp; $('npPaused').onchange = refreshNp;
+function showNowPlaying(s) {
+  const box = $('npNow'); box.textContent = '';
+  if (!s?.title) {
+    box.textContent = spInfo?.connected ? 'Nothing playing on your Spotify right now.'
+      : spInfo?.platform === 'win32' || spInfo?.platform === 'darwin' ? 'Nothing playing. Open the Spotify app on this computer and play a song.'
+      : 'Log in with Spotify (right) to show your song.';
+    return;
+  }
+  if (s.art) { const i = document.createElement('img'); i.src = s.art; i.alt = ''; box.append(i); }
+  const t = document.createElement('div'); const b = document.createElement('b'); b.textContent = (s.playing ? '♪ ' : '⏸ ') + s.title;
+  const a = document.createElement('div'); a.textContent = s.artist || '';
+  const src = document.createElement('div'); src.className = 'src'; src.textContent = s.source === 'spotify' ? 'from your Spotify account' : 'from the Spotify app on this PC';
+  t.append(b, a, src); box.append(t);
+}
+async function loadSpotify() {
+  spInfo = await api('/api/spotify');
+  showNowPlaying(spInfo.current);
+  const box = $('spAcct'); box.textContent = '';
+  if (spInfo.connected) {
+    const row = document.createElement('div'); row.className = 'row'; row.style.marginTop = '0';
+    const s = document.createElement('span'); s.innerHTML = '<span style="color:var(--ok)">● Logged in</span> as '; const n = document.createElement('b'); n.textContent = spInfo.name; s.append(n);
+    const out = document.createElement('button'); out.className = 'ghost sm'; out.textContent = 'Log out';
+    out.onclick = async () => { await api('/api/spotify/logout', {}); loadSpotify(); };
+    row.append(s, out); box.append(row); return;
+  }
+  const steps = document.createElement('ol'); steps.className = 'spsteps';
+  steps.innerHTML = `<li>Open the <a target="_blank" href="https://developer.spotify.com/dashboard" style="color:var(--gold)">Spotify developer dashboard</a> and click <b>Create app</b>.</li>
+    <li>Any name and description. Under <b>Redirect URIs</b> add the link below. Tick <b>Web API</b>, agree, and <b>Save</b>.</li>
+    <li>Open the app's <b>Settings</b> and copy the <b>Client ID</b> (no secret needed).</li>`;
+  const rl = document.createElement('label'); rl.textContent = 'Redirect URI (click to copy)';
+  const code = document.createElement('code'); code.className = 'copy'; code.textContent = spInfo.redirectUri;
+  code.onclick = () => { navigator.clipboard.writeText(spInfo.redirectUri); code.textContent = 'Copied ✓'; setTimeout(() => code.textContent = spInfo.redirectUri, 1200); };
+  const il = document.createElement('label'); il.textContent = 'Client ID';
+  const inp = document.createElement('input'); inp.type = 'text'; inp.value = spInfo.clientId; inp.placeholder = 'Paste your Spotify Client ID';
+  const row = document.createElement('div'); row.className = 'row';
+  const go = document.createElement('button'); go.textContent = 'Save & log in with Spotify';
+  go.onclick = async () => {
+    if (!inp.value.trim()) { inp.focus(); return; }
+    await api('/api/spotify/client', { clientId: inp.value.trim() });
+    window.open('/spotify/login', isDesktopApp ? undefined : 'vaultcast-spotify', isDesktopApp ? undefined : 'popup,width=520,height=760');
+  };
+  const note = document.createElement('p'); note.className = 'note'; note.textContent = 'Spotify only lets each developer app log in up to 25 people you approve, so this is for your own Spotify. Your viewers never need it.';
+  row.append(go); box.append(steps, rl, code, il, inp, row, note);
+}
+renderNpStyles(); refreshNp(); loadSpotify();
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data?.vaultcast === 'login' && /spotify/i.test(e.data.platform)) loadSpotify(); });
+
 // Quick actions
 const QUICK = [
   ['✦', 'Test alert', () => testAlert()],
@@ -1912,6 +2001,10 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.6.0', date: 'December 12, 2026', title: 'Spotify now playing', sub: 'Show the song you\'re listening to on stream.', items: [
+    ['♪', 'Now playing widget', 'Song, artist and album art in 5 looks: Card, Pill, Text, Vinyl and Minimal, with your own color.'],
+    ['⚡', 'No login needed', 'Just keep the Spotify app open on this PC. It hides itself when you pause or an ad plays.'],
+    ['⟳', 'Optional Spotify login', 'Log in for an exact progress bar, and to show songs playing on your phone or another device.'] ] },
   { v: '1.5.3', date: 'December 12, 2026', title: 'Latest event looks', sub: 'Seven looks for your Latest follower / sub / tip boxes.', items: [
     ['◐', '7 looks', 'Card, Text, Pill, Neon, Minimal, Gold and Centered, each with your own color.'],
     ['⧉', 'Mix and match', 'Each Latest link remembers its own look, so every box on your scene can be different.'] ] },

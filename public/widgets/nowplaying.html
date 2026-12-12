@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Now playing</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<!-- The song you're playing on Spotify.
+     Options: ?style=card|pill|text|vinyl|minimal  ?color=%231DB954  ?paused=show (keep showing when paused)  ?art=0  ?scale=1.2  ?demo=1 -->
+<style>
+  :root { --accent: #1DB954; }
+  #np { position: absolute; left: calc(8px * var(--scale)); top: calc(8px * var(--scale)); right: calc(8px * var(--scale)); opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
+  #np.on { opacity: 1; transform: none; }
+  #np.swap .info { animation: swap .6s ease both; }
+  @keyframes swap { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+  .w { display: inline-flex; align-items: center; gap: calc(14px * var(--scale)); max-width: 100%; }
+  .art { width: calc(72px * var(--scale)); height: calc(72px * var(--scale)); border-radius: calc(8px * var(--scale)); object-fit: cover; flex: none; background: #222 center/60% no-repeat; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+  .info { min-width: 0; }
+  .lbl { display: flex; align-items: center; gap: 6px; font: 700 calc(11px * var(--scale)) 'Chakra Petch', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+  .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: calc(11px * var(--scale)); }
+  .eq i { width: calc(3px * var(--scale)); background: var(--accent); border-radius: 1px; animation: eq .9s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; }
+  .paused .eq i { animation: none; height: 30%; }
+  @keyframes eq { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+  .t { font: 800 calc(22px * var(--scale))/1.15 system-ui, sans-serif; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .a { font-size: calc(16px * var(--scale)); color: rgba(255,255,255,.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { height: calc(4px * var(--scale)); background: rgba(255,255,255,.18); border-radius: 4px; margin-top: calc(8px * var(--scale)); overflow: hidden; width: calc(280px * var(--scale)); max-width: 100%; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width 1s linear; }
+  .times { display: flex; justify-content: space-between; font: 600 calc(11px * var(--scale)) 'Chakra Petch', monospace; color: rgba(255,255,255,.6); margin-top: 3px; width: calc(280px * var(--scale)); max-width: 100%; }
+  .noprog .bar, .noprog .times { display: none; }
+  .noart .art { display: none; }
+
+  /* card */
+  .s-card .w { background: rgba(12,12,15,.86); border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: calc(10px * var(--scale)) calc(18px * var(--scale)) calc(10px * var(--scale)) calc(10px * var(--scale)); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  /* pill */
+  .s-pill .w { background: rgba(12,12,15,.88); border: 2px solid var(--accent); border-radius: 999px; padding: calc(5px * var(--scale)) calc(22px * var(--scale)) calc(5px * var(--scale)) calc(5px * var(--scale)); gap: calc(10px * var(--scale)); }
+  .s-pill .art { width: calc(42px * var(--scale)); height: calc(42px * var(--scale)); border-radius: 50%; }
+  .s-pill .lbl, .s-pill .bar, .s-pill .times { display: none; }
+  .s-pill .info { display: flex; align-items: baseline; gap: 8px; }
+  .s-pill .t { font-size: calc(18px * var(--scale)); } .s-pill .a { font-size: calc(15px * var(--scale)); } .s-pill .a::before { content: '· '; }
+  /* text */
+  .s-text .art, .s-text .bar, .s-text .times, .s-text .lbl { display: none; }
+  .s-text .info { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .s-text .info::before { content: '♪'; color: var(--accent); font-size: calc(24px * var(--scale)); text-shadow: 0 2px 4px #000; }
+  .s-text .t, .s-text .a { text-shadow: 0 2px 4px #000, 0 0 10px rgba(0,0,0,.8); }
+  .s-text .t { font-size: calc(24px * var(--scale)); } .s-text .a { font-size: calc(20px * var(--scale)); color: rgba(255,255,255,.85); } .s-text .a::before { content: '— '; }
+  /* vinyl */
+  .s-vinyl .art { width: calc(96px * var(--scale)); height: calc(96px * var(--scale)); border-radius: 50%; animation: spin 5s linear infinite;
+    -webkit-mask: radial-gradient(circle, transparent 9%, #000 10%); mask: radial-gradient(circle, transparent 9%, #000 10%); box-shadow: 0 0 0 calc(4px * var(--scale)) #111, 0 6px 18px rgba(0,0,0,.6); }
+  .s-vinyl.paused .art { animation-play-state: paused; }
+  .s-vinyl .w { background: linear-gradient(90deg, rgba(12,12,15,.9), rgba(12,12,15,.65)); border-radius: 999px 16px 16px 999px; padding: calc(8px * var(--scale)) calc(20px * var(--scale)) calc(8px * var(--scale)) calc(8px * var(--scale)); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* minimal */
+  .s-minimal .art { width: calc(48px * var(--scale)); height: calc(48px * var(--scale)); border-radius: 6px; }
+  .s-minimal .lbl, .s-minimal .times { display: none; }
+  .s-minimal .t { font-size: calc(18px * var(--scale)); text-shadow: 0 2px 5px #000; } .s-minimal .a { font-size: calc(14px * var(--scale)); text-shadow: 0 1px 4px #000; }
+  .s-minimal .bar { height: calc(3px * var(--scale)); margin-top: calc(5px * var(--scale)); width: calc(220px * var(--scale)); }
+</style>
+</head>
+<body>
+<div id="np"><div class="w">
+  <img class="art" alt="">
+  <div class="info">
+    <div class="lbl"><span class="eq"><i></i><i></i><i></i></span><span class="lt">Now playing</span></div>
+    <div class="t"></div><div class="a"></div>
+    <div class="bar"><i></i></div><div class="times"><span class="c"></span><span class="d"></span></div>
+  </div>
+</div></div>
+<script type="module">
+import { connect, q } from '/widgets/common.js';
+const np = document.getElementById('np');
+const STY = ['card', 'pill', 'text', 'vinyl', 'minimal'];
+const style = STY.includes(q.get('style')) ? q.get('style') : 'card';
+if (/^#[0-9a-f]{3,8}$/i.test(q.get('color') || '')) document.documentElement.style.setProperty('--accent', q.get('color'));
+const keepPaused = q.get('paused') === 'show';
+const noArt = q.get('art') === '0';
+let cur = null, key = '';
+const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+function show(s) {
+  cur = s;
+  const visible = s && s.title && (s.playing || keepPaused);
+  np.className = (visible ? 'on ' : '') + 's-' + style + (s && !s.playing ? ' paused' : '') + (noArt || !s?.art ? ' noart' : '') + (s?.durationMs ? '' : ' noprog');
+  if (!s?.title) { key = ''; return; }
+  const k = s.title + '|' + s.artist;
+  if (k !== key && key) { np.classList.add('swap'); setTimeout(() => np.classList.remove('swap'), 700); }
+  key = k;
+  np.querySelector('.t').textContent = s.title;
+  np.querySelector('.a').textContent = s.artist || '';
+  np.querySelector('.lt').textContent = s.playing ? 'Now playing' : 'Paused';
+  const img = np.querySelector('.art'); if (s.art && img.src !== s.art) img.src = s.art;
+  tickBar();
+}
+function tickBar() {
+  if (!cur?.durationMs) return;
+  const p = Math.min(cur.durationMs, (cur.progressMs || 0) + (cur.playing ? Date.now() - (cur.at || Date.now()) : 0));
+  np.querySelector('.bar i').style.width = (p / cur.durationMs * 100) + '%';
+  np.querySelector('.c').textContent = fmt(p); np.querySelector('.d').textContent = fmt(cur.durationMs);
+}
+setInterval(tickBar, 1000);
+
+if (q.get('demo') === '1') {
+  const songs = [
+    { title: 'Midnight Drive', artist: 'Neon Harbor', durationMs: 214000 },
+    { title: 'Gold Rush (VIP Mix)', artist: 'Vault Echo', durationMs: 189000 }];
+  let i = 0;
+  const art = (h1, h2) => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${h1}"/><stop offset="1" stop-color="${h2}"/></linearGradient></defs><rect width="10" height="10" fill="url(#g)"/><circle cx="5" cy="5" r="2" fill="none" stroke="#fff8" stroke-width=".5"/></svg>`);
+  const next = () => { const s = songs[i++ % songs.length]; show({ ...s, playing: true, progressMs: 42000, at: Date.now(), art: art(i % 2 ? '#1DB954' : '#F7C948', '#111') }); };
+  next(); setInterval(next, 6000);
+} else connect((type, payload) => { if (type === 'nowplaying') show(payload); });
+</script>
+</body>
+</html>

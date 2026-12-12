@@ -1,0 +1,133 @@
+// "Now playing" for the Spotify widget.
+//   1. Spotify account (optional): exact song, album art and progress, through Spotify's API (log in once).
+//   2. No login: reads the Spotify app on this computer.
+//        Windows: the Spotify window title ("Artist - Song"), album art from Apple's free music search.
+//        Mac:     Spotify's own AppleScript (song, art, progress).
+import { spawn, execFile } from 'node:child_process';
+import crypto from 'node:crypto';
+
+const b64url = b => Buffer.from(b).toString('base64url');
+const IDLE_TITLES = /^(spotify( free| premium)?|advertisement|spotify\s*-\s*web player)$/i;
+
+export class NowPlaying {
+  constructor({ hub, store, userId, config, baseUrl }) {
+    Object.assign(this, { hub, store, userId, config, baseUrl });
+    this.current = null; this.pending = new Map(); this.artCache = new Map(); this.local = null;
+  }
+
+  // ── Spotify account (Authorization Code + PKCE: no secret needed) ──
+  clientId() { return (process.env.VAULTCAST_SPOTIFY_ID || this.config.spotify?.clientId || '').trim(); }
+  redirectUri() { const port = new URL(this.baseUrl).port || 80; return `http://127.0.0.1:${port}/spotify/callback`; }   // Spotify requires 127.0.0.1, not "localhost"
+  loginUrl() {
+    if (!this.clientId()) throw new Error('Add your Spotify Client ID first (Widgets → Now playing → Log in with Spotify).');
+    const state = b64url(crypto.randomBytes(18)), verifier = b64url(crypto.randomBytes(48));
+    this.pending.set(state, { verifier, at: Date.now() });
+    const q = new URLSearchParams({ client_id: this.clientId(), response_type: 'code', redirect_uri: this.redirectUri(), state,
+      scope: 'user-read-currently-playing user-read-playback-state', code_challenge_method: 'S256',
+      code_challenge: b64url(crypto.createHash('sha256').update(verifier).digest()) });
+    return 'https://accounts.spotify.com/authorize?' + q;
+  }
+  async token(params) {
+    const res = await fetch('https://accounts.spotify.com/api/token', { method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: this.clientId(), ...params }) });
+    const t = await res.json().catch(() => ({}));
+    if (!res.ok || !t.access_token) throw new Error(t.error_description || t.error || `Spotify HTTP ${res.status}`);
+    return t;
+  }
+  async finishLogin({ code, state, error }) {
+    if (error) throw new Error(error === 'access_denied' ? 'You cancelled the Spotify login.' : error);
+    const p = this.pending.get(state); this.pending.delete(state);
+    if (!p) throw new Error('Login expired. Try again.');
+    const t = await this.token({ grant_type: 'authorization_code', code, redirect_uri: this.redirectUri(), code_verifier: p.verifier });
+    const me = await fetch('https://api.spotify.com/v1/me', { headers: { Authorization: `Bearer ${t.access_token}` } }).then(r => r.json()).catch(() => ({}));
+    const acc = { accessToken: t.access_token, refreshToken: t.refresh_token, expiresAt: Date.now() + t.expires_in * 1000, name: me.display_name || me.id || 'Spotify' };
+    await this.store.set(this.userId, 'spotify', acc);
+    this.hub.broadcast('nowplaying:account', { connected: true, name: acc.name });
+    return acc;
+  }
+  async account() { return this.store.get(this.userId, 'spotify'); }
+  async logout() { await this.store.remove(this.userId, 'spotify'); this.hub.broadcast('nowplaying:account', { connected: false }); }
+  async apiToken() {
+    const acc = await this.account(); if (!acc) return null;
+    if (acc.expiresAt - Date.now() < 60_000) {
+      const t = await this.token({ grant_type: 'refresh_token', refresh_token: acc.refreshToken });
+      acc.accessToken = t.access_token; if (t.refresh_token) acc.refreshToken = t.refresh_token; acc.expiresAt = Date.now() + t.expires_in * 1000;
+      await this.store.set(this.userId, 'spotify', acc);
+    }
+    return acc.accessToken;
+  }
+  async fromApi() {
+    const token = await this.apiToken(); if (!token) return undefined;
+    const res = await fetch('https://api.spotify.com/v1/me/player/currently-playing?additional_types=episode', { headers: { Authorization: `Bearer ${token}` } });
+    if (res.status === 204) return null;
+    if (res.status === 401) throw new Error('Spotify login expired');
+    const d = await res.json(); const it = d.item; if (!it) return null;
+    return { source: 'spotify', playing: !!d.is_playing, title: it.name, artist: (it.artists || []).map(a => a.name).join(', ') || it.show?.name || '',
+      album: it.album?.name || '', art: (it.album?.images || it.images || [])[0]?.url || null, url: it.external_urls?.spotify || null,
+      progressMs: d.progress_ms ?? null, durationMs: it.duration_ms ?? null };
+  }
+
+  // ── No login: the Spotify app on this computer ──
+  startLocalReader() {
+    if (process.platform === 'win32') {
+      // One long-running PowerShell that prints Spotify's window title every 2 seconds (cheaper than starting one each time)
+      const script = `while ($true) { $t = (Get-Process Spotify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -ne '' } | Select-Object -First 1).MainWindowTitle; [Console]::Out.WriteLine("NP|" + $t); Start-Sleep -Seconds 2 }`;
+      try {
+        const ps = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], { windowsHide: true });
+        ps.stdout.setEncoding('utf8');
+        let buf = '';
+        ps.stdout.on('data', chunk => {
+          buf += chunk; const lines = buf.split(/\r?\n/); buf = lines.pop();
+          for (const l of lines) if (l.startsWith('NP|')) this.local = { title: l.slice(3).trim(), at: Date.now() };
+        });
+        ps.on('exit', () => setTimeout(() => this.startLocalReader(), 10_000));
+        this.ps = ps;
+      } catch {}
+    }
+  }
+  async fromLocal() {
+    if (process.platform === 'darwin') {
+      const script = 'if application "Spotify" is running then tell application "Spotify" to return (player state as string) & "␟" & name of current track & "␟" & artist of current track & "␟" & album of current track & "␟" & artwork url of current track & "␟" & (player position as string) & "␟" & (duration of current track as string) & "␟" & spotify url of current track';
+      const out = await new Promise(r => execFile('osascript', ['-e', script], { timeout: 4000 }, (e, so) => r(e ? '' : String(so).trim())));
+      if (!out) return null;
+      const [state, title, artist, album, art, pos, dur, uri] = out.split('␟');
+      if (!title) return null;
+      return { source: 'spotify-app', playing: state === 'playing', title, artist, album, art: art || null,
+        url: uri?.startsWith('spotify:track:') ? 'https://open.spotify.com/track/' + uri.split(':')[2] : null,
+        progressMs: Math.round(parseFloat(pos) * 1000) || null, durationMs: Number(dur) || null };
+    }
+    if (process.platform === 'win32') {
+      const t = this.local?.title;
+      if (!t || Date.now() - this.local.at > 10_000) return null;          // Spotify isn't open
+      if (IDLE_TITLES.test(t)) return this.current?.source === 'spotify-app' ? { ...this.current, playing: false } : null;   // paused
+      const i = t.indexOf(' - ');
+      const artist = i > 0 ? t.slice(0, i) : '', title = i > 0 ? t.slice(i + 3) : t;
+      return { source: 'spotify-app', playing: true, title, artist, album: '', art: await this.artFor(artist, title), url: null, progressMs: null, durationMs: null };
+    }
+    return null;
+  }
+  // Album art without a login: Apple's free music search
+  async artFor(artist, title) {
+    const key = (artist + ' - ' + title).toLowerCase();
+    if (this.artCache.has(key)) return this.artCache.get(key);
+    let art = null;
+    try {
+      const r = await fetch(`https://itunes.apple.com/search?entity=song&limit=1&term=${encodeURIComponent(artist + ' ' + title)}`, { signal: AbortSignal.timeout(5000) });
+      const d = await r.json(); art = d.results?.[0]?.artworkUrl100?.replace('100x100', '600x600') || null;
+    } catch {}
+    if (this.artCache.size > 300) this.artCache.clear();
+    this.artCache.set(key, art); return art;
+  }
+
+  async tick() {
+    let np;
+    try { np = await this.fromApi(); } catch (e) { np = undefined; }
+    if (np === undefined) { try { np = await this.fromLocal(); } catch { np = null; } }
+    const strip = o => o ? JSON.stringify({ ...o, progressMs: 0, at: 0 }) : 'null';
+    const same = strip(np) === strip(this.current);
+    const jumped = np && this.current && np.progressMs != null && Math.abs((np.progressMs || 0) - (this.current.progressMs || 0)) > 6000;
+    this.current = np ? { ...np, at: Date.now() } : null;
+    if (!same || jumped) this.hub.broadcast('nowplaying', this.current);
+  }
+  start() { this.startLocalReader(); this.tick(); this.timer = setInterval(() => this.tick(), 3000); }
+}

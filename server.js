@@ -10,6 +10,7 @@ import { AccountManager, PROVIDERS } from './src/accounts/index.js';
 import { Moderation } from './src/moderation.js';
 import { startViewerPolling } from './src/viewers.js';
 import { importCommands } from './src/importers.js';
+import { NowPlaying } from './src/nowplaying.js';
 import { FileStore } from './src/accounts/store.js';
 import twitch from './src/connectors/twitch.js';
 import youtube from './src/connectors/youtube.js';
@@ -220,6 +221,26 @@ app.post('/api/accounts/:platform/logout', async (req, res) => {
 });
 // Moderation: { action: delete|timeout|ban|unban, platform, messageId, userId, userName, userLogin, seconds, text }
 const moderation = new Moderation({ accounts, userId: USER, config, hub });
+// ── Spotify / now playing ──
+const nowPlaying = new NowPlaying({ hub, store: accounts.store, userId: USER, config, baseUrl: `http://localhost:${config.port}` });
+app.get('/api/spotify', async (req, res) => {
+  const acc = await nowPlaying.account();
+  res.json({ clientIdSet: !!nowPlaying.clientId(), clientId: config.spotify?.clientId || '', connected: !!acc, name: acc?.name || null,
+    redirectUri: nowPlaying.redirectUri(), platform: process.platform, current: nowPlaying.current });
+});
+app.post('/api/spotify/client', (req, res) => {
+  config.spotify = { ...(config.spotify || {}), clientId: String(req.body?.clientId || '').trim().slice(0, 64) };
+  saveConfig(config); res.json({ ok: true });
+});
+app.post('/api/spotify/logout', async (req, res) => { await nowPlaying.logout(); res.json({ ok: true }); });
+app.get('/spotify/login', (req, res) => {
+  try { res.redirect(nowPlaying.loginUrl()); }
+  catch (e) { loginResult(res, { ok: false, platform: 'Spotify', msg: e.message }); }
+});
+app.get('/spotify/callback', async (req, res) => {
+  try { const acc = await nowPlaying.finishLogin(req.query); loginResult(res, { ok: true, platform: 'Spotify', name: acc.name }); }
+  catch (e) { loginResult(res, { ok: false, platform: 'Spotify', msg: e.message }); }
+});
 app.post('/api/import-commands', async (req, res) => {
   try { res.json({ ok: true, commands: await importCommands(String(req.body?.source || ''), String(req.body?.channel || '')) }); }
   catch (e) { res.json({ ok: false, error: e.message }); }
@@ -348,6 +369,7 @@ wss.on('connection', ws => {
   send(ws, 'alerts:outputs', { count: alertOutputs() });
   send(ws, 'history', hub.history);
   send(ws, 'viewers', hub.viewers);
+  send(ws, 'nowplaying', nowPlaying.current);
   send(ws, 'status', hub.status);
   for (const [name, state] of Object.entries(hub.widgetState)) send(ws, `addon:${name}:state`, state);
 });
@@ -359,6 +381,7 @@ await addons.load();
 saveConfig(config);
 await startConnectors();
 startViewerPolling({ hub, accounts, userId: USER, config });
+nowPlaying.start();
 
 export const ready = new Promise((resolve, reject) => {
   server.on('error', e => {
