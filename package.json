@@ -1,7 +1,7 @@
 {
   "name": "vaultcast",
   "version": "1.3.4",
-  "description": "Multi-stream chat overlay for Twitch, YouTube, Kick and TikTok — Made by ToadFx",
+  "description": "Multi-stream chat overlay for Twitch, YouTube, Kick and TikTok \u2014 Made by ToadFx",
   "main": "electron/main.js",
   "scripts": {
     "start": "node server.js",
@@ -68,9 +68,10 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
+      "createDesktopShortcut": "always",
       "shortcutName": "VaultCast",
-      "artifactName": "VaultCast-Windows-Setup.exe"
+      "artifactName": "VaultCast-Windows-Setup.exe",
+      "createStartMenuShortcut": true
     },
     "mac": {
       "target": [
