@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import express from 'express';
 import { WebSocketServer } from 'ws';
 import { Hub } from './src/hub.js';
-import { loadConfig, saveConfig, ROOT, DATA_DIR, IS_APP } from './src/config.js';
+import { loadConfig, saveConfig, ROOT, DATA_DIR, IS_APP, BUILTIN_AUTH_SERVER } from './src/config.js';
 import { AddonManager } from './src/addons.js';
 import { AccountManager, PROVIDERS } from './src/accounts/index.js';
 import { FileStore } from './src/accounts/store.js';
@@ -19,7 +19,9 @@ const USER = 'local';   // single-user for now; the public app will use each sig
 
 const config = loadConfig();
 const hub = new Hub();
-const accounts = new AccountManager({ store: new FileStore(), config, baseUrl: `http://localhost:${config.port}` });
+const accounts = new AccountManager({ store: new FileStore(), config, baseUrl: `http://localhost:${config.port}`,
+  authServer: process.env.VAULTCAST_AUTH || config.authServer || BUILTIN_AUTH_SERVER });
+accounts.checkBroker(true);
 const addons = new AddonManager(hub, config);
 const running = {};
 
@@ -40,6 +42,9 @@ async function startConnector(name) {
     if (name === 'kick' && !effective.channel) effective.channel = acc.profile.channel || acc.profile.login;
     if (name === 'youtube' && !effective.handle && !effective.channelId) effective.channelId = acc.profile.channelId;
   }
+  const missing = { twitch: !effective.channel, kick: !effective.channel && !effective.chatroomId,
+    youtube: !effective.handle && !effective.channelId && !effective.liveId, tiktok: !effective.username }[name];
+  if (missing) return hub.setStatus(name, 'disabled', name === 'tiktok' ? 'type your TikTok username below' : 'log in above, or type your channel below');
   running[name] = CONNECTORS[name](hub, effective, { accounts, userId: USER });
   running[name].start().catch(e => hub.setStatus(name, 'error', e.message));
 }
@@ -73,7 +78,7 @@ app.get('/', (req, res) => res.redirect('/dashboard.html'));
 app.get('/api/state', async (req, res) => res.json({
   config: { ...config, apps: undefined },
   status: hub.status, stats: hub.stats,
-  accounts: await accounts.summary(USER),
+  accounts: (await accounts.checkBroker(), await accounts.summary(USER)),
   addons: addons.loaded.map(({ name, title, description, enabled, settings, error }) =>
     ({ name, title, description, enabled, settings, error }))
 }));
@@ -130,8 +135,8 @@ a{color:#F7C948}</style></head><body><div class="box"><img src="/icons/logo.png"
 <script>try{window.opener&&window.opener.postMessage(${payload},location.origin)}catch(e){}
 ${ok ? 'setTimeout(()=>{try{window.close()}catch(e){}},2500)' : ''}</script></body></html>`);
 }
-app.get('/auth/:platform/start', (req, res) => {
-  try { res.redirect(accounts.startLogin(USER, req.params.platform)); }
+app.get('/auth/:platform/start', async (req, res) => {
+  try { await accounts.checkBroker(); res.redirect(accounts.startLogin(USER, req.params.platform)); }
   catch (e) { loginResult(res, { ok: false, platform: req.params.platform, msg: e.message }); }
 });
 app.get('/auth/:platform/callback', async (req, res) => {
@@ -142,6 +147,35 @@ app.get('/auth/:platform/callback', async (req, res) => {
   } catch (e) {
     loginResult(res, { ok: false, platform, msg: e.message });
   }
+});
+// One-click login: VaultCast's login server sends you back here with the login in the #fragment
+// (the part of a link browsers never send to servers). This page reads it and hands it to VaultCast.
+app.get('/auth/:platform/receive', (req, res) => {
+  res.set('Cache-Control', 'no-store').type('html').send(`<!doctype html><meta charset="utf-8"><title>VaultCast</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0d;color:#a9a29a;font:16px system-ui">
+<p>Finishing login…</p>
+<script>
+const h = new URLSearchParams(location.hash.slice(1)); history.replaceState(null, '', location.pathname);
+const platform = location.pathname.split('/')[2];
+fetch(location.pathname, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ state: h.get('state'), data: h.get('data'), error: h.get('error') }) })
+  .then(r => r.json()).catch(() => ({ ok: false, msg: 'VaultCast is not running' }))
+  .then(r => location.replace('/auth/' + platform + '/result?' + new URLSearchParams(r.ok ? { ok: 1, name: r.name || '' } : { msg: r.msg || 'unknown error' })));
+</script>`);
+});
+app.post('/auth/:platform/receive', async (req, res) => {
+  const { platform } = req.params;
+  if (!PROVIDERS[platform]) return res.status(404).json({ ok: false, msg: 'unknown platform' });
+  try {
+    const acc = await accounts.finishBrokerLogin(platform, { state: req.body?.state, data: req.body?.data, error: req.body?.error });
+    res.json({ ok: true, name: acc.profile?.name || acc.profile?.login || '' });
+  } catch (e) { res.json({ ok: false, msg: e.message }); }
+});
+app.get('/auth/:platform/result', (req, res) => {
+  const { platform } = req.params;
+  if (!PROVIDERS[platform]) return res.status(404).end();
+  loginResult(res, { ok: req.query.ok === '1', platform, name: String(req.query.name || '').slice(0, 80), msg: String(req.query.msg || '').slice(0, 300) });
 });
 app.post('/api/accounts/:platform/key', async (req, res) => {
   try { await accounts.saveKey(USER, req.params.platform, req.body?.key || ''); res.json({ ok: true }); }

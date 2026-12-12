@@ -465,7 +465,8 @@ function accountRow(id, card) {
   btn.onclick = () => { if (a.appReady) startLogin(id); else { showSetup[id] = !showSetup[id]; renderPlatforms(); } };
   row.append(who, btn);
   if (a.appReady) {
-    const ch = document.createElement('button'); ch.className = 'lnk'; ch.textContent = 'app keys';
+    const ch = document.createElement('button'); ch.className = 'lnk'; ch.textContent = a.oneClick ? 'use my own app keys' : 'app keys';
+    ch.title = a.oneClick ? 'Optional. One-click login already works without this.' : 'Your developer app keys';
     ch.onclick = () => { showSetup[id] = !showSetup[id]; renderPlatforms(); };
     row.append(ch);
   } else sub.textContent = 'One-time setup first. Click Log in to see the steps.';
@@ -476,9 +477,11 @@ function setupPanel(id) {
   const a = state.accounts[id], cfg = SETUP[id];
   const box = document.createElement('div'); box.className = 'setup';
   const head = document.createElement('div');
-  head.innerHTML = `<b>One-time setup (about 2 minutes)</b>`;
+  head.innerHTML = a.oneClick ? `<b>Your own app keys (advanced)</b>` : `<b>One-time setup (about 2 minutes)</b>`;
   const why = document.createElement('div'); why.className = 'note'; why.style.margin = '4px 0 0';
-  why.textContent = `${PLATFORMS[id].label} only shows its login page to registered apps. Register a free one once, paste its keys here, and you're set.`;
+  why.textContent = a.oneClick
+    ? `Optional: one-click login already works. Only use this if you'd rather log in through your own ${PLATFORMS[id].label} developer app.`
+    : `VaultCast's one-click ${PLATFORMS[id].label} login isn't available right now, so you can use your own free developer app instead. Register one, paste its keys here, and you're set.`;
   const ol = document.createElement('ol');
   for (const st of cfg.steps) { const li = document.createElement('li'); li.innerHTML = st; ol.append(li); }   // static text only
   ol.querySelectorAll('a').forEach(l => l.href = cfg.link);

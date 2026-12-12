@@ -110,9 +110,13 @@ Click **Log in with Twitch / YouTube / Kick** and the platform's own authorize p
 | Rumble | Paste your Live Stream API URL | ✘ Rumble has no posting API |
 | TikTok | No official login exists | ✘ |
 
-### One-time setup: developer app keys
+### One-click login (VaultCast login server)
 
-Twitch, YouTube and Kick only show a login page to apps they know about. So each one needs a free "app" registered once. The first time you click **Log in**, the card opens a short step-by-step setup with links and the exact **Redirect URL** to paste in.
+Once the VaultCast login server is switched on (see [`auth-server/README.md`](auth-server/README.md)), **Log in** just works: click it, click **Authorize**, done. Nobody needs developer keys.
+
+### Using your own developer app keys (optional)
+
+If the login server is off for a platform, or you'd rather use your own app: Twitch, YouTube and Kick only show a login page to apps they know about, so each one needs a free "app" registered once. The first time you click **Log in**, the card opens a short step-by-step setup with links and the exact **Redirect URL** to paste in.
 
 - **Twitch**: dev.twitch.tv/console/apps → *Register Your Application*. Category: Chat Bot. Client type: Confidential. Add the redirect URL, then copy the Client ID and create a New Secret.
 - **YouTube**: console.cloud.google.com → create a project → enable **YouTube Data API v3** → *OAuth consent screen* (External, add yourself as a test user) → *Credentials → Create OAuth client ID → Web application* → add the redirect URL.

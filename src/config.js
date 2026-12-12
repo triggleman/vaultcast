@@ -11,8 +11,12 @@ export const IS_APP = !!process.env.VAULTCAST_DATA;
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
 
+// VaultCast's login server (see auth-server/). It lets people log in with one click and no developer keys.
+export const BUILTIN_AUTH_SERVER = 'https://vaultcast-auth.netlify.app';
+
 export const DEFAULT_CONFIG = {
   port: 3000,
+  authServer: '',           // blank = the built-in VaultCast login server. "off" = only use your own app keys.
   allowLan: false,          // true = other devices on your network can open the dashboard/overlay
   // Your developer app keys (Accounts → Developer app keys). Kept on this PC only.
   apps: {
@@ -21,16 +25,16 @@ export const DEFAULT_CONFIG = {
     kick: { clientId: '', clientSecret: '' }
   },
   platforms: {
-    twitch: { enabled: true, channel: 'toadfxx' },
-    youtube: { enabled: true, handle: '@toadfxx', channelId: '', liveId: '', retrySeconds: 60 },
+    twitch: { enabled: true, channel: '' },
+    youtube: { enabled: true, handle: '', channelId: '', liveId: '', retrySeconds: 60 },
     kick: {
       enabled: true,
-      channel: 'toadfx',
+      channel: '',
       chatroomId: '',
       pusherKey: '32cbd69e4b950bf97679',
       pusherCluster: 'us2'
     },
-    tiktok: { enabled: true, username: 'toadfx', retrySeconds: 60, showLikes: false, apiKey: '' },
+    tiktok: { enabled: true, username: '', retrySeconds: 60, showLikes: false, apiKey: '' },
     rumble: { enabled: true }
   },
   addons: {}
