@@ -29,9 +29,10 @@ export function renderParts(parts = [], text = '') {
 }
 
 /** Connect to VaultCast and call handler(type, payload). Reconnects on its own. */
-export function connect(handler) {
+export function connect(handler, hello) {
   const open = () => {
     const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+    if (hello) ws.onopen = () => ws.send(JSON.stringify({ type: 'hello', ...hello }));   // tells VaultCast which widget this is
     ws.onmessage = e => { const { type, payload } = JSON.parse(e.data); handler(type, payload); };
     ws.onclose = () => setTimeout(open, 2000);
   };

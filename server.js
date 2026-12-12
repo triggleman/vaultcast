@@ -254,7 +254,20 @@ const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
 wss.on('error', () => {});   // the HTTP server reports listen errors (like port in use) itself
 const send = (ws, type, payload) => ws.readyState === 1 && ws.send(JSON.stringify({ type, payload }));
+// Count the real alert boxes (OBS / browser) so the dashboard's preview can stay quiet
+// while one is open: otherwise you'd hear every alert twice.
+const alertOutputs = () => [...wss.clients].filter(c => c.vc?.widget === 'alerts' && !c.vc.preview).length;
+const sendOutputs = () => { const count = alertOutputs(); wss.clients.forEach(c => send(c, 'alerts:outputs', { count })); };
 wss.on('connection', ws => {
+  ws.on('message', raw => {
+    if (raw.length > 512) return;
+    try {
+      const m = JSON.parse(raw);
+      if (m?.type === 'hello' && typeof m.widget === 'string') { ws.vc = { widget: m.widget.slice(0, 20), preview: !!m.preview }; sendOutputs(); }
+    } catch {}
+  });
+  ws.on('close', () => { if (ws.vc?.widget === 'alerts') sendOutputs(); });
+  send(ws, 'alerts:outputs', { count: alertOutputs() });
   send(ws, 'history', hub.history);
   send(ws, 'status', hub.status);
   for (const [name, state] of Object.entries(hub.widgetState)) send(ws, `addon:${name}:state`, state);

@@ -156,8 +156,13 @@ function chime(vol = volume) {
 }
 let soundMap = {}, typeVolumes = {};   // fallback only: each alert normally arrives with its sound + volume
 const soundUrl = v => v.startsWith('custom:') ? `/sounds/custom/${encodeURIComponent(v.slice(7))}` : `/sounds/library/${v}.mp3`;
+const isPreview = q.get('preview') === '1';
+let liveOutputs = 0;                 // alert boxes open in OBS/browser right now
+const played = new Set();            // alert ids already played (never twice)
 function playSound(a) {
   if (!soundOn) return;
+  if (a.id) { if (played.has(a.id)) return; played.add(a.id); if (played.size > 200) played.clear(); }
+  if (isPreview && liveOutputs > 0) return;          // OBS is playing it: the dashboard preview stays quiet
   const type = a.type;
   // 1. the sound the server attached to this alert (what you picked in the dashboard)
   let first = a.sound, vol = a.soundVolume;
@@ -175,10 +180,13 @@ function playSound(a) {
   const tryFile = urls => {
     if (!urls.length) return chime(vol);
     const au = new Audio(urls[0]); au.volume = vol;
-    au.onerror = () => tryFile(urls.slice(1));
+    let moved = false;                                 // a failed file must only fall back once
+    const fallback = () => { if (moved) return; moved = true; tryFile(urls.slice(1)); };
+    au.onerror = fallback;
     au.play().catch(err => {
-      if (err?.name === 'NotAllowedError') return audioBlocked();   // browser autoplay rule, not a missing file
-      tryFile(urls.slice(1));
+      if (err?.name === 'NotAllowedError') { moved = true; return audioBlocked(); }   // browser autoplay rule, not a missing file
+      if (err?.name === 'AbortError') return;
+      fallback();
     });
   };
   tryFile(list);
@@ -211,14 +219,15 @@ function next() {
 }
 
 connect((type, payload) => {
-  if (type === 'addon:alerts:alert') { queue.push(payload); next(); }
+  if (type === 'alerts:outputs') liveOutputs = payload?.count || 0;
+  if (type === 'addon:alerts:alert') { if (queue.some(x => x.id && x.id === payload.id)) return; queue.push(payload); next(); }
   if (type === 'addon:alerts:state') {
     if (!THEMES[q.get('theme')] && THEMES[payload?.theme]) theme = payload.theme;
     soundMap = payload?.sounds || {};
     typeVolumes = payload?.soundVolumes || {};
     if (urlVolume === null && payload?.volume != null) volume = Math.min(1, Math.max(0, payload.volume / 100));
   }
-});
+}, { widget: 'alerts', preview: isPreview || q.get('demo') === '1' });
 
 // ?demo=1 plays each alert type in a loop (for previewing without the server sending anything)
 if (q.get('demo') === '1') {

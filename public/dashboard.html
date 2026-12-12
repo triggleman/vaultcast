@@ -265,6 +265,7 @@
         <span>Alert preview (Test buttons show here and in OBS)</span>
         <span class="toggle" style="margin:0"><input type="checkbox" id="previewSound" checked> Sound in preview</span>
       </label>
+      <p id="obsSoundNote" class="note" style="margin:2px 0 6px"></p>
       <div class="alertprev"><iframe id="alertPreview" allow="autoplay"></iframe></div>
     </section>
 
@@ -843,6 +844,7 @@ function live() {
   ws.onmessage = e => {
     const { type, payload } = JSON.parse(e.data);
     if (type === 'accounts') { const was = state && Object.keys(waiting); load().then(() => was?.forEach(p => state.accounts[p]?.connected && banner(`✔ ${PLATFORMS[p].label} connected.`))); }
+    if (type === 'alerts:outputs') $('obsSoundNote').textContent = payload.count ? `🔊 ${payload.count === 1 ? 'Your OBS alert box is' : payload.count + ' alert boxes are'} open, so the sound plays there and the preview stays quiet (no double sound).` : '';
     if (type === 'addon:goal:state') showGoal(payload);
     if (type === 'addon:pinned:state') showPinned(payload);
     if (type === 'message') addRecent(payload);
