@@ -334,6 +334,10 @@ label { font-size:12px; letter-spacing:0; }
 .stylechips button.on { background:var(--gold); color:var(--ink); border-color:var(--gold); }
 .goalprev { margin-top:10px; height:96px; border-radius:10px; border:1px solid var(--line); overflow:hidden; background: radial-gradient(120% 140% at 20% 0%, #2b3f55, #141c1a 60%, #0b0d10); }
 .goalprev iframe { width:100%; height:100%; border:0; }
+.goalprev.ttboards { height:300px; display:grid; grid-template-columns:1fr 1fr; }
+.ttsub { border:1px solid var(--line); border-radius:12px; padding:14px; }
+.ttsub h3 { margin:0 0 8px; font-size:15px; }
+.tttotals { margin-left:auto; font-size:13px; color:var(--dim); }
 .colorrow { display:flex; gap:8px; align-items:center; } .colorrow input[type=color] { width:46px; height:36px; padding:2px; border:1px solid var(--line); border-radius:8px; background:var(--input); cursor:pointer; }
 .dashmenu { position:relative; }
 .npnow { display:flex; align-items:center; gap:12px; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); font-size:13px; color:var(--dim); }
@@ -615,7 +619,7 @@ label { font-size:12px; letter-spacing:0; }
   </section>
 
   <section class="page" data-page="widgets" hidden>
-    <div class="phead"><h1>Widgets</h1><span>Goal, pinned message, events, viewers and now playing.</span></div>
+    <div class="phead"><h1>Widgets</h1><span>Goal, pinned message, events, viewers, now playing and TikTok LIVE.</span></div>
     <div class="pbody">
       <div class="cols">
         <div><div class="card">
@@ -720,6 +724,70 @@ label { font-size:12px; letter-spacing:0; }
             <label class="toggle"><input type="checkbox" id="npPaused"> Keep showing when paused</label>
           </div>
         </div></div>
+      </div>
+      <div class="card" id="ttCard" style="margin-top:18px">
+        <h2><img src="/icons/tiktok.png" alt="" style="width:20px;height:20px;vertical-align:-3px;margin-right:4px">TikTok LIVE <small>joins, top gifters, top likes, goals and hearts</small></h2>
+        <div class="row" style="flex-wrap:wrap;gap:16px;margin-top:-4px">
+          <label class="toggle"><input type="checkbox" id="ttJoins"> Show "X joined" in chat</label>
+          <label class="toggle"><input type="checkbox" id="ttJoinsOverlay"> Also on the OBS chat overlay</label>
+          <label class="toggle"><input type="checkbox" id="ttReset"> Start from 0 each new LIVE</label>
+          <span class="tttotals" id="ttTotals"></span>
+          <button class="ghost sm" id="ttResetNow">Reset counts now</button>
+        </div>
+        <div class="cols" style="margin-top:14px">
+          <div class="ttsub">
+            <h3>Top gifters &amp; top likes</h3>
+            <label>Top gifters (most coins) · OBS 400 × 340</label>
+            <div class="url"><input type="text" id="u-ttg" readonly><button class="ghost" data-copy="u-ttg">Copy</button></div>
+            <label>Top likes · OBS 400 × 340</label>
+            <div class="url"><input type="text" id="u-ttl" readonly><button class="ghost" data-copy="u-ttl">Copy</button></div>
+            <label>Style</label><div class="stylechips" id="ttBoardStyles"></div>
+            <div class="goalprev ttboards"><iframe id="ttPrevG" title="Top gifters preview"></iframe><iframe id="ttPrevL" title="Top likes preview"></iframe></div>
+            <div class="row" style="margin-top:10px;flex-wrap:wrap">
+              <label style="margin:0">Show top</label><select id="ttCount" style="width:auto"><option value="3">3</option><option value="5">5</option><option value="10">10</option></select>
+              <label style="margin:0">Color</label><div class="colorrow"><input type="color" id="ttBoardColor" value="#FE2C55"><button class="ghost sm" id="ttBoardColorReset">Default</button></div>
+              <label class="toggle"><input type="checkbox" id="ttBoardTitle"> Title</label>
+            </div>
+          </div>
+          <div class="ttsub">
+            <h3>Floating hearts</h3>
+            <p class="note" style="margin-top:0">Hearts float up as people tap likes. Put it in a corner of your scene: OBS 400 × 700.</p>
+            <div class="url"><input type="text" id="u-tth" readonly><button class="ghost" data-copy="u-tth">Copy</button></div>
+            <div class="goalprev" style="height:230px"><iframe id="ttPrevH" title="Hearts preview"></iframe></div>
+            <div class="row" style="margin-top:10px">
+              <label style="margin:0">Color</label><div class="colorrow"><input type="color" id="ttHeartColor" value="#FE2C55"><button class="ghost sm" id="ttHeartColorReset">Mixed</button></div>
+              <button class="ghost sm" id="ttHeartTest">Test in OBS</button>
+            </div>
+          </div>
+          <div class="ttsub">
+            <h3>Like goal</h3>
+            <div class="url"><input type="text" id="u-ttlg" readonly><button class="ghost" data-copy="u-ttlg">Copy</button></div>
+            <div class="grid2" style="margin-top:6px"><div><label>Title</label><input type="text" id="ttLikeTitle" maxlength="40"></div>
+              <div><label>Goal (likes)</label><input type="number" id="ttLikeTarget" min="1"></div></div>
+            <label>Style</label><div class="stylechips" id="ttLikeStyles"></div>
+            <div class="goalprev"><iframe id="ttPrevLG" title="Like goal preview"></iframe></div>
+            <div class="row" style="margin-top:10px;flex-wrap:wrap">
+              <label style="margin:0">Color</label><div class="colorrow"><input type="color" id="ttLikeColor" value="#FE2C55"><button class="ghost sm" id="ttLikeColorReset">Default</button></div>
+              <label style="margin:0">When hit, raise by</label><input type="number" id="ttLikeNext" min="0" style="width:100px" placeholder="0 = off">
+            </div>
+          </div>
+          <div class="ttsub">
+            <h3>Gift goal</h3>
+            <div class="url"><input type="text" id="u-ttgg" readonly><button class="ghost" data-copy="u-ttgg">Copy</button></div>
+            <div class="grid2" style="margin-top:6px"><div><label>Title</label><input type="text" id="ttGiftTitle" maxlength="40"></div>
+              <div><label>Goal</label><input type="number" id="ttGiftTarget" min="1"></div></div>
+            <label>Count</label>
+            <div class="row" style="margin-top:0"><select id="ttGiftMode" style="width:auto"><option value="coins">Coins from all gifts</option><option value="one">One gift</option></select>
+              <input type="text" id="ttGiftName" placeholder="Gift name, e.g. Rose" maxlength="40" style="flex:1"></div>
+            <label>Style</label><div class="stylechips" id="ttGiftStyles"></div>
+            <div class="goalprev"><iframe id="ttPrevGG" title="Gift goal preview"></iframe></div>
+            <div class="row" style="margin-top:10px;flex-wrap:wrap">
+              <label style="margin:0">Color</label><div class="colorrow"><input type="color" id="ttGiftColor" value="#F7C948"><button class="ghost sm" id="ttGiftColorReset">Default</button></div>
+              <label style="margin:0">When hit, raise by</label><input type="number" id="ttGiftNext" min="0" style="width:100px" placeholder="0 = off">
+            </div>
+          </div>
+        </div>
+        <p class="note">Counts come from your TikTok LIVE while VaultCast is connected to it (Connections → TikTok). Coins are TikTok coins: 1 coin ≈ $0.005 to you.</p>
       </div>
     </div>
   </section>
@@ -1542,6 +1610,7 @@ function live() {
     if (type === 'alerts:outputs') alertOutputs = payload.count || 0;
     if (type === 'alerts:outputs') $('obsSoundNote').textContent = payload.count ? `🔊 ${payload.count === 1 ? 'Your OBS alert box is' : payload.count + ' alert boxes are'} open, so the sound plays there and the preview stays quiet (no double sound).` : '';
     if (type === 'addon:goal:state') showGoal(payload);
+    if (type === 'addon:tiktok:state') showTikTokTotals(payload);
     if (type === 'addon:pinned:state') showPinned(payload);
     if (type === 'message') addRecent(payload);
     if (type === 'history') { $('recent').textContent = ''; payload.forEach(addRecent); }
@@ -1998,12 +2067,75 @@ $('evColor').addEventListener('change', () => { evColor = $('evColor').value; re
 $('evColorReset').onclick = () => { evColor = ''; $('evColor').value = '#F7C948'; refreshWidgetURLs(); };
 $('evTest').onclick = () => addonCall('events', 'test');
 $('evClear').onclick = () => { if (confirm('Clear the event list?')) addonCall('events', 'clear'); };
+// ── TikTok LIVE: joins, boards, goals, hearts ──
+let tt = {};
+const ttSave = patch => { Object.assign(tt, patch); saveAddonQuiet('tiktok', patch).then(ttPreviews); };
+const ttColor = (id, def) => tt[id] || def;
+function ttPreviews() {
+  const o = location.origin + '/widgets/';
+  $('u-ttg').value = o + 'tiktok-top.html?board=gifters'; $('u-ttl').value = o + 'tiktok-top.html?board=likers';
+  $('u-tth').value = o + 'hearts.html';
+  $('u-ttlg').value = o + 'goal.html?source=tiktok-likes'; $('u-ttgg').value = o + 'goal.html?source=tiktok-gifts';
+  const bp = b => `/widgets/tiktok-top.html?demo=1&board=${b}&style=${tt.boardStyle || 'list'}&count=${Math.min(5, Number(tt.topCount) || 5)}&title=${tt.boardTitle === false ? 0 : 1}&scale=.75${tt.boardColor ? '&color=' + encodeURIComponent(tt.boardColor) : ''}`;
+  const set = (id, src) => { if (!$(id).src.endsWith(src)) $(id).src = src; };
+  set('ttPrevG', bp('gifters')); set('ttPrevL', bp('likers'));
+  set('ttPrevH', `/widgets/hearts.html?demo=1&side=center${tt.heartColor ? '&color=' + encodeURIComponent(tt.heartColor) : ''}`);
+  const gp = (src, style, color) => `/widgets/goal.html?demo=1&source=${src}&style=${style || 'vault'}${color ? '&color=' + encodeURIComponent(color) : ''}`;
+  set('ttPrevLG', gp('tiktok-likes', tt.likeStyle, tt.likeColor)); set('ttPrevGG', gp('tiktok-gifts', tt.giftStyle, tt.giftColor));
+}
+function fillTikTok() {
+  const a = addonByName('tiktok'); if (!a) { $('ttCard').hidden = true; return; }
+  $('ttCard').hidden = false; tt = { ...a.settings };
+  const put = (id, v, prop = 'value') => { if (document.activeElement !== $(id)) $(id)[prop] = v; };
+  put('ttJoins', tt.joins !== false, 'checked'); put('ttJoinsOverlay', !!tt.joinsOnOverlay, 'checked'); put('ttReset', tt.resetEachStream !== false, 'checked');
+  put('ttCount', String(tt.topCount || 5)); put('ttBoardTitle', tt.boardTitle !== false, 'checked');
+  put('ttBoardColor', ttColor('boardColor', '#FE2C55')); put('ttHeartColor', ttColor('heartColor', '#FE2C55'));
+  put('ttLikeTitle', tt.likeTitle || ''); put('ttLikeTarget', tt.likeTarget || 10000); put('ttLikeNext', tt.likeNext || ''); put('ttLikeColor', ttColor('likeColor', '#FE2C55'));
+  put('ttGiftTitle', tt.giftTitle || ''); put('ttGiftTarget', tt.giftTarget || 1000); put('ttGiftNext', tt.giftNext || ''); put('ttGiftColor', ttColor('giftColor', '#F7C948'));
+  put('ttGiftMode', tt.giftGift ? 'one' : 'coins'); put('ttGiftName', tt.giftGift || ''); $('ttGiftName').hidden = !tt.giftGift && $('ttGiftMode').value !== 'one';
+  chips('ttBoardStyles', { list: 'List', cards: 'Cards', minimal: 'Minimal' }, tt.boardStyle || 'list', k => { ttSave({ boardStyle: k }); fillTikTokChips(); });
+  fillTikTokChips(); ttPreviews();
+}
+function fillTikTokChips() {
+  chips('ttBoardStyles', { list: 'List', cards: 'Cards', minimal: 'Minimal' }, tt.boardStyle || 'list', k => { ttSave({ boardStyle: k }); fillTikTokChips(); });
+  chips('ttLikeStyles', GOAL_STYLES, tt.likeStyle || 'vault', k => { ttSave({ likeStyle: k }); fillTikTokChips(); });
+  chips('ttGiftStyles', GOAL_STYLES, tt.giftStyle || 'vault', k => { ttSave({ giftStyle: k }); fillTikTokChips(); });
+}
+function showTikTokTotals(st) {
+  const t = st?.totals; if (!t) return;
+  $('ttTotals').textContent = `This LIVE: ❤ ${Number(t.likes || 0).toLocaleString('en-US')} likes · 🪙 ${Number(t.coins || 0).toLocaleString('en-US')} coins`;
+}
+$('ttJoins').onchange = () => ttSave({ joins: $('ttJoins').checked });
+$('ttJoinsOverlay').onchange = () => ttSave({ joinsOnOverlay: $('ttJoinsOverlay').checked });
+$('ttReset').onchange = () => ttSave({ resetEachStream: $('ttReset').checked });
+$('ttResetNow').onclick = async () => { if (confirm('Set the TikTok boards and goals back to 0?')) { await addonCall('tiktok', 'reset', {}); banner('✔ TikTok counts reset.'); } };
+$('ttCount').onchange = () => ttSave({ topCount: Number($('ttCount').value) });
+$('ttBoardTitle').onchange = () => ttSave({ boardTitle: $('ttBoardTitle').checked });
+const ttColorInput = (id, key, resetId) => {
+  $(id).addEventListener('change', () => ttSave({ [key]: $(id).value }));
+  $(resetId).onclick = () => { ttSave({ [key]: '' }); fillTikTok(); };
+};
+ttColorInput('ttBoardColor', 'boardColor', 'ttBoardColorReset'); ttColorInput('ttHeartColor', 'heartColor', 'ttHeartColorReset');
+ttColorInput('ttLikeColor', 'likeColor', 'ttLikeColorReset'); ttColorInput('ttGiftColor', 'giftColor', 'ttGiftColorReset');
+$('ttHeartTest').onclick = () => addonCall('tiktok', 'hearts', {});
+$('ttLikeTitle').onchange = () => ttSave({ likeTitle: $('ttLikeTitle').value.trim() || 'LIKE GOAL' });
+$('ttLikeTarget').onchange = () => ttSave({ likeTarget: Math.max(1, Number($('ttLikeTarget').value) || 10000) });
+$('ttLikeNext').onchange = () => ttSave({ likeNext: Math.max(0, Number($('ttLikeNext').value) || 0) });
+$('ttGiftTitle').onchange = () => ttSave({ giftTitle: $('ttGiftTitle').value.trim() || 'GIFT GOAL' });
+$('ttGiftTarget').onchange = () => ttSave({ giftTarget: Math.max(1, Number($('ttGiftTarget').value) || 1000) });
+$('ttGiftNext').onchange = () => ttSave({ giftNext: Math.max(0, Number($('ttGiftNext').value) || 0) });
+$('ttGiftMode').onchange = () => {
+  const one = $('ttGiftMode').value === 'one'; $('ttGiftName').hidden = !one;
+  if (one) $('ttGiftName').focus(); else ttSave({ giftGift: '' });
+};
+$('ttGiftName').onchange = () => ttSave({ giftGift: $('ttGiftName').value.trim() });
+
 function fillWidgetSettings() {
   const e = addonByName('events'); if (e) { evShow = e.settings.show || {}; evStyle = e.settings.style || 'list'; }
   const v = addonByName('viewers');
   if (v) { const o = (v.settings.order || []).filter(p => VW_ALL.includes(p)); vw = { order: [...new Set([...o, ...VW_ALL])], hidden: v.settings.hidden || [], style: v.settings.style || 'row', showOffline: !!v.settings.showOffline }; }
   $('vwOff').checked = vw.showOffline;
-  renderEvStyles(); renderEvTypes(); renderVwStyles(); renderVwOrder(); refreshWidgetURLs();
+  renderEvStyles(); renderEvTypes(); renderVwStyles(); renderVwOrder(); refreshWidgetURLs(); fillTikTok();
 }
 function eventRows(box, events, limit) {
   box.textContent = '';
@@ -2143,6 +2275,11 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.8.0', date: 'December 12, 2026', title: 'TikTok LIVE extras', sub: 'Joins, leaderboards, goals and hearts for TikTok.', items: [
+    ['👋', 'Joins in chat', '"X joined" shows in the VaultCast chat, grouped when lots of people come in at once.'],
+    ['🪙', 'Top gifters & top likes', 'Leaderboards for your stream in 3 looks: List, Cards and Minimal.'],
+    ['🎯', 'Like & gift goals', 'Goal bars for likes, coins or one gift like Rose, in all 12 goal styles.'],
+    ['❤', 'Floating hearts', 'Hearts float up on stream as people tap likes.'] ] },
   { v: '1.7.1', date: 'December 12, 2026', title: 'Easier updates', sub: 'Know right away when a new version is out.', items: [
     ['⟳', 'Check for updates', 'A button at the top tells you if you\'re up to date, or turns into an Update button.'],
     ['🔔', 'Update alerts', 'When a new version is out, a pop-up and the bell let you update in one click.'],

@@ -53,8 +53,11 @@ export default function tiktok(hub, cfg) {
       // Streakable gifts fire on every combo tick — only show the final one
       const giftType = pick(d.giftDetails?.giftType, d.gift?.type, d.giftType);
       if (giftType === 1 && !d.repeatEnd) return;
-      const giftName = pick(d.extendedGiftInfo?.name, d.gift?.name, d.giftDetails?.giftName, 'a gift');
-      const count = pick(d.repeatCount, d.comboCount, 1);
+      const giftName = pick(d.extendedGiftInfo?.name, d.gift?.name, d.giftDetails?.giftName, d.giftName, 'a gift');
+      const count = Number(pick(d.repeatCount, d.comboCount, 1)) || 1;
+      const coins = Number(pick(d.giftDetails?.diamondCount, d.diamondCount, d.extendedGiftInfo?.diamond_count, d.extendedGiftInfo?.diamondCount, 0)) || 0;
+      const image = pick(d.giftPictureUrl, d.giftDetails?.giftImage?.giftPictureUrl, d.extendedGiftInfo?.image?.url_list?.[0], d.extendedGiftInfo?.icon?.url_list?.[0]);
+      hub.emit('tiktok', { type: 'gift', user: userFrom(d.user), giftId: pick(d.giftId, d.extendedGiftInfo?.id), giftName, count, coins: coins * count, image });
       hub.push({ platform: 'tiktok', kind: 'event', user: userFrom(d.user), text: '',
         event: { type: 'gift', label: `sent ${giftName}${count > 1 ? ' ×' + count : ''}`, amount: count } });
     });
@@ -62,10 +65,14 @@ export default function tiktok(hub, cfg) {
     conn.on(WebcastEvent.FOLLOW, d => hub.push({ platform: 'tiktok', kind: 'event',
       user: userFrom(d.user), text: '', event: { type: 'follow', label: 'followed' } }));
 
-    if (cfg.showLikes) {
-      conn.on(WebcastEvent.LIKE, d => hub.push({ platform: 'tiktok', kind: 'event',
-        user: userFrom(d.user), text: '', event: { type: 'like', label: `sent ${pick(d.likeCount, d.count, 1)} likes` } }));
-    }
+    conn.on(WebcastEvent.LIKE, d => {
+      const n = Number(pick(d.likeCount, d.count, 1)) || 1;
+      hub.emit('tiktok', { type: 'like', user: userFrom(d.user), count: n, total: Number(d.totalLikeCount) || null });
+      if (cfg.showLikes) hub.push({ platform: 'tiktok', kind: 'event', user: userFrom(d.user), text: '', event: { type: 'like', label: `sent ${n} likes` } });
+    });
+
+    // Someone came into the LIVE (the TikTok LIVE add-on turns these into "joined" lines)
+    conn.on(WebcastEvent.MEMBER, d => hub.emit('tiktok', { type: 'join', user: userFrom(d.user) }));
 
     // 'total' = watching right now ('totalUser' counts everyone who ever joined)
     conn.on(WebcastEvent.ROOM_USER, d => { const n = d?.viewerCount ?? d?.total; if (n != null) hub.setViewers('tiktok', n); });
@@ -76,6 +83,7 @@ export default function tiktok(hub, cfg) {
     try {
       const state = await conn.connect();
       hub.setStatus('tiktok', 'connected', `@${name} (room ${state?.roomId ?? '?'})`);
+      hub.emit('tiktok', { type: 'live', roomId: String(state?.roomId ?? '') });
     } catch (e) {
       const msg = String(e?.info || e?.message || e).split('\n')[0];
       scheduleRetry(/offline|not.*live|UserOffline/i.test(msg) ? 'not live' : msg.slice(0, 120));

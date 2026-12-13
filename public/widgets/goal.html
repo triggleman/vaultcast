@@ -160,7 +160,7 @@ const alt = document.getElementById('alt');
 const g = document.getElementById('goal');
 for (let i = 0; i < 10; i++) g.querySelector('.segs').append(document.createElement('i'));
 let last = null, lastDone = false;
-const fmt = (n, money) => money ? '$' + n.toFixed(n % 1 ? 2 : 0) : String(n);
+const fmt = (n, money) => money ? '$' + n.toFixed(n % 1 ? 2 : 0) : Number(n).toLocaleString('en-US');   // 10,000 likes
 const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : null;
 
 function look(s) {
@@ -231,12 +231,17 @@ function show(s) {
   last = s.current; lastDone = done;
 }
 
+// ?source=tiktok-likes or ?source=tiktok-gifts shows a TikTok LIVE goal instead of the main goal
+const source = q.get('source');
 if (q.get('demo') === '1') {
   // Preview loop for the dashboard's style picker
+  const D = { 'tiktok-likes': ['LIKE GOAL', 'likes', 10000, 1000], 'tiktok-gifts': ['GIFT GOAL', 'coins', 1000, 100] }[source] || ['SUB GOAL', 'subs', 10, 1];
   let n = 3;
-  const base = { title: 'SUB GOAL', unit: 'subs', target: 10, money: false, style: q.get('style'), color: q.get('color') };
-  show({ ...base, current: n });
-  setInterval(() => { n = n >= 10 ? 3 : n + 1; show({ ...base, current: n }); }, 1400);
+  const base = { title: D[0], unit: D[1], target: D[2], money: false, style: q.get('style'), color: q.get('color') };
+  show({ ...base, current: n * D[3] });
+  setInterval(() => { n = n >= 10 ? 3 : n + 1; show({ ...base, current: n * D[3] }); }, 1400);
+} else if (source === 'tiktok-likes' || source === 'tiktok-gifts') {
+  connect((type, payload) => { if (type === 'addon:tiktok:state') show(payload[source === 'tiktok-likes' ? 'likeGoal' : 'giftGoal']); });
 } else {
   connect((type, payload) => { if (type === 'addon:goal:state') show(payload); });
 }

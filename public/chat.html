@@ -44,6 +44,8 @@
   .m.first { border-left-color: #f97316; background: color-mix(in srgb, #f97316 7%, transparent); }
   .m.mention { border-left-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
   .m.ev { border-left-color: var(--gold); } .m.ev .body { color: var(--gold); font-weight: 600; }
+  .m.join { opacity: .62; font-size: .9em; padding-top: 2px; padding-bottom: 2px; } .m.join .body { font-style: italic; }
+  body.nojoins .m.join { display: none; }
   .m.deleted .body { opacity: .4; text-decoration: line-through; }
   .m .acts { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: none; gap: 4px; background: var(--panel); padding: 3px; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 18px #0008; }
   .m:hover .acts { display: flex; }
@@ -150,7 +152,8 @@ function add(m) {
   const r = m.user?.roles || {};
   const el = document.createElement('div'); el.className = 'm'; el.dataset.id = m.id; el.dataset.p = m.platform;
   const textLower = (m.text || '').toLowerCase();
-  if (m.kind === 'event') el.classList.add('ev');
+  if (m.event?.type === 'join') el.classList.add('join');
+  else if (m.kind === 'event') el.classList.add('ev');
   else if (m.firstMessage || m.tags?.includes('FIRST')) el.classList.add('first');
   if (m.kind !== 'event' && names.some(n => n && textLower.includes(n))) el.classList.add('mention');
   el.dataset.s = ((m.user?.name || '') + ' ' + (m.text || '')).toLowerCase();

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Hearts</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<!-- Hearts float up when people tap likes on your TikTok LIVE. Made by ToadFx.
+     Add it as a browser source (any size; 400 × 700 works well in a corner).
+     ?color=%23ff2e6e (one color, default = mixed pinks and reds)  ?side=right|left|center  ?size=1.3  ?max=60  ?demo=1 -->
+<style>
+  html, body { width: 100%; height: 100%; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script type="module">
+import { connect, q } from '/widgets/common.js';
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : null;
+const MIX = ['#FE2C55', '#ff4f8b', '#ff7aa8', '#e8174a', '#ff9ec2', '#c81d6a'];
+const side = ['left', 'center'].includes(q.get('side')) ? q.get('side') : 'right';
+const size = Math.max(.4, Math.min(3, Number(q.get('size')) || 1));
+const MAX = Math.max(5, Math.min(200, Number(q.get('max')) || 60));
+let color = safeColor(q.get('color')), W = 0, H = 0, dpr = 1;
+const hearts = [];
+let waiting = 0;   // likes still to show, let out a few at a time so a big burst becomes a stream
+
+function resize() {
+  dpr = window.devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+function spawn() {
+  const base = side === 'left' ? W * .18 : side === 'center' ? W * .5 : W * .82;
+  const s = (16 + Math.random() * 16) * size * (W < 300 ? .8 : 1);
+  hearts.push({
+    x: base + (Math.random() - .5) * Math.min(80, W * .2), y: H + s, s,
+    vy: 70 + Math.random() * 70, sway: 18 + Math.random() * 26, ph: Math.random() * 6.28, sp: 1.2 + Math.random() * 1.4,
+    rot: (Math.random() - .5) * .5, c: color || MIX[Math.floor(Math.random() * MIX.length)], age: 0, life: 2.6 + Math.random() * 1.6
+  });
+}
+function heart(x, y, s, c, a, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(s / 32, s / 32); g.globalAlpha = a;
+  g.beginPath();
+  g.moveTo(0, 10);
+  g.bezierCurveTo(-2, 7, -16, -2, -16, -9);
+  g.bezierCurveTo(-16, -16, -8, -19, 0, -12);
+  g.bezierCurveTo(8, -19, 16, -16, 16, -9);
+  g.bezierCurveTo(16, -2, 2, 7, 0, 10);
+  g.fillStyle = c; g.shadowColor = c; g.shadowBlur = 10; g.fill();
+  g.shadowBlur = 0; g.globalAlpha = a * .45; g.fillStyle = '#fff';
+  g.beginPath(); g.ellipse(-7, -11, 3.4, 2.2, -.6, 0, 6.29); g.fill();
+  g.restore();
+}
+
+let last = performance.now(), acc = 0;
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  acc += dt;
+  while (waiting > 0 && acc > .07 && hearts.length < MAX) { spawn(); waiting--; acc -= .07; }
+  if (!waiting) acc = 0;
+  g.clearRect(0, 0, W, H);
+  for (let i = hearts.length - 1; i >= 0; i--) {
+    const h = hearts[i]; h.age += dt;
+    const t = h.age / h.life;
+    if (t >= 1 || h.y < -h.s) { hearts.splice(i, 1); continue; }
+    h.y -= h.vy * dt;
+    const pop = Math.min(1, h.age / .18);                                   // grows in
+    const a = t > .7 ? 1 - (t - .7) / .3 : 1;                               // fades out near the top
+    heart(h.x + Math.sin(h.age * h.sp + h.ph) * h.sway, h.y, h.s * (.5 + .5 * pop), h.c, a, h.rot + Math.sin(h.age * 2 + h.ph) * .15);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// A tap of 15 likes shouldn't paint 15 hearts at once: show 1 heart per like, up to 12 per burst
+const add = n => { waiting = Math.min(MAX, waiting + Math.max(1, Math.min(12, Math.round(n)))); };
+
+if (q.get('demo') === '1') setInterval(() => add(1 + Math.random() * 6), 700);
+else connect((type, payload) => {
+  if (type === 'addon:tiktok:likes') { if (!safeColor(q.get('color'))) color = safeColor(payload?.color); add(payload?.count || 1); }
+  if (type === 'addon:tiktok:state' && !safeColor(q.get('color'))) color = safeColor(payload?.heartColor);
+});
+</script>
+</body>
+</html>

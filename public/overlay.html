@@ -247,6 +247,7 @@ function readable(color) {
 }
 
 function render(m) {
+  if (m.chatOnly) return;   // e.g. TikTok "joined" lines: VaultCast chat only
   if (opt.platforms && !opt.platforms.includes(m.platform)) return;
   if (!opt.events && m.kind === 'event') return;
 

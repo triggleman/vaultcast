@@ -34,7 +34,7 @@ export default {
     ctx.onFinal(msg => {
       if (msg.kind !== 'event' || !msg.event || msg.test || msg.platform === 'system') return;
       const type = msg.event.type;
-      if (type === 'like' && !s.show.like) return;
+      if (type === 'join' || (type === 'like' && !s.show.like)) return;
       add({ id: msg.id, platform: msg.platform, type, name: msg.user?.name || 'someone', avatar: msg.user?.avatar || null,
         label: msg.event.label || type, amount: msg.event.amount ?? null, text: msg.text || '' });
     });

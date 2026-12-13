@@ -173,6 +173,14 @@ Each widget is its own Browser Source, so you can place and size it anywhere in 
 | Alert box | `/widgets/alerts.html` | 800 × 450 | Big alert with sound for subs, gift subs, members, follows, TikTok gifts, cheers, Super Chats, Rants and raids, from every platform. Alerts queue up so none overlap. |
 | Goal bar | `/widgets/goal.html` | 800 × 90 | One bar counting across all platforms: subs (incl. members and gift subs), follows, tips in $, or any supporter. Survives restarts. |
 | Pinned message | `/widgets/pinned.html` | 600 × 200 | Pin any chat message from any platform, or your own text. |
+| TikTok top gifters | `/widgets/tiktok-top.html?board=gifters` | 400 × 340 | Who sent the most coins this LIVE. `?board=likers` shows top likes instead. |
+| TikTok like goal | `/widgets/goal.html?source=tiktok-likes` | 800 × 90 | A like goal in any goal bar style. `?source=tiktok-gifts` is the gift goal (all coins, or one gift like Rose). |
+| Floating hearts | `/widgets/hearts.html` | 400 × 700 | Hearts float up as people tap likes on your TikTok LIVE. |
+
+**TikTok LIVE** (Widgets → TikTok LIVE)
+
+- "X joined" lines in the VaultCast chat, grouped when lots of people join at once. They stay off the OBS chat overlay unless you turn that on.
+- Top gifters and top likes boards, a like goal, a gift goal and floating hearts. Counts start from 0 each new LIVE (you can turn that off, or reset by hand).
 
 **Alert box**
 

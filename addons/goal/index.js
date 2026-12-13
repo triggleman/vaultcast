@@ -3,7 +3,7 @@ const TYPES = {
   subs:    { unit: 'subs',      match: e => ['sub', 'member', 'giftsub'].includes(e.type), value: e => Number(e.amount) > 0 && e.type === 'giftsub' ? Number(e.amount) : 1 },
   follows: { unit: 'follows',   match: e => e.type === 'follow', value: () => 1 },
   tips:    { unit: 'dollars',   match: e => ['superchat', 'rant', 'cheer'].includes(e.type), value: e => dollars(e) },
-  events:  { unit: 'supporters', match: e => !['like', 'system'].includes(e.type), value: () => 1 },
+  events:  { unit: 'supporters', match: e => !['like', 'system', 'join'].includes(e.type), value: () => 1 },
   manual:  { unit: '',          match: () => false, value: () => 0 }
 };
 
