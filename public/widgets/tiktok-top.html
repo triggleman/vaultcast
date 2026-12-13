@@ -11,7 +11,7 @@
      Without them it follows the TikTok LIVE add-on settings in the dashboard. -->
 <style>
   :root { --acc: #FE2C55; --acc2: #25F4EE; }
-  #b { position: absolute; left: calc(10px * var(--scale)); top: calc(10px * var(--scale)); width: calc(380px * var(--scale)); }
+  #b { position: absolute; left: calc(10px * var(--scale)); top: calc(10px * var(--scale)); width: min(calc(380px * var(--scale)), calc(100vw - 20px * var(--scale))); }
   .hd { display: flex; align-items: center; gap: calc(8px * var(--scale)); margin-bottom: calc(8px * var(--scale));
     font: 900 calc(24px * var(--scale)) 'Big Shoulders Display', sans-serif; letter-spacing: .08em; color: #fff;
     text-shadow: 0 2px 6px #000; }
