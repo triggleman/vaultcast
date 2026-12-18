@@ -79,6 +79,13 @@
   .pill { font-size: 11px; letter-spacing:.08em; text-transform: uppercase; padding: 2px 6px; background:var(--ghost); color: var(--dim); }
   .pill.on { background: var(--ok-bg); color: var(--ok); }
   .pcard { display:flex; flex-direction:column; }
+  .ytblock { margin: 6px 0 4px; } .ytblock > label { margin-top: 0; }
+  .ytres { display: grid; gap: 6px; margin-top: 8px; } .ytres:empty { display: none; }
+  .ytch { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .ytch.on { border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); }
+  .ytch img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; background: #222; }
+  .ytch .w { flex: 1; min-width: 0; } .ytch .w b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ytch .w small { color: var(--dim); font-size: 12px; } .ytch button { padding: 6px 12px; font-size: 12.5px; }
   .pcard .acct { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 0 12px; margin-bottom:10px; border-bottom:1px dashed var(--line); }
   .pcard .acct .av { width:34px; height:34px; border-radius:2px; object-fit:cover; }
   .pcard .acct .who { flex:1; min-width:120px; font-size:13px; line-height:1.3; }
@@ -929,7 +936,7 @@ label { font-size:12px; letter-spacing:0; }
 <script>
 const PLATFORMS = {
   twitch:  { label: 'Twitch',  fields: [['channel', 'Channel name']] },
-  youtube: { label: 'YouTube', fields: [['handle', 'Handle (e.g. @toadfxx)'], ['liveId', 'Live video ID (optional override)']] },
+  youtube: { label: 'YouTube', fields: [['liveId', 'Live video ID (optional, only if VaultCast can’t find your stream)']] },
   kick:    { label: 'Kick',    fields: [['channel', 'Channel name'], ['chatroomId', 'Chatroom ID (auto, or paste it)']] },
   tiktok:  { label: 'TikTok',  fields: [['username', 'Username'], ['apiKey', 'Euler Stream API key (optional)']], toggles: [['showLikes', 'Show likes']] },
   rumble:  { label: 'Rumble',  fields: [], note: 'Rumble chat comes through the key you connect above.' }
@@ -1022,7 +1029,7 @@ function accountRow(id, card) {
     row.append(who, out);
     return row;
   }
-  title.textContent = 'Not logged in';
+  title.textContent = id === 'youtube' ? 'Send chat & moderate (optional)' : 'Not logged in';
   if (a.kind === 'key') {                                        // Rumble
     sub.textContent = 'Paste your Live Stream API URL to connect.';
     const inp = document.createElement('input'); inp.type = 'text'; inp.placeholder = 'https://rumble.com/-livestream-api/get-data?key=…';
@@ -1036,7 +1043,7 @@ function accountRow(id, card) {
     row.append(who, inp, btn, link); return row;
   }
   sub.textContent = 'Log in to send chat as you.';
-  if (id === 'youtube') sub.innerHTML = 'Log in to send chat and moderate as you. By connecting YouTube you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>).';
+  if (id === 'youtube') sub.innerHTML = '<b>Optional:</b> log in to also send chat and moderate on YouTube. By connecting YouTube you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>).';
   const btn = document.createElement('button');
   if (waiting[id]) {
     btn.textContent = 'Waiting…'; btn.className = 'ghost'; btn.disabled = true;
@@ -1099,6 +1106,68 @@ function setupPanel(id) {
   return box;
 }
 
+
+// ── YouTube: find your channel by name, @handle or link, then "This is me" (no login, no API quota) ──
+function ytFinder(onPicked) {
+  const box = document.createElement('div'); box.className = 'ytfind';
+  box.innerHTML = `<div class="row" style="margin:0"><input type="text" placeholder="Your YouTube name, @handle or channel link" style="flex:1"><button>Find</button></div>
+    <div class="ytres"></div>
+    <p class="note" style="margin:6px 0 0">Not sure what it is? <a href="https://www.youtube.com/account" target="_blank" rel="noopener">Open YouTube</a>: your @handle is under your name.</p>`;
+  const input = box.querySelector('input'), go = box.querySelector('button'), res = box.querySelector('.ytres');
+  let t = null, seq = 0;
+  const find = async () => {
+    const q = input.value.trim(); if (q.length < 2) { res.textContent = ''; return; }
+    const my = ++seq; res.innerHTML = '<div class="note">Searching YouTube…</div>';
+    const r = await api('/api/youtube/find?q=' + encodeURIComponent(q)).catch(() => ({ ok: false, error: "Couldn't reach VaultCast." }));
+    if (my !== seq) return;                                   // a newer search already started
+    res.textContent = '';
+    if (!r.ok) { res.innerHTML = `<div class="note" style="color:#ff8a8a"></div>`; res.firstChild.textContent = r.error; return; }
+    if (!r.results.length) { res.innerHTML = '<div class="note">No channels found. Try your @handle or paste your channel link.</div>'; return; }
+    for (const c of r.results) {
+      const row = document.createElement('div'); row.className = 'ytch';
+      const av = document.createElement('img'); av.alt = ''; av.referrerPolicy = 'no-referrer'; if (/^https:/.test(c.avatar)) av.src = c.avatar; av.onerror = () => av.style.visibility = 'hidden';
+      const who = document.createElement('div'); who.className = 'w';
+      const b = document.createElement('b'); b.textContent = c.title || c.handle || c.channelId;
+      const sm = document.createElement('small'); sm.textContent = [c.handle, c.subs].filter(Boolean).join(' · ');
+      who.append(b, sm);
+      const pick = document.createElement('button'); pick.textContent = 'This is me';
+      pick.onclick = async () => {
+        pick.textContent = 'Connecting…'; pick.disabled = true;
+        const u = await api('/api/youtube/use', c);
+        if (!u.ok) { pick.textContent = 'This is me'; pick.disabled = false; alert(u.error); return; }
+        await load(); onPicked?.(c);
+      };
+      row.append(av, who, pick); res.append(row);
+    }
+  };
+  input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(find, 650); });   // searches as you type
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(t); find(); } });
+  go.onclick = () => { clearTimeout(t); find(); };
+  return box;
+}
+// The YouTube card's "your channel" part: who VaultCast reads, or the finder
+let ytFinderEl = null, ytChanging = false;   // kept between redraws so typing and results survive a refresh
+const ytPicked = () => { ytFinderEl = null; ytChanging = false; renderPlatforms(); };
+function ytChannelBlock(cfg) {
+  const wrap = document.createElement('div'); wrap.className = 'ytblock';
+  const head = document.createElement('label'); head.textContent = 'Your channel'; wrap.append(head);
+  if ((cfg.channelId || cfg.handle) && !ytChanging) {
+    const row = document.createElement('div'); row.className = 'ytch on';
+    const av = document.createElement('img'); av.alt = ''; av.referrerPolicy = 'no-referrer'; if (/^https:/.test(cfg.avatar || '')) av.src = cfg.avatar; else av.style.visibility = 'hidden';
+    const who = document.createElement('div'); who.className = 'w';
+    const b = document.createElement('b'); b.textContent = cfg.title || cfg.handle || cfg.channelId;
+    const sm = document.createElement('small'); sm.textContent = (cfg.handle ? cfg.handle + ' · ' : '') + 'VaultCast reads this chat. No login needed.';
+    who.append(b, sm);
+    const ch = document.createElement('button'); ch.className = 'ghost'; ch.textContent = 'Change';
+    ch.onclick = () => { ytChanging = true; renderPlatforms(); ytFinderEl?.querySelector('input').focus(); };
+    row.append(av, who, ch); wrap.append(row);
+  } else {
+    wrap.append(ytFinderEl ||= ytFinder(ytPicked));
+    if (ytChanging) { const c = document.createElement('button'); c.className = 'lnk'; c.textContent = 'Cancel'; c.onclick = () => { ytChanging = false; renderPlatforms(); }; wrap.append(c); }
+  }
+  return wrap;
+}
+
 function renderPlatforms() {
   const box = $('platforms'); box.textContent = '';
   const target = $('chatTarget'); target.length = 1;
@@ -1118,6 +1187,7 @@ function renderPlatforms() {
       const a = document.createElement('a'); a.className = 'dashlnk'; a.href = dl[2]; a.target = '_blank'; a.rel = 'noopener';
       a.textContent = `Open ${dl[1]} ↗`; card.append(a);
     }
+    if (key === 'youtube') card.append(ytChannelBlock(cfg));
     card.append(accountRow(key, card));
     if (showSetup[key] && SETUP[key]) card.append(setupPanel(key));
     const a = state.accounts[key];
@@ -2333,6 +2403,10 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.11.0', date: 'December 18, 2026', title: 'YouTube without logging in', sub: 'Just type your channel name.', items: [
+    ['▶', 'Find your channel', 'Type your YouTube name, @handle or any link, pick your channel and VaultCast reads its chat. No login needed.'],
+    ['🔑', 'Login is optional', 'Log in only if you want to send chat and moderate on YouTube from VaultCast.'],
+    ['🚀', 'Setup guide', 'The setup guide uses the new channel finder for YouTube.'] ] },
   { v: '1.10.0', date: 'December 17, 2026', title: 'Setup guide & tour', sub: 'Getting started is easier than ever.', items: [
     ['🚀', 'Setup guide', 'New installs get a step-by-step guide: connect platforms, add VaultCast to OBS and send a test.'],
     ['🧭', 'Tour', 'A quick walk around the app. Open it, or the setup guide, any time from the ? button.'],

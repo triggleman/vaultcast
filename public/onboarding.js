@@ -18,6 +18,7 @@ const css = `
 .ob-plat img { width: 26px; height: 26px; } .ob-plat .n { flex: 1; } .ob-plat .n b { display: block; } .ob-plat .n small { color: var(--dim); }
 .ob-plat.ok { border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); } .ob-plat .yes { color: var(--ok); font-weight: 700; font-size: 13px; }
 .ob-plat input { width: 170px; }
+.ob-ytfind { margin: -2px 0 8px; padding: 0 2px; } .ob-ytfind input { width: auto; }
 .ob-steps { margin: 0 0 14px; padding-left: 20px; line-height: 1.7; color: var(--bone); } .ob-steps b { color: var(--gold); }
 .ob-link { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; } .ob-link span { width: 110px; font-size: 13px; font-weight: 600; }
 .ob-link input { flex: 1; } .ob-link small { width: 80px; color: var(--dim); font-size: 12px; }
@@ -43,7 +44,7 @@ const btn = (text, cls, fn) => { const b = h('button', { textContent: text, clas
 const done = () => { try { localStorage.setItem('vc-onboarded', '1'); } catch {} };
 
 // ───────── Setup guide ─────────
-let wrap = null, step = 0, tick = null;
+let wrap = null, step = 0, tick = null, obYt = null;   // obYt: the YouTube search box, kept between redraws
 const STEPS = ['welcome', 'connect', 'obs', 'try', 'finish'];
 
 function openSetup(at = 0) {
@@ -134,7 +135,26 @@ function platRow(p) {
   const row = h('div', { className: 'ob-plat' }, h('img', { src: `/icons/${p}.png`, alt: '' }));
   const name = h('div', { className: 'n' }, h('b', { textContent: label }));
   row.append(name);
-  if (['twitch', 'youtube', 'kick'].includes(p)) {
+  if (p === 'youtube') {
+    const cfg = state?.config?.platforms?.youtube || {};
+    if (cfg.channelId || cfg.handle) {
+      row.classList.add('ok'); name.append(h('small', { textContent: (cfg.title || cfg.handle) + (acc?.connected ? ' · logged in' : '') }));
+      if (!acc?.connected) {
+        const sm = h('small', { style: 'display:block' });
+        sm.innerHTML = 'Optional: log in to also send chat on YouTube. If Google shows a warning, click Advanced, then Go to VaultCast. Logging in means you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>.';
+        name.append(sm);
+        if (acc?.appReady !== false) row.append(btn('Log in', 'ghost', () => startLogin('youtube')));
+      }
+      row.append(h('span', { className: 'yes', textContent: '✓ Connected' }));
+    } else {
+      name.append(h('small', { textContent: 'Type your channel name and pick yours. No login needed.' }));
+      const holder = h('div', { className: 'ob-ytfind' });
+      holder.append(obYt ||= ytFinder(() => { obYt = null; render(); }));
+      return h('div', {}, row, holder);
+    }
+    return row;
+  }
+  if (['twitch', 'kick'].includes(p)) {
     if (acc?.connected) { row.classList.add('ok'); name.append(h('small', { textContent: acc.profile?.name || acc.profile?.login || '' })); row.append(h('span', { className: 'yes', textContent: '✓ Connected' })); }
     else {
       const sm = h('small', { textContent: 'One click: approve VaultCast in your browser.' });

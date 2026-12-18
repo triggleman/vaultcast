@@ -12,6 +12,7 @@ import { startViewerPolling } from './src/viewers.js';
 import { importCommands } from './src/importers.js';
 import { NowPlaying } from './src/nowplaying.js';
 import { AlertBoxes, MAX_MEDIA } from './src/alertboxes.js';
+import { findChannel } from './src/ytlookup.js';
 import { FileStore } from './src/accounts/store.js';
 import twitch from './src/connectors/twitch.js';
 import youtube from './src/connectors/youtube.js';
@@ -118,6 +119,22 @@ app.get('/api/state', async (req, res) => res.json({
     ({ name, title, description, enabled, settings, error }))
 }));
 
+// Find a YouTube channel by name, @handle or link (no login needed)
+app.get('/api/youtube/find', async (req, res) => {
+  try { res.json({ ok: true, results: await findChannel(String(req.query.q || '')) }); }
+  catch (e) { res.json({ ok: false, error: "Couldn't reach YouTube. Check your internet and try again." }); }
+});
+// Use a channel found above: VaultCast reads its chat from now on
+app.post('/api/youtube/use', async (req, res) => {
+  const { channelId, handle, title, avatar } = req.body || {};
+  if (!/^UC[\w-]{22}$/.test(channelId || '')) return res.status(400).json({ ok: false, error: 'Not a YouTube channel' });
+  Object.assign(config.platforms.youtube, { enabled: true, channelId, liveId: '',
+    handle: /^@[\w.\-·]+$/.test(handle || '') ? handle : '',
+    title: String(title || '').slice(0, 100), avatar: /^https:\/\//.test(avatar || '') ? String(avatar).slice(0, 500) : '' });
+  saveConfig(config);
+  await startConnectors();
+  res.json({ ok: true });
+});
 app.post('/api/platforms', async (req, res) => {
   for (const [name, values] of Object.entries(req.body || {})) {
     if (config.platforms[name]) Object.assign(config.platforms[name], values);

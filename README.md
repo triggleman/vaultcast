@@ -179,6 +179,7 @@ Each widget is its own Browser Source, so you can place and size it anywhere in 
 
 **Getting started**
 
+- **YouTube needs no login:** type your channel name, @handle or any YouTube link in Connections, pick your channel, done. Logging in is optional and only needed to send chat and moderate on YouTube.
 - New installs open a **setup guide**: connect your platforms, add VaultCast to OBS, and send a test message and alert.
 - The **?** button at the top has the setup guide, a **tour** of the app, patch notes and a link to report a problem.
 
