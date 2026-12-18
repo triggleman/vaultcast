@@ -1,6 +1,6 @@
 {
   "name": "vaultcast",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Multi-stream chat overlay for Twitch, YouTube, Kick and TikTok \u2014 Made by ToadFx",
   "main": "electron/main.js",
   "scripts": {

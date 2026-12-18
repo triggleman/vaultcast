@@ -85,7 +85,7 @@ app.use(express.static(path.join(ROOT, 'public')));
 app.get('/', (req, res) => res.redirect('/dashboard.html'));
 
 // Lets the desktop app report updates to the dashboard (and the dashboard ask it to install one)
-export const appBridge = { update: null, onInstall: null, onCheck: null,
+export const appBridge = { update: null, onInstall: null, onCheck: null, onFresh: null,
   setUpdate(u) { this.update = { ...(this.update || {}), ...u }; hub.broadcast('app:update', this.update); } };
 // Newest VaultCast on GitHub (cached 10 minutes), so the dashboard can say "update available"
 let latestCache = { at: 0, data: null };
@@ -105,13 +105,18 @@ app.post('/api/app/check-update', (req, res) => {
   if (!appBridge.onCheck) return res.json({ ok: false, status: 'browser' });
   appBridge.onCheck(); res.json({ ok: true });
 });
+// Restart as a brand-new user (blank setup in a temp folder), or back to the real setup
+app.post('/api/app/fresh', (req, res) => {
+  if (!appBridge.onFresh) return res.json({ ok: false, error: 'This only works in the VaultCast desktop app.' });
+  res.json({ ok: true }); setTimeout(() => appBridge.onFresh(!!req.body?.on), 400);
+});
 app.post('/api/app/install-update', (req, res) => {
   if (!appBridge.onInstall || !(appBridge.update?.ready || appBridge.update?.downloading >= 100)) return res.status(400).json({ ok: false });
   res.json({ ok: true }); setTimeout(() => appBridge.onInstall(), 300);
 });
 const APP_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 app.get('/api/state', async (req, res) => res.json({
-  version: APP_VERSION, update: appBridge.update, viewers: hub.viewers,
+  version: APP_VERSION, update: appBridge.update, viewers: hub.viewers, fresh: process.env.VAULTCAST_FRESH === '1',
   config: { ...config, apps: undefined },
   status: hub.status, stats: hub.stats,
   accounts: (await accounts.checkBroker(), await accounts.summary(USER)),

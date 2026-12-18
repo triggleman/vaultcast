@@ -897,7 +897,7 @@ label { font-size:12px; letter-spacing:0; }
           <div data-subpage="general" hidden>
             <h2>General</h2>
             <div class="setrow"><div><b>Patch notes</b><div class="note" style="margin:2px 0 0">See what changed in each version.</div></div><button class="ghost" id="openNotes">Open</button></div>
-            <div class="setrow"><div><b>Help</b><div class="note" style="margin:2px 0 0">New here, or want a refresher? Run the setup guide again or take a tour of the app.</div></div><div class="row" style="margin:0"><button class="ghost sm" id="obSetup">Setup guide</button><button class="ghost sm" id="obTour">Take the tour</button></div></div>
+            <div class="setrow"><div><b>Help</b><div class="note" style="margin:2px 0 0">New here, or want a refresher? Run the setup guide again or take a tour of the app.</div></div><div class="row" style="margin:0"><button class="ghost sm" id="obSetup">Setup guide</button><button class="ghost sm" id="obTour">Take the tour</button><button class="ghost sm" id="obFresh" hidden title="Restart VaultCast as a brand-new install. Your real setup stays safe.">Try it as a new user</button></div></div>
             <div class="setrow"><div><b>Updates</b><div class="note" style="margin:2px 0 0" id="updStatus">VaultCast checks GitHub every time it opens.</div><div class="setprog" id="updSetProg" hidden><i></i></div></div>
               <div style="display:flex;gap:8px"><button class="ghost" id="updCheck">Check now</button><a class="btnlink" href="https://github.com/triggleman/vaultcast/releases/latest" target="_blank">Releases</a></div></div>
             <div class="setrow"><div><b>Your data folder</b><div class="note" style="margin:2px 0 0">Settings, logins and uploaded sounds stay on this computer.</div></div></div>
@@ -2403,6 +2403,9 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.12.0', date: 'December 18, 2026', title: 'Try it as a new user', sub: 'See VaultCast the way a first-time user does.', items: [
+    ['🧪', 'New-user test', 'Settings → Help (or the ? button) restarts VaultCast as a brand-new download, setup guide and all.'],
+    ['↩', 'Back to my setup', 'One click returns to your real setup. It\'s never touched while you test.'] ] },
   { v: '1.11.0', date: 'December 18, 2026', title: 'YouTube without logging in', sub: 'Just type your channel name.', items: [
     ['▶', 'Find your channel', 'Type your YouTube name, @handle or any link, pick your channel and VaultCast reads its chat. No login needed.'],
     ['🔑', 'Login is optional', 'Log in only if you want to send chat and moderate on YouTube from VaultCast.'],
@@ -2657,5 +2660,26 @@ addEventListener('keydown', e => {
 load().then(() => { refreshURL(); live(); setTimeout(() => window.maybeOnboard?.(), 400); });
 </script>
 <script src="/onboarding.js"></script>
+<div id="freshBar" hidden>🧪 <b>New-user test:</b>&nbsp;you're seeing VaultCast like a brand-new download. Your real setup is safe and untouched. <button id="freshBack">Back to my setup</button></div>
+<style>
+#freshBar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 150; display: flex; align-items: center; gap: 4px;
+  padding: 10px 12px 10px 16px; border-radius: 12px; background: #1d1a10; border: 1px solid var(--gold); color: var(--bone); font-size: 13px; box-shadow: 0 12px 36px #000b; }
+#freshBar[hidden] { display: none; }
+#freshBar b, #freshBar button { white-space: nowrap; flex: none; }
+#freshBar button { margin-left: 10px; padding: 6px 12px; font-size: 12.5px; }
+</style>
+<script>
+// "Try it as a new user" (desktop app only) and the bar that brings you back
+function freshMode() {
+  if (typeof isDesktopApp !== 'undefined' && isDesktopApp) $('obFresh').hidden = false;
+  $('freshBar').hidden = !state?.fresh;
+}
+$('obFresh').onclick = async () => {
+  if (!confirm("VaultCast will restart as a brand-new download: no logins, no settings, setup guide and all.\n\nYour real setup is safe. When you're done, click \"Back to my setup\" at the bottom of the window.")) return;
+  const r = await api('/api/app/fresh', { on: true }); if (!r.ok) alert(r.error);
+};
+$('freshBack').onclick = async () => { $('freshBack').textContent = 'Restarting…'; await api('/api/app/fresh', { on: false }); };
+setInterval(() => { if (typeof state !== 'undefined' && state) freshMode(); }, 1000);
+</script>
 </body>
 </html>

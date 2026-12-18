@@ -4,6 +4,7 @@
 import { app, BrowserWindow, Tray, Menu, shell, clipboard, nativeImage, dialog, Notification } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
+import os from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import updaterPkg from 'electron-updater';
 const { autoUpdater } = updaterPkg;
@@ -11,6 +12,25 @@ const { autoUpdater } = updaterPkg;
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
 const ICON = path.join(ROOT, 'build', 'icon.png');
+
+// "Try it as a new user": restart with a blank, throwaway setup in a temp folder. The real setup isn't touched.
+const FRESH = process.argv.includes('--fresh-profile');
+const FRESH_ROOT = path.join(os.tmpdir(), 'vaultcast-fresh');
+if (FRESH) {
+  const dir = path.join(FRESH_ROOT, String(Date.now()));
+  fs.mkdirSync(dir, { recursive: true });
+  app.setPath('userData', dir);
+  process.env.VAULTCAST_FRESH = '1';
+} else {
+  try { fs.rmSync(FRESH_ROOT, { recursive: true, force: true }); } catch {}   // tidy away old test copies
+}
+function relaunch(fresh) {
+  const args = process.argv.slice(1).filter(a => a !== '--fresh-profile' && a !== '--hidden');
+  if (fresh) args.push('--fresh-profile');
+  quitting = true;
+  app.relaunch({ args });
+  app.exit(0);
+}
 
 // Only one VaultCast at a time (a second launch just shows the first window)
 if (!app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }
@@ -25,7 +45,7 @@ function isLocal(url) { try { const u = new URL(url); return u.origin === base; 
 function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 940, minWidth: 980, minHeight: 640,
-    title: 'VaultCast', icon: ICON, backgroundColor: '#0b0b0d', show: false, autoHideMenuBar: true,
+    title: FRESH ? 'VaultCast (new-user test)' : 'VaultCast', icon: ICON, backgroundColor: '#0b0b0d', show: false, autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true }
   });
   win.setMenuBarVisibility(false);
@@ -104,7 +124,7 @@ function setupUpdates() {
   autoUpdater.autoInstallOnAppQuit = true;
   // An update found right after opening installs straight away (you're not live yet).
   // One found later (while you might be streaming) waits for you: tray, banner, or next launch.
-  let atStartup = true;
+  let atStartup = !FRESH;          // the new-user test never installs an update by itself
   setTimeout(() => { atStartup = false; }, 120_000);
   autoUpdater.on('checking-for-update', () => { ulog('checking GitHub'); bridge?.setUpdate({ status: 'checking' }); });
   autoUpdater.on('update-not-available', i => { ulog(`up to date (latest ${i?.version})`); bridge?.setUpdate({ status: 'latest', latest: i?.version }); });
@@ -143,7 +163,7 @@ app.whenReady().then(async () => {
     const { port } = await server.ready;
     base = `http://localhost:${port}`;
     bridge = server.appBridge;
-    if (bridge) bridge.onInstall = installUpdate;
+    if (bridge) { bridge.onInstall = installUpdate; bridge.onFresh = relaunch; }
   } catch (e) {
     dialog.showErrorBox('VaultCast could not start',
       e?.code === 'EADDRINUSE'
