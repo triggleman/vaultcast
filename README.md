@@ -182,6 +182,11 @@ Each widget is its own Browser Source, so you can place and size it anywhere in 
 - New installs open a **setup guide**: connect your platforms, add VaultCast to OBS, and send a test message and alert.
 - The **?** button at the top has the setup guide, a **tour** of the app, patch notes and a link to report a problem.
 
+**Getting started**
+
+- New installs open a **setup guide**: connect your platforms, add VaultCast to OBS, and send a test message and alert.
+- The **?** button at the top has the setup guide, a **tour** of the app, patch notes and a link to report a problem.
+
 **TikTok LIVE** (Widgets → TikTok LIVE)
 
 - "X joined" lines in the VaultCast chat, grouped when lots of people join at once. They stay off the OBS chat overlay unless you turn that on.
