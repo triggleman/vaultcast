@@ -7,6 +7,9 @@ export default {
 
   defaults: {
     joins: true,               // "X joined" lines in the VaultCast chat
+    gifterGlow: true,          // effect + 🎁 badge on chat messages from people who sent a gift this LIVE
+    gifterFx: 'lightning',     // lightning · fire · flash · glow
+    panelBurst: true,          // the whole chat panel bursts with the effect the moment a gift lands
     joinsOnOverlay: false,     // also show them on the OBS chat overlay
     topCount: 5,               // how many people the boards show
     boardStyle: 'list',        // list · cards · minimal
@@ -114,10 +117,32 @@ export default {
     };
     ctx.hub.on('tiktok', onTikTok);
 
-    // Joins are chat-only: keep them out of the event list, goals and highlights
-    ctx.onMessage(msg => { if (msg.event?.type === 'join') msg.highlight = false; return msg; });
+    // Joins are chat-only: keep them out of the event list, goals and highlights.
+    // Chat from someone who gifted this LIVE gets a glow: pink, then purple at 100 coins, gold at 1,000.
+    ctx.onMessage(msg => {
+      if (msg.event?.type === 'join') msg.highlight = false;
+      else if (s.gifterGlow !== false && msg.platform === 'tiktok' && (msg.kind !== 'event' || msg.event?.type === 'gift')) {
+        const g = data.gifters[who(msg.user)];
+        if (g?.coins > 0) {
+          const fx = ['lightning', 'fire', 'flash', 'glow'].includes(s.gifterFx) ? s.gifterFx : 'lightning';
+          msg.gifter = { coins: g.coins, tier: g.coins >= 1000 ? 'gold' : g.coins >= 100 ? 'purple' : 'pink', fx };
+          if (msg.kind === 'event' && s.panelBurst !== false) msg.gifter.burst = true;   // the gift itself: burst the whole panel
+        }
+      }
+      return msg;
+    });
 
     ctx.action('reset', () => { fresh(); delete data.likeTarget; delete data.giftTarget; ctx.store.save(data); publishNow(); });
+    // Test: a fake gift (with the panel burst) and a chat message from that gifter
+    ctx.action('testgift', ({ tier } = {}) => {
+      const t = ['pink', 'purple', 'gold'].includes(tier) ? tier : 'gold';
+      const coins = { pink: 5, purple: 300, gold: 1250 }[t];
+      const fx = ['lightning', 'fire', 'flash', 'glow'].includes(s.gifterFx) ? s.gifterFx : 'lightning';
+      const user = { id: 'vc-test-' + t, name: { pink: 'luna.gg', purple: 'NovaBlaze', gold: 'PixelDrifter' }[t] + ' (test)', roles: {} };
+      ctx.hub.push({ platform: 'tiktok', kind: 'event', user, text: '', event: { type: 'gift', label: t === 'gold' ? 'sent Lion ×1' : 'sent Rose ×5' },
+        gifter: { coins, tier: t, fx, burst: s.panelBurst !== false } });
+      setTimeout(() => ctx.hub.push({ platform: 'tiktok', kind: 'chat', user, text: 'LETS GOOO 🔥 love the stream!', gifter: { coins, tier: t, fx } }), 1200);
+    });
     ctx.action('hearts', () => { ctx.broadcast('likes', { count: 15, color: s.heartColor }); });
 
     publishNow();

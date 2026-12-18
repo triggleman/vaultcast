@@ -40,6 +40,11 @@
   .m .tag { display: inline-block; font: 700 9.5px/1 'Inter'; letter-spacing: .06em; padding: 2px 4px; border-radius: 3px; margin-right: 4px; vertical-align: 1px; }
   .tag.mod { background: #1f9d55; color: #fff; } .tag.owner { background: var(--gold); color: var(--ink); } .tag.vip { background: #d946ef; color: #fff; }
   .tag.sub { background: #3b82f6; color: #fff; } .tag.first { background: #f97316; color: #fff; }
+  /* TikTok gifters: glow around their messages (pink → purple at 100 coins → gold at 1,000) */
+  .g-pink { --gc: #FE2C55; } .g-purple { --gc: #a855f7; } .g-gold { --gc: #F7C948; }
+  .m.gifter { border-left-color: var(--gc); background: color-mix(in srgb, var(--gc) 9%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gc) 55%, transparent), 0 0 14px color-mix(in srgb, var(--gc) 30%, transparent); border-radius: 8px; }
+  .tag.gift { background: var(--gc); color: #fff; } .tag.gift.g-gold { color: #1a1406; }
   .emote { height: 1.6em; vertical-align: middle; margin: 0 1px; }
   .m.first { border-left-color: #f97316; background: color-mix(in srgb, #f97316 7%, transparent); }
   .m.mention { border-left-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
@@ -84,6 +89,9 @@
 <div class="card" id="card"></div>
 
 <script>
+const GIFT_COLORS = { pink: '#FE2C55', purple: '#a855f7', gold: '#F7C948' };
+const fxReady = import('/widgets/fx.js');
+let replaying = false;   // no panel bursts for old messages when the chat reloads
 const $ = id => document.getElementById(id);
 const P = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble' };
 const MODABLE = ['twitch', 'kick', 'youtube'];
@@ -156,6 +164,11 @@ function add(m) {
   else if (m.kind === 'event') el.classList.add('ev');
   else if (m.firstMessage || m.tags?.includes('FIRST')) el.classList.add('first');
   if (m.kind !== 'event' && names.some(n => n && textLower.includes(n))) el.classList.add('mention');
+  if (m.gifter) {
+    el.classList.add('gifter', 'g-' + m.gifter.tier);
+    const c = GIFT_COLORS[m.gifter.tier];
+    fxReady.then(F => { F.attachFx(el, m.gifter.fx, c); if (m.gifter.burst && !replaying) F.burstFx(m.gifter.fx, c, 1600); });
+  }
   el.dataset.s = ((m.user?.name || '') + ' ' + (m.text || '')).toLowerCase();
 
   const t = document.createElement('span'); t.className = 't'; t.textContent = hhmm(m.ts);
@@ -166,6 +179,7 @@ function add(m) {
   if (r.vip) tags.push(['vip', 'VIP']);
   if (r.sub || r.member) tags.push(['sub', 'SUB']);
   if (m.firstMessage || m.tags?.includes('FIRST')) tags.push(['first', 'FIRST']);
+  if (m.gifter) tags.push(['gift g-' + m.gifter.tier, '🎁 ' + Number(m.gifter.coins).toLocaleString('en-US')]);
   for (const [c, l] of tags) { const s = document.createElement('span'); s.className = 'tag ' + c; s.textContent = l; body.append(s); }
   const who = document.createElement('span'); who.className = 'who'; who.textContent = (m.user?.name || 'someone');
   who.style.color = m.user?.color || COLORS[m.platform] || 'var(--gold)';
@@ -252,7 +266,7 @@ function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   ws.onmessage = e => {
     const { type, payload } = JSON.parse(e.data);
-    if (type === 'history') { list.querySelectorAll('.m').forEach(x => x.remove()); payload.forEach(add); }
+    if (type === 'history') { list.querySelectorAll('.m').forEach(x => x.remove()); replaying = true; payload.forEach(add); replaying = false; }
     if (type === 'message') add(payload);
     if (type === 'remove') payload.ids.forEach(id => list.querySelector(`.m[data-id="${CSS.escape(id)}"]`)?.classList.add('deleted'));
     if (type === 'viewers') { viewers = payload || {}; renderPf(); }

@@ -180,6 +180,7 @@ Each widget is its own Browser Source, so you can place and size it anywhere in 
 **TikTok LIVE** (Widgets → TikTok LIVE)
 
 - "X joined" lines in the VaultCast chat, grouped when lots of people join at once. They stay off the OBS chat overlay unless you turn that on.
+- Gifter effects: once someone sends a gift, their chat messages get ⚡ lightning, 🔥 fire, ✨ flash or 💡 glow around them, plus a 🎁 badge with their coins (pink, then purple at 100 coins, gold at 1,000). The moment a gift lands, the whole chat panel bursts with the same effect.
 - Top gifters and top likes boards, a like goal, a gift goal and floating hearts. Counts start from 0 each new LIVE (you can turn that off, or reset by hand).
 
 **Alert box**

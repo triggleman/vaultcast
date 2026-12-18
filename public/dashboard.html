@@ -735,6 +735,10 @@ label { font-size:12px; letter-spacing:0; }
           <div class="row" style="flex-wrap:wrap;gap:16px;margin-top:-4px">
           <label class="toggle"><input type="checkbox" id="ttJoins"> Show "X joined" in chat</label>
           <label class="toggle"><input type="checkbox" id="ttJoinsOverlay"> Also on the OBS chat overlay</label>
+          <label class="toggle" title="Chat from someone who sent a gift this LIVE gets an effect and a 🎁 badge: pink, purple at 100 coins, gold at 1,000"><input type="checkbox" id="ttGlow"> Effect on gifters' chat</label>
+          <select id="ttFx" style="width:auto" title="The effect around gifters' messages"><option value="lightning">⚡ Lightning</option><option value="fire">🔥 Fire</option><option value="flash">✨ Flash</option><option value="glow">💡 Glow</option></select>
+          <label class="toggle" title="When a gift lands, the whole chat panel bursts with the effect for 2 seconds"><input type="checkbox" id="ttBurst"> Burst the whole panel on a gift</label>
+          <button class="ghost sm" id="ttTestGift">Test a gift</button>
           <label class="toggle"><input type="checkbox" id="ttReset"> Start from 0 each new LIVE</label>
           <span class="tttotals" id="ttTotals"></span>
           <button class="ghost sm" id="ttResetNow">Reset counts now</button>
@@ -2112,7 +2116,7 @@ function fillTikTok() {
   const a = addonByName('tiktok'); if (!a) { $('ttCard').hidden = true; return; }
   $('ttCard').hidden = false; tt = { ...a.settings };
   const put = (id, v, prop = 'value') => { if (document.activeElement !== $(id)) $(id)[prop] = v; };
-  put('ttJoins', tt.joins !== false, 'checked'); put('ttJoinsOverlay', !!tt.joinsOnOverlay, 'checked'); put('ttReset', tt.resetEachStream !== false, 'checked');
+  put('ttJoins', tt.joins !== false, 'checked'); put('ttGlow', tt.gifterGlow !== false, 'checked'); put('ttFx', tt.gifterFx || 'lightning'); put('ttBurst', tt.panelBurst !== false, 'checked'); put('ttJoinsOverlay', !!tt.joinsOnOverlay, 'checked'); put('ttReset', tt.resetEachStream !== false, 'checked');
   put('ttCount', String(tt.topCount || 5)); put('ttBoardTitle', tt.boardTitle !== false, 'checked');
   put('ttBoardColor', ttColor('boardColor', '#FE2C55')); put('ttHeartColor', ttColor('heartColor', '#FE2C55'));
   put('ttLikeTitle', tt.likeTitle || ''); put('ttLikeTarget', tt.likeTarget || 10000); put('ttLikeNext', tt.likeNext || ''); put('ttLikeColor', ttColor('likeColor', '#FE2C55'));
@@ -2132,6 +2136,11 @@ function showTikTokTotals(st) {
   $('ttTotals').textContent = `This LIVE: ❤ ${Number(t.likes || 0).toLocaleString('en-US')} likes · 🪙 ${Number(t.coins || 0).toLocaleString('en-US')} coins`;
 }
 $('ttJoins').onchange = () => ttSave({ joins: $('ttJoins').checked });
+$('ttGlow').onchange = () => ttSave({ gifterGlow: $('ttGlow').checked });
+$('ttFx').onchange = () => ttSave({ gifterFx: $('ttFx').value });
+$('ttBurst').onchange = () => ttSave({ panelBurst: $('ttBurst').checked });
+let ttTier = 0;
+$('ttTestGift').onclick = () => { addonCall('tiktok', 'testgift', { tier: ['gold', 'purple', 'pink'][ttTier++ % 3] }); banner('🎁 Test gift sent. Watch your chat overlay or the Live chat tab.'); };
 $('ttJoinsOverlay').onchange = () => ttSave({ joinsOnOverlay: $('ttJoinsOverlay').checked });
 $('ttReset').onchange = () => ttSave({ resetEachStream: $('ttReset').checked });
 $('ttResetNow').onclick = async () => { if (confirm('Set the TikTok boards and goals back to 0?')) { await addonCall('tiktok', 'reset', {}); banner('✔ TikTok counts reset.'); } };
@@ -2320,6 +2329,10 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.9.0', date: 'December 17, 2026', title: 'Gifter effects', sub: 'Make your TikTok gifters stand out.', items: [
+    ['⚡', 'Lightning, fire, flash or glow', 'Once someone sends a gift, their chat messages light up with the effect you pick.'],
+    ['💥', 'Panel burst', 'The moment a gift lands, the whole chat panel bursts with the effect.'],
+    ['🎁', 'Gifter badge', 'Shows their coins and changes color as they give more: pink, then purple at 100, gold at 1,000.'] ] },
   { v: '1.8.1', date: 'December 12, 2026', title: 'Tidier Widgets page', sub: 'Everything packed neatly, nothing cut off.', items: [
     ['▦', 'No more gaps', 'Widget cards stack in two columns with no empty space under short cards.'],
     ['🎯', 'Goal previews fit', 'Ring, Counter and Thermometer previews show in full, for every goal.'],
