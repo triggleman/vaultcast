@@ -1,3 +1,4 @@
+import { ytQuota } from './ytquota.js';
 // Moderation from VaultCast: delete a message, time someone out, ban or unban them.
 // Works on Twitch, Kick and YouTube with the account you're logged in with (it must be the
 // broadcaster or a moderator of that channel). TikTok and Rumble have no moderation API.
@@ -13,7 +14,7 @@ async function call(url, { method = 'GET', token, headers = {}, body } = {}) {
   let data = {}; try { data = text ? JSON.parse(text) : {}; } catch {}
   if (!res.ok) {
     const msg = data?.error?.message || data.message || data.error || `HTTP ${res.status}`;
-    const err = new Error(res.status === 401 || res.status === 403
+    const err = new Error((res.status === 401 || res.status === 403) && !/quota/i.test(msg)
       ? `${msg}. Log out and back in on this platform to allow moderation (and make sure you're a mod there).` : msg);
     err.status = res.status; throw err;
   }
@@ -73,6 +74,9 @@ export class Moderation {
 
   // ── YouTube (Data API; each action uses some of the daily quota) ──
   async youtube(action, t) {
+    return ytQuota.run(() => this.youtubeCall(action, t));
+  }
+  async youtubeCall(action, t) {
     const { token } = await this.login('youtube');
     const API = 'https://www.googleapis.com/youtube/v3';
     const live = await PROVIDERS.youtube.findLive(token);

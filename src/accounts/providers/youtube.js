@@ -1,4 +1,5 @@
 import { form, json, qs } from './http.js';
+import { ytQuota } from '../../ytquota.js';
 
 const API = 'https://www.googleapis.com/youtube/v3';
 let liveCache = { at: 0, value: null };
@@ -45,12 +46,13 @@ export default {
     return liveCache.value;
   },
   async send(account, text, token) {
-    const live = await this.findLive(token);
+    ytQuota.check();
+    const live = await ytQuota.run(() => this.findLive(token));
     if (!live?.liveChatId) throw new Error('No active YouTube live stream');
-    await json(`${API}/liveChat/messages?part=snippet`, {
+    await ytQuota.run(() => json(`${API}/liveChat/messages?part=snippet`, {
       method: 'POST', token,
       body: { snippet: { liveChatId: live.liveChatId, type: 'textMessageEvent', textMessageDetails: { messageText: text } } }
-    });
+    }));
   },
   async revoke(token) {
     await form('https://oauth2.googleapis.com/revoke', { token }).catch(() => {});
