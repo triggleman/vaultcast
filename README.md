@@ -188,6 +188,14 @@ Each widget is its own Browser Source, so you can place and size it anywhere in 
 - New installs open a **setup guide**: connect your platforms, add VaultCast to OBS, and send a test message and alert.
 - The **?** button at the top has the setup guide, a **tour** of the app, patch notes and a link to report a problem.
 
+**Text to speech** (Chat → Text to speech)
+
+- Reads chat out loud with the voices already on your computer (Windows voices, Mac `say`, or espeak on Linux). Free, no account.
+- **Who gets read** on each platform: Twitch, Kick, YouTube and Rumble can be everyone, subs & members, or mods & VIPs. TikTok can be everyone, subscribers, followers or gifters.
+- Optional command (e.g. `!tts`) so only messages that start with it are read.
+- Plays in OBS through `/widgets/tts.html` (tick "Control audio via OBS" for its own volume slider) or on this computer.
+- Skips links, `!` commands, bots and blocked words; trims spam; per-person cooldown; at most 5 waiting. Mods can type `!skip`.
+
 **TikTok LIVE** (Widgets → TikTok LIVE)
 
 - "X joined" lines in the VaultCast chat, grouped when lots of people join at once. They stay off the OBS chat overlay unless you turn that on.

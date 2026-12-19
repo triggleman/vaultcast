@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Text to speech</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<!-- Text to speech for OBS. Made by ToadFx.
+     Add as a Browser source (any size, it shows nothing) and tick "Control audio via OBS"
+     so the voice gets its own volume slider in OBS. -->
+<style>html, body { margin: 0; background: transparent; }</style>
+</head>
+<body>
+<script type="module">
+import { connect } from '/widgets/common.js';
+import { ttsPlayer } from '/widgets/ttsplay.js';
+const player = ttsPlayer('obs');
+connect((type, payload) => {
+  if (type === 'addon:tts:say') player.add(payload);
+  if (type === 'addon:tts:skip') player.skip();
+}, { widget: 'tts' });
+</script>
+</body>
+</html>

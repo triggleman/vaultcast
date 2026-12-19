@@ -44,10 +44,15 @@ export default function tiktok(hub, cfg) {
     if (cfg.apiKey) opts.apiKey = cfg.apiKey;
     conn = new TikTokLiveConnection(name, opts);
 
-    conn.on(WebcastEvent.CHAT, d => hub.push({
-      platform: 'tiktok', sourceId: d.common?.msgId, user: userFrom(d.user),
-      text: pick(d.comment, d.content, '')
-    }));
+    conn.on(WebcastEvent.CHAT, d => {
+      const user = userFrom(d.user), id = d.userIdentity || {};
+      // What TikTok says about this person and your channel (used by text-to-speech filters)
+      user.roles.sub = user.roles.sub || !!id.isSubscriberOfAnchor;
+      user.roles.mod = user.roles.mod || !!id.isModeratorOfAnchor;
+      user.roles.follower = !!(id.isFollowerOfAnchor || id.isMutualFollowingWithAnchor || Number(d.user?.followInfo?.followStatus) > 0);
+      user.roles.gifter = !!id.isGiftGiverOfAnchor;
+      hub.push({ platform: 'tiktok', sourceId: d.common?.msgId, user, text: pick(d.comment, d.content, '') });
+    });
 
     conn.on(WebcastEvent.GIFT, d => {
       // Streakable gifts fire on every combo tick — only show the final one

@@ -79,6 +79,9 @@
   .pill { font-size: 11px; letter-spacing:.08em; text-transform: uppercase; padding: 2px 6px; background:var(--ghost); color: var(--dim); }
   .pill.on { background: var(--ok-bg); color: var(--ok); }
   .pcard { display:flex; flex-direction:column; }
+  .ttsh { margin: 0 0 8px; font-size: 15px; }
+  .ttswho { display: grid; gap: 6px; } .ttsrow { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center; }
+  .ttsrow .pn { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13.5px; } .ttsrow img { width: 18px; height: 18px; }
   .ytblock { margin: 6px 0 4px; } .ytblock > label { margin-top: 0; }
   .ytres { display: grid; gap: 6px; margin-top: 8px; } .ytres:empty { display: none; }
   .ytch { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
@@ -816,7 +819,7 @@ label { font-size:12px; letter-spacing:0; }
   <section class="page" data-page="chat" hidden>
     <div class="phead"><h1>Chat</h1><span>Talk to every chat at once.</span></div>
     <div class="pbody">
-      <div class="ctabs"><button data-ctab="live" class="on">Live chat</button><button data-ctab="commands">Commands</button><button data-ctab="timers">Timed messages</button></div>
+      <div class="ctabs"><button data-ctab="live" class="on">Live chat</button><button data-ctab="commands">Commands</button><button data-ctab="timers">Timed messages</button><button data-ctab="tts">Text to speech</button></div>
       <div data-cpane="live"><div class="chatframe"><iframe id="chatFrame" title="Live chat"></iframe></div>
         <p class="note">Hover any message to <b>pin</b>, <b>delete</b>, <b>time out</b> or <b>ban</b> (Twitch, Kick and YouTube; you must be logged in and a mod there). Click a name for more options. First-time chatters show in orange and messages that mention you in gold. <b>Pop out</b> opens it in its own window for a second monitor.</p></div>
       <div data-cpane="commands" hidden>
@@ -842,6 +845,52 @@ label { font-size:12px; letter-spacing:0; }
             <label class="toggle"><input type="checkbox" id="cmdBanner"> Also show a banner on the overlay</label>
           </div>
           <p class="note">Use <code>{user}</code> for the viewer's name and <code>{platform}</code> for where they typed it. Example: <code>Welcome in, {user}!</code></p>
+        </div>
+      </div>
+      <div data-cpane="tts" hidden>
+        <div class="card" id="ttsCard">
+          <h2>Text to speech <small>reads chat out loud with your computer's voices, free</small></h2>
+          <div class="row" style="margin-top:0;flex-wrap:wrap">
+            <input type="text" id="ttsTry" placeholder="Type something to hear it…" style="flex:1;min-width:220px" maxlength="200">
+            <button id="ttsHear">🔊 Hear it</button>
+            <button class="ghost" id="ttsTestObs">Test in OBS</button>
+            <button class="ghost" id="ttsSkip" title="Stop what's being read (mods can type !skip in chat)">⏭ Skip</button>
+            <label class="toggle" style="margin:0"><input type="checkbox" id="ttsPaused"> Pause</label>
+          </div>
+          <div class="cols" style="margin-top:14px">
+            <div>
+              <h3 class="ttsh">Who gets read</h3>
+              <div class="ttswho" id="ttsWho"></div>
+              <label>Only read messages that start with <span class="note" style="margin:0">(blank = every message)</span></label>
+              <input type="text" id="ttsCmd" placeholder="e.g. !tts" maxlength="20" style="max-width:200px">
+              <h3 class="ttsh" style="margin-top:18px">Where it plays</h3>
+              <div class="stylechips" id="ttsWhere"></div>
+              <div id="ttsObsBox">
+                <p class="note" style="margin:6px 0">Add this to OBS as a Browser source (any size, nothing shows) and tick <b>Control audio via OBS</b> so the voice gets its own volume slider.</p>
+                <div class="url"><input type="text" id="u-tts" readonly><button class="ghost" data-copy="u-tts">Copy</button></div>
+              </div>
+              <p class="note" id="ttsCompNote" hidden style="margin:6px 0">VaultCast plays it through your speakers. OBS picks it up with your desktop audio. Keep VaultCast open while you stream.</p>
+            </div>
+            <div>
+              <h3 class="ttsh">Voice</h3>
+              <label>Voice</label><select id="ttsVoice"><option value="">Default voice</option></select>
+              <div class="grid2">
+                <div><label>Speed <span id="ttsRateV" class="note" style="margin:0"></span></label><input type="range" id="ttsRate" min="0.5" max="2" step="0.1"></div>
+                <div><label>Volume <span id="ttsVolV" class="note" style="margin:0"></span></label><input type="range" id="ttsVol" min="0" max="100" step="5"></div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="ttsName"> Say who it's from ("PixelDrifter says…")</label>
+              <h3 class="ttsh" style="margin-top:18px">Keep it clean</h3>
+              <div class="grid2">
+                <div><label>Longest message</label><input type="number" id="ttsMax" min="20" max="500"><span class="note">characters</span></div>
+                <div><label>Same person again after</label><input type="number" id="ttsCd" min="0" max="600"><span class="note">seconds</span></div>
+              </div>
+              <label class="toggle"><input type="checkbox" id="ttsLinks"> Skip messages with links</label>
+              <label class="toggle"><input type="checkbox" id="ttsCmds"> Skip ! commands</label>
+              <label>Never read messages with these words <span class="note" style="margin:0">(comma-separated)</span></label>
+              <textarea id="ttsBlocked" rows="2" placeholder="word, another word"></textarea>
+              <p class="note">Busy chat? Up to 5 messages wait their turn; older ones are skipped so it never falls behind. Mods can type <code>!skip</code>.</p>
+            </div>
+          </div>
         </div>
       </div>
       <div data-cpane="timers" hidden>
@@ -1693,7 +1742,7 @@ function renderStats(stats) {
 
 async function load() {
   state = await api('/api/state');
-  renderPlatforms(); renderAddons(); renderStats(state.stats); fillGoalForm(); fillAlertTheme(); await refreshSoundFiles(); renderSounds();
+  renderPlatforms(); renderAddons(); fillTTS(); renderStats(state.stats); fillGoalForm(); fillAlertTheme(); await refreshSoundFiles(); renderSounds();
   if (state.viewers) viewersNow = state.viewers;
   renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers(); fillWidgetSettings();
 }
@@ -1712,6 +1761,7 @@ function live() {
     if (type === 'alerts:outputs') alertOutputs = payload.count || 0;
     if (type === 'alerts:outputs') $('obsSoundNote').textContent = payload.count ? `🔊 ${payload.count === 1 ? 'Your OBS alert box is' : payload.count + ' alert boxes are'} open, so the sound plays there and the preview stays quiet (no double sound).` : '';
     if (type === 'addon:goal:state') showGoal(payload);
+    ttsMessage(type, payload);
     if (type === 'addon:tiktok:state') showTikTokTotals(payload);
     if (type === 'addon:pinned:state') showPinned(payload);
     if (type === 'message') addRecent(payload);
@@ -2016,6 +2066,75 @@ function renderDashMenu() {
 $('dashBtn').onclick = e => { e.stopPropagation(); renderDashMenu(); $('dashPop').hidden = !$('dashPop').hidden; };
 document.addEventListener('click', e => { if (!e.target.closest('.dashmenu')) $('dashPop').hidden = true; });
 
+
+// ── Chat page → Text to speech ──
+const TTS_MAIN = [['off', 'Off'], ['everyone', 'Everyone'], ['subs', 'Subs & members'], ['mods', 'Mods & VIPs']];
+const TTS_TIKTOK = [['off', 'Off'], ['everyone', 'Everyone'], ['subs', 'Subscribers'], ['followers', 'Followers'], ['gifters', 'Gifters']];
+let ttsVoicesLoaded = false;
+const ttsSave = patch => saveAddonQuiet('tts', patch);
+function fillTTS() {
+  const a = addonByName('tts'); if (!a) return;
+  const t = a.settings, put = (id, v, prop = 'value') => { if (document.activeElement !== $(id)) $(id)[prop] = v; };
+  const box = $('ttsWho');
+  if (!box.contains(document.activeElement)) {
+    box.textContent = '';
+    for (const [p, label] of [['twitch', 'Twitch'], ['kick', 'Kick'], ['youtube', 'YouTube'], ['rumble', 'Rumble'], ['tiktok', 'TikTok']]) {
+      const row = document.createElement('div'); row.className = 'ttsrow';
+      const nm = document.createElement('span'); nm.className = 'pn';
+      const img = document.createElement('img'); img.src = `/icons/${p}.png`; img.alt = ''; nm.append(img, label);
+      const sel = document.createElement('select');
+      for (const [v, n] of p === 'tiktok' ? TTS_TIKTOK : TTS_MAIN) sel.append(new Option(n, v));
+      sel.value = t.who?.[p] || 'off';
+      sel.onchange = () => ttsSave({ who: { ...(t.who || {}), [p]: sel.value } });
+      row.append(nm, sel); box.append(row);
+    }
+  }
+  chips('ttsWhere', { obs: 'OBS (its own audio source)', computer: 'This computer' }, t.playOn || 'obs', k => { ttsSave({ playOn: k }).then(fillTTS); });
+  $('ttsObsBox').hidden = t.playOn === 'computer'; $('ttsCompNote').hidden = t.playOn !== 'computer';
+  $('u-tts').value = location.origin + '/widgets/tts.html';
+  put('ttsCmd', t.command || ''); put('ttsName', t.sayName !== false, 'checked'); put('ttsPaused', !!t.paused, 'checked');
+  put('ttsRate', t.rate || 1); put('ttsVol', t.volume ?? 80); put('ttsMax', t.maxLength || 200); put('ttsCd', t.cooldown ?? 15);
+  put('ttsLinks', t.skipLinks !== false, 'checked'); put('ttsCmds', t.skipCommands !== false, 'checked'); put('ttsBlocked', (t.blocked || []).join(', '));
+  $('ttsRateV').textContent = `${Number(t.rate || 1).toFixed(1)}×`; $('ttsVolV').textContent = `${t.volume ?? 80}%`;
+  if (!ttsVoicesLoaded) {
+    ttsVoicesLoaded = true;
+    api('/api/addon/tts/voices', {}).then(r => {
+      let names = r?.result?.voices || [];
+      if (!names.length && 'speechSynthesis' in window) names = speechSynthesis.getVoices().map(v => v.name);   // no voice engine: the window's own voices
+      const sel = $('ttsVoice'); for (const n of names) sel.append(new Option(n.replace(/^Microsoft /, ''), n));
+      sel.value = addonByName('tts')?.settings.voice || '';
+    });
+  } else put('ttsVoice', t.voice || '');
+}
+$('ttsVoice').onchange = () => ttsSave({ voice: $('ttsVoice').value });
+$('ttsRate').oninput = () => { $('ttsRateV').textContent = `${Number($('ttsRate').value).toFixed(1)}×`; };
+$('ttsRate').onchange = () => ttsSave({ rate: Number($('ttsRate').value) });
+$('ttsVol').oninput = () => { $('ttsVolV').textContent = `${$('ttsVol').value}%`; };
+$('ttsVol').onchange = () => ttsSave({ volume: Number($('ttsVol').value) });
+$('ttsName').onchange = () => ttsSave({ sayName: $('ttsName').checked });
+$('ttsPaused').onchange = () => ttsSave({ paused: $('ttsPaused').checked });
+$('ttsCmd').onchange = () => ttsSave({ command: $('ttsCmd').value.trim().split(/\s/)[0] || '' });
+$('ttsMax').onchange = () => ttsSave({ maxLength: Math.min(500, Math.max(20, Number($('ttsMax').value) || 200)) });
+$('ttsCd').onchange = () => ttsSave({ cooldown: Math.min(600, Math.max(0, Number($('ttsCd').value) || 0)) });
+$('ttsLinks').onchange = () => ttsSave({ skipLinks: $('ttsLinks').checked });
+$('ttsCmds').onchange = () => ttsSave({ skipCommands: $('ttsCmds').checked });
+$('ttsBlocked').onchange = () => ttsSave({ blocked: $('ttsBlocked').value.split(',').map(w => w.trim()).filter(Boolean).slice(0, 200) });
+const ttsTest = async (where, btn) => {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = '…';
+  await api('/api/addon/tts/test', { text: $('ttsTry').value, where }).catch(() => {});
+  btn.disabled = false; btn.textContent = label;
+};
+$('ttsHear').onclick = () => ttsTest('here', $('ttsHear'));
+$('ttsTry').addEventListener('keydown', e => { if (e.key === 'Enter') $('ttsHear').click(); });
+$('ttsTestObs').onclick = () => ttsTest('obs', $('ttsTestObs'));
+$('ttsSkip').onclick = () => api('/api/addon/tts/skip', {});
+// "This computer": the VaultCast window plays it
+let ttsHere = null;
+const ttsHereReady = import('/widgets/ttsplay.js').then(m => { ttsHere = m.ttsPlayer('computer'); });
+function ttsMessage(type, payload) {
+  if (type === 'addon:tts:say') ttsHereReady.then(() => ttsHere.add(payload));
+  if (type === 'addon:tts:skip') ttsHere?.skip();
+}
 
 // ── Chat page: tabs, commands editor, timed messages ──
 document.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => {
@@ -2403,6 +2522,10 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.15.0', date: 'December 19, 2026', title: 'Text to speech', sub: 'Chat, read out loud. Free, with your computer\'s own voices.', items: [
+    ['🔊', 'Who gets read', 'For each platform: everyone, subs & members, or mods & VIPs. On TikTok: everyone, subscribers, followers or gifters.'],
+    ['🎙', 'Pick a voice', 'Choose the voice, speed and volume, and play it in OBS (its own volume slider) or on this computer.'],
+    ['🧹', 'Keeps it clean', 'Skips links, commands, bots and words you block, trims spam, and gives each person a cooldown. Mods can type !skip.'] ] },
   { v: '1.11.0', date: 'December 18, 2026', title: 'YouTube without logging in', sub: 'Just type your channel name.', items: [
     ['▶', 'Find your channel', 'Type your YouTube name, @handle or any link, pick your channel and VaultCast reads its chat. No login needed.'],
     ['🔑', 'Login is optional', 'Log in only if you want to send chat and moderate on YouTube from VaultCast.'],

@@ -189,7 +189,7 @@ const TOUR = [
   ['[data-go="overlay"]', 'Overlay', 'Your chat overlay for OBS. Pick a style and size, then copy the link.'],
   ['[data-go="alerts"]', 'Alerts', 'The alert box for follows, subs, gifts and raids. Pick a look, set sounds, or upload your own design.'],
   ['[data-go="widgets"]', 'Widgets', 'Goal bars, event lists, viewer counts, now playing, plus TikTok leaderboards, goals and hearts.'],
-  ['[data-go="chat"]', 'Chat', 'Every chat in one window. Moderate, set up commands and timed messages, or pop it out onto a second screen.'],
+  ['[data-go="chat"]', 'Chat', 'Every chat in one window. Moderate, set up commands, timed messages and text to speech, or pop it out onto a second screen.'],
   ['[data-go="addons"]', 'Add-ons', 'Turn features on or off, like highlights, the spam filter and TikTok extras.'],
   ['[data-go="settings"]', 'Settings', 'Pick a theme for the app, check for updates and more.'],
   ['#topChips', 'Platform status', 'Each platform and whether it’s connected. Green means you’re live and VaultCast is reading chat.'],

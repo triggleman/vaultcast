@@ -13,6 +13,7 @@ import { importCommands } from './src/importers.js';
 import { NowPlaying } from './src/nowplaying.js';
 import { AlertBoxes, MAX_MEDIA } from './src/alertboxes.js';
 import { findChannel } from './src/ytlookup.js';
+import { TTS_DIR } from './src/tts.js';
 import { FileStore } from './src/accounts/store.js';
 import twitch from './src/connectors/twitch.js';
 import youtube from './src/connectors/youtube.js';
@@ -81,6 +82,7 @@ app.use((req, res, next) => {
 app.use('/sounds/custom', express.static(IS_APP ? path.join(DATA_DIR, 'sounds') : path.join(ROOT, 'public', 'sounds', 'custom')));
 const ALERTBOX_DIR = IS_APP ? path.join(DATA_DIR, 'alertboxes') : path.join(ROOT, 'data', 'alertboxes');
 app.use('/alertboxes', express.static(ALERTBOX_DIR, { setHeaders: res => res.set('Cache-Control', 'no-store') }));
+app.use('/tts', express.static(TTS_DIR, { setHeaders: res => res.set('Cache-Control', 'no-store') }));   // spoken chat (text to speech)
 app.use(express.static(path.join(ROOT, 'public')));
 app.get('/', (req, res) => res.redirect('/dashboard.html'));
 
