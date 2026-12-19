@@ -9,12 +9,21 @@
 // like to a file in your data folder, so it can be fixed quickly.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { DATA_DIR } from '../config.js';
 import { plus } from '../plus.js';
 
 const PARTITION = 'persist:vaultcast-x';
 const CHECK_LIVE = 60;        // seconds between "are you live?" checks
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const PRELOAD = path.join(path.dirname(fileURLToPath(import.meta.url)), 'x-preload.cjs');
+// Look like the normal Chrome that VaultCast is built on (same version), not "Electron": X turns odd-looking browsers away
+const OS = { win32: 'Windows NT 10.0; Win64; x64', darwin: 'Macintosh; Intel Mac OS X 10_15_7', linux: 'X11; Linux x86_64' }[process.platform] || 'Windows NT 10.0; Win64; x64';
+const UA = `Mozilla/5.0 (${OS}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${(process.versions.chrome || '131.0.0.0').split('.')[0]}.0.0.0 Safari/537.36`;
+async function xSession(e) {
+  const ses = e.session.fromPartition(PARTITION);
+  ses.setUserAgent(UA);
+  return ses;
+}
 
 async function electron() {
   try { const e = await import('electron'); return typeof e.BrowserWindow === 'function' ? e : (e.default?.BrowserWindow ? e.default : null); }
@@ -25,9 +34,10 @@ async function electron() {
 export async function openXLogin() {
   const e = await electron();
   if (!e) throw new Error('Signing in to X needs the VaultCast desktop app.');
+  await xSession(e);
   const closed = new Promise(resolve => {
     const w = new e.BrowserWindow({ width: 520, height: 760, title: 'Sign in to X · VaultCast', autoHideMenuBar: true,
-      webPreferences: { partition: PARTITION, contextIsolation: true, sandbox: true } });
+      webPreferences: { partition: PARTITION, contextIsolation: true, sandbox: true, preload: PRELOAD } });
     w.webContents.setUserAgent(UA);
     w.loadURL('https://x.com/i/flow/login');
     // Close by itself once signed in (X sends you to /home)
@@ -97,8 +107,9 @@ export default function x(hub, cfg) {
   async function open(url) {
     const e = await electron();
     if (!win || win.isDestroyed()) {
+      await xSession(e);
       win = new e.BrowserWindow({ show: false, width: 1280, height: 900,
-        webPreferences: { partition: PARTITION, contextIsolation: true, sandbox: true, backgroundThrottling: false } });
+        webPreferences: { partition: PARTITION, contextIsolation: true, sandbox: true, backgroundThrottling: false, preload: PRELOAD } });
       win.webContents.setUserAgent(UA);
       win.webContents.setAudioMuted(true);
     }
