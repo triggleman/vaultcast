@@ -115,6 +115,8 @@ export class AddonManager {
       /** Post to one platform's chat, or 'all' logged-in platforms. */
       sendChat: (platform, text) => hub.sendChat ? hub.sendChat(platform, text) : Promise.resolve({}),
       log: (...a) => console.log(`[${name}]`, ...a),
+      /** VaultCast's settings (read-only use: platform channels and handles). */
+      config: this.config,
       hub
     };
   }

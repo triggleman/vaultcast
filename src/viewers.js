@@ -12,6 +12,7 @@ export function startViewerPolling({ hub, accounts, userId, config }) {
       { headers: { Authorization: `Bearer ${token}`, 'Client-Id': accounts.appFor(acc, 'twitch').clientId } });
     if (!res.ok) throw new Error('twitch viewers HTTP ' + res.status);
     const s = (await res.json()).data?.[0];
+    hub.liveInfo = { ...(hub.liveInfo || {}), twitch: s ? { title: s.title, game: s.game_name, login: s.user_login } : null };   // for go-live posts
     hub.setViewers('twitch', s ? s.viewer_count : null);
   }
   async function kick() {
@@ -22,6 +23,7 @@ export function startViewerPolling({ hub, accounts, userId, config }) {
       { headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' } });
     if (!res.ok) throw new Error('kick viewers HTTP ' + res.status);
     const s = (await res.json()).data?.[0];
+    hub.liveInfo = { ...(hub.liveInfo || {}), kick: s ? { title: s.stream_title, game: s.category?.name, login: s.slug } : null };
     hub.setViewers('kick', s ? s.viewer_count : null);
   }
   const tick = () => {
