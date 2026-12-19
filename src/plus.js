@@ -12,7 +12,8 @@ import { DATA_DIR, BUILTIN_AUTH_SERVER } from './config.js';
 import { installId } from './usage.js';
 
 // Filled in at launch from https://vaultcast-auth.netlify.app/plus/pubkey
-const PUBLIC_KEY = process.env.VAULTCAST_PLUS_PUBKEY || '';
+const PUBLIC_KEY = process.env.VAULTCAST_PLUS_PUBKEY ||
+  '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjE72bEsZ8i2w7+uxCMKplizuypvjsnHs6DdQVB5mdT0=\n-----END PUBLIC KEY-----\n';
 // Polar checkout link, filled in at launch
 export const CHECKOUT_URL = process.env.VAULTCAST_PLUS_CHECKOUT || 'https://buy.polar.sh/polar_cl_vhvRepmviFZrugFsL15WVHcqPmaAWflah6Bth41wZfD';
 const SERVER = () => process.env.VAULTCAST_PLUS_SERVER || BUILTIN_AUTH_SERVER;
