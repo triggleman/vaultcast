@@ -4,7 +4,7 @@ document.documentElement.style.setProperty('--scale', q.get('scale') || 1);
 
 export const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export const PC_RGB = { twitch: '145,70,255', youtube: '255,0,51', kick: '83,252,24', tiktok: '37,244,238', rumble: '133,199,66', system: '247,201,72' };
+export const PC_RGB = { twitch: '145,70,255', youtube: '255,0,51', kick: '83,252,24', tiktok: '37,244,238', rumble: '133,199,66', x: '231,233,234', system: '247,201,72' };
 
 export function icon(platform, cls = 'picon') {
   if (!platform || platform === 'system') { const c = el('span', cls + ' crown', '♛'); c.style.color = 'var(--gold)'; return c; }

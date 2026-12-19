@@ -1143,7 +1143,8 @@ const PLATFORMS = {
   youtube: { label: 'YouTube', fields: [['liveId', 'Live video ID (optional, only if VaultCast can’t find your stream)']] },
   kick:    { label: 'Kick',    fields: [['channel', 'Channel name'], ['chatroomId', 'Chatroom ID (auto, or paste it)']] },
   tiktok:  { label: 'TikTok',  fields: [['username', 'Username'], ['apiKey', 'Euler Stream API key (optional)']], toggles: [['showLikes', 'Show likes']] },
-  rumble:  { label: 'Rumble',  fields: [], note: 'Rumble chat comes through the key you connect above.' }
+  rumble:  { label: 'Rumble',  fields: [], note: 'Rumble chat comes through the key you connect above.' },
+  x:       { label: 'X',       fields: [['handle', 'Your X username'], ['url', 'Live broadcast link (optional, only if VaultCast can\u2019t find your live)']], note: 'VaultCast finds your X live by itself from the LIVE badge on your profile.' }
 };
 const ACC_ORDER = ['twitch', 'youtube', 'kick', 'rumble', 'tiktok'];
 const $ = id => document.getElementById(id);
@@ -1260,6 +1261,14 @@ function accountRow(id, card) {
   const title = document.createElement('b'); const sub = document.createElement('small');
   who.append(title, sub);
   const label = PLATFORMS[id].label;
+  if (id === 'x') {
+    title.textContent = 'Sign in to X once'; sub.textContent = 'VaultCast reads your live chat with your own X login, in a window inside the app. It never sees your password.';
+    const go = document.createElement('button'); go.textContent = 'Sign in to X';
+    go.onclick = async () => { const r = await fetch('/api/x/login', { method: 'POST' }).then(r => r.json()).catch(() => ({})); if (r.error) alert(r.error); };
+    const snap = document.createElement('button'); snap.className = 'ghost'; snap.textContent = 'Save chat snapshot'; snap.title = 'If X chat looks wrong, this saves what the chat looks like so it can be fixed';
+    snap.onclick = async () => { const r = await fetch('/api/x/snapshot', { method: 'POST' }).then(r => r.json()); alert(r.error || `Saved to:\n${r.file}\n\nSend this file to ToadFx so X chat can be fixed.`); };
+    row.append(who, go, snap); return row;
+  }
   if (id === 'tiktok') {
     title.textContent = 'No login needed'; sub.textContent = "TikTok has no official login. VaultCast reads your chat by username.";
     row.append(who); return row;
@@ -1417,13 +1426,13 @@ function ytChannelBlock(cfg) {
 // ── Connections: your platforms as blocks (click to open), and + blocks to add the rest ──
 var openPlat = (() => { try { return localStorage.getItem('vc-ptile') || null; } catch { return null; } })();
 const PLAT_BLURB = { twitch: 'Twitch chat, alerts and viewers.', kick: 'Kick chat, alerts and viewers.', youtube: 'YouTube chat, Super Chats and viewers.',
-  tiktok: 'TikTok LIVE chat, gifts, likes and follows.', rumble: 'Rumble chat and rants.' };
+  tiktok: 'TikTok LIVE chat, gifts, likes and follows.', rumble: 'Rumble chat and rants.', x: 'X live chat. ★ VaultCast+' };
 const STATE_WORDS = { connected: 'Connected', connecting: 'Connecting…', offline: 'Offline', error: 'Problem', disabled: 'Needs setup', waiting: 'Waiting for LIVE' };
 function setOpenPlat(key) { openPlat = key; try { key ? localStorage.setItem('vc-ptile', key) : localStorage.removeItem('vc-ptile'); } catch {} }
 function platSummary(key) {
   const cfg = state.config.platforms[key] || {}, a = state.accounts[key], st = state.status[key] || {};
   const who = a?.connected ? (a.profile?.name || a.profile?.login) : null;
-  const ch = key === 'youtube' ? (cfg.title || cfg.handle) : key === 'tiktok' ? (cfg.username && '@' + cfg.username) : cfg.channel;
+  const ch = key === 'youtube' ? (cfg.title || cfg.handle) : key === 'tiktok' ? (cfg.username && '@' + cfg.username) : key === 'x' ? (cfg.handle && '@' + cfg.handle.replace(/^@/, '')) : cfg.channel;
   return [who ? `Logged in as ${who}` : ch ? ch : '', st.state === 'error' || st.state === 'disabled' ? (st.detail || '') : ''].filter(Boolean).join(' · ') || PLAT_BLURB[key];
 }
 async function addPlatform(key) {
@@ -1496,7 +1505,7 @@ function renderPlatforms() {
       if (key === 'kick') { const n = document.createElement('p'); n.className = 'note';
         n.innerHTML = `If it says "lookup blocked", open <a target="_blank" rel="noopener"></a> in your browser, find <code>"chatroom":{"id":</code> and paste that number into Chatroom ID.`;
         const l = n.querySelector('a'); l.href = `https://kick.com/api/v2/channels/${cfg.channel || ''}`; l.textContent = `kick.com/api/v2/channels/${cfg.channel || '…'}`; body.append(n); }
-      if (key === 'youtube' || key === 'tiktok') { const n = document.createElement('p'); n.className = 'note'; n.textContent = `${def.label} only connects while you're live. VaultCast checks again by itself every minute.`; body.append(n); }
+      if (key === 'youtube' || key === 'tiktok' || key === 'x') { const n = document.createElement('p'); n.className = 'note'; n.textContent = `${def.label} only connects while you're live. VaultCast checks again by itself every minute.`; body.append(n); }
       const foot = document.createElement('div'); foot.className = 'row pt-foot';
       const save = document.createElement('button'); save.textContent = 'Save & reconnect'; save.onclick = () => $('savePlatforms').click();
       const sp = document.createElement('span'); sp.style.flex = '1';
@@ -2049,7 +2058,7 @@ function live() {
 
 // ═══════════ Control Center: pages, Home, themes, patch notes, search ═══════════
 let alertOutputs = 0, lastGoal = null, lastPinned = null;
-const PLAT_COLORS = { twitch:'#9146FF', youtube:'#FF0033', kick:'#53FC18', tiktok:'#25F4EE', rumble:'#85C742' };
+const PLAT_COLORS = { twitch:'#9146FF', youtube:'#FF0033', kick:'#53FC18', tiktok:'#25F4EE', rumble:'#85C742', x:'#E7E9EA' };
 const PAGES = { home:'Home', connections:'Connections', overlay:'Overlay', alerts:'Alerts', widgets:'Widgets', chat:'Chat', addons:'Add-ons', settings:'Settings' };
 
 function go(page, focusId) {
@@ -2343,7 +2352,7 @@ function fillTTS() {
   const box = $('ttsWho');
   if (!box.contains(document.activeElement)) {
     box.textContent = '';
-    for (const [p, label] of [['twitch', 'Twitch'], ['kick', 'Kick'], ['youtube', 'YouTube'], ['rumble', 'Rumble'], ['tiktok', 'TikTok']]) {
+    for (const [p, label] of [['twitch', 'Twitch'], ['kick', 'Kick'], ['youtube', 'YouTube'], ['rumble', 'Rumble'], ['x', 'X'], ['tiktok', 'TikTok']]) {
       const row = document.createElement('div'); row.className = 'ttsrow';
       const nm = document.createElement('span'); nm.className = 'pn';
       const img = document.createElement('img'); img.src = `/icons/${p}.png`; img.alt = ''; nm.append(img, label);
@@ -2521,7 +2530,7 @@ $('timerSave').onclick = () => {
 // ── Event list + viewer count widgets ──
 let evStyle = 'list', lastEvents = [], viewersNow = {}, evShow = {};
 const EV_TYPES = { follow: 'Follows', sub: 'Subs', member: 'Members', giftsub: 'Gift subs', cheer: 'Bits', superchat: 'Super Chats', rant: 'Rants', gift: 'TikTok gifts', raid: 'Raids', like: 'Likes' };
-const VW_ALL = ['twitch', 'youtube', 'kick', 'tiktok', 'rumble'];
+const VW_ALL = ['twitch', 'youtube', 'kick', 'tiktok', 'rumble', 'x'];
 let vw = { order: [...VW_ALL], hidden: [], style: 'row', showOffline: false };
 const agoTxt = ts => { const s = Math.max(0, (Date.now() - ts) / 1000); return s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : Math.floor(s / 86400) + 'd'; };
 async function saveAddonQuiet(name, patch) {

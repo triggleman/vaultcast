@@ -5,7 +5,7 @@
 import { voice } from '../../src/tts.js';
 
 const BOTS = ['nightbot', 'streamelements', 'streamlabs', 'moobot', 'fossabot', 'botrix', 'kickbot', 'sery_bot', 'wizebot', 'vaultcast'];
-const PLATFORMS = ['twitch', 'kick', 'youtube', 'rumble', 'tiktok'];
+const PLATFORMS = ['twitch', 'kick', 'youtube', 'rumble', 'x', 'tiktok'];
 
 export default {
   name: 'Text to speech',
@@ -13,7 +13,7 @@ export default {
   enabledByDefault: true,
 
   defaults: {
-    who: { twitch: 'off', kick: 'off', youtube: 'off', rumble: 'off', tiktok: 'off' },
+    who: { twitch: 'off', kick: 'off', youtube: 'off', rumble: 'off', x: 'off', tiktok: 'off' },
     // twitch/kick/youtube/rumble: off · everyone · subs · mods     tiktok: off · everyone · subs · followers · gifters
     command: '',              // e.g. "!tts": only read messages that start with it (blank = every message)
     sayName: true,            // "PixelDrifter says ..."

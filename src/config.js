@@ -36,7 +36,8 @@ export const DEFAULT_CONFIG = {
       pusherCluster: 'us2'
     },
     tiktok: { enabled: false, username: '', retrySeconds: 60, showLikes: false, apiKey: '' },
-    rumble: { enabled: false }
+    rumble: { enabled: false },
+    x: { enabled: false, handle: '', url: '' }
   },
   addons: {}
 };

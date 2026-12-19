@@ -50,7 +50,7 @@ const TYPES = {
 };
 
 const stage = document.getElementById('stage');
-const PC_RGB = { twitch:'145,70,255', youtube:'255,0,51', kick:'83,252,24', tiktok:'37,244,238', rumble:'133,199,66', system:'247,201,72' };
+const PC_RGB = { twitch:'145,70,255', youtube:'255,0,51', kick:'83,252,24', tiktok:'37,244,238', rumble:'133,199,66', x:'231,233,234', system:'247,201,72' };
 
 // [number, words] for the line under the name, e.g. ['5', ' subs'], or null
 function subParts(a) {
@@ -107,7 +107,7 @@ function getBox(id) {
     return box;
   }).catch(() => { setTimeout(() => delete boxes[id], 10000); return null; });
 }
-const PLATFORM_NAME = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble' };
+const PLATFORM_NAME = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble', x: 'X' };
 const FONT_CSS = { Impact: 'Impact, "Arial Black", sans-serif' };
 
 // Image / GIF / video with your text on it

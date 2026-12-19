@@ -93,9 +93,9 @@ const GIFT_COLORS = { pink: '#FE2C55', purple: '#a855f7', gold: '#F7C948' };
 const fxReady = import('/widgets/fx.js');
 let replaying = false;   // no panel bursts for old messages when the chat reloads
 const $ = id => document.getElementById(id);
-const P = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble' };
+const P = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble', x: 'X' };
 const MODABLE = ['twitch', 'kick', 'youtube'];
-const COLORS = { twitch: '#9146FF', youtube: '#FF4D6D', kick: '#53FC18', tiktok: '#25F4EE', rumble: '#85C742' };
+const COLORS = { twitch: '#9146FF', youtube: '#FF4D6D', kick: '#53FC18', tiktok: '#25F4EE', rumble: '#85C742', x: '#E7E9EA' };
 const q = new URLSearchParams(location.search);
 if (q.get('embed') === '1') { document.body.classList.add('embed'); } else { $('popout').hidden = true; }
 let hidden = new Set(JSON.parse(localStorage.getItem('vc-chat-hidden') || '[]'));

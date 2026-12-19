@@ -1,7 +1,7 @@
 // Chat commands. When anyone types one of these on any platform, VaultCast replies in that chat
 // (if you're logged in there) and can pop a banner on the overlay.
 // Edit them in the dashboard: Chat → Commands. Replies can use {user} and {platform}.
-const LABEL = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble' };
+const LABEL = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble', x: 'X' };
 
 export default {
   name: 'Chat Commands',

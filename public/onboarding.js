@@ -131,7 +131,7 @@ function linkRow(label, url, size) {
   return h('div', { className: 'ob-link' }, h('span', { textContent: label }), input, copy, h('small', { textContent: size }));
 }
 function platRow(p) {
-  const label = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble' }[p];
+  const label = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble', x: 'X' }[p];
   const acc = state?.accounts?.[p], st = state?.status?.[p]?.state;
   const row = h('div', { className: 'ob-plat' }, h('img', { src: `/icons/${p}.png`, alt: '' }));
   const name = h('div', { className: 'n' }, h('b', { textContent: label }));

@@ -22,8 +22,9 @@ import youtube from './src/connectors/youtube.js';
 import kick from './src/connectors/kick.js';
 import tiktok from './src/connectors/tiktok.js';
 import rumble from './src/connectors/rumble.js';
+import x, { openXLogin } from './src/connectors/x.js';
 
-const CONNECTORS = { twitch, youtube, kick, tiktok, rumble };
+const CONNECTORS = { twitch, youtube, kick, tiktok, rumble, x };
 const USER = 'local';   // single-user for now; the public app will use each signed-in user's id
 
 const config = loadConfig();
@@ -53,8 +54,8 @@ async function startConnector(name) {
     if (name === 'youtube' && !effective.handle && !effective.channelId) effective.channelId = acc.profile.channelId;
   }
   const missing = { twitch: !effective.channel, kick: !effective.channel && !effective.chatroomId,
-    youtube: !effective.handle && !effective.channelId && !effective.liveId, tiktok: !effective.username }[name];
-  if (missing) return hub.setStatus(name, 'disabled', name === 'tiktok' ? 'type your TikTok username below' : 'log in above, or type your channel below');
+    youtube: !effective.handle && !effective.channelId && !effective.liveId, tiktok: !effective.username, x: !effective.handle && !effective.url }[name];
+  if (missing) return hub.setStatus(name, 'disabled', name === 'tiktok' ? 'type your TikTok username below' : name === 'x' ? 'type your X username below' : 'log in above, or type your channel below');
   running[name] = CONNECTORS[name](hub, effective, { accounts, userId: USER });
   running[name].start().catch(e => hub.setStatus(name, 'error', e.message));
 }
@@ -145,6 +146,15 @@ app.post('/api/youtube/use', async (req, res) => {
 // VaultCast+
 const plusApi = fn => async (req, res) => { try { res.json(await fn(req)); } catch (e) { res.status(400).json({ error: e.message }); } };
 app.get('/api/plus', (req, res) => res.json(plus.status()));
+// X: sign in once in a VaultCast window; save what the chat looks like (for fixing it if X changes)
+app.post('/api/x/login', async (req, res) => {
+  try { const { closed } = await openXLogin(); res.json({ ok: true }); closed.then(() => startConnector('x')); }
+  catch (e) { res.status(400).json({ error: e.message }); }
+});
+app.post('/api/x/snapshot', async (req, res) => {
+  try { res.json({ ok: true, file: await running.x?.snapshot?.() ?? (() => { throw new Error('Add X on the Connections page first.'); })() }); }
+  catch (e) { res.status(400).json({ error: e.message }); }
+});
 app.post('/api/plus/activate', plusApi(req => plus.activate(req.body?.key)));
 app.post('/api/plus/refresh', plusApi(() => plus.refresh()));
 app.post('/api/plus/deactivate', plusApi(() => plus.deactivate()));
@@ -361,6 +371,7 @@ app.post('/api/test', (req, res) => {
     { platform: 'kick', user: { name: 'cashout_carl', color: '#53fc18', roles: { mod: true } }, text: 'GG toad, cash out was clean' },
     { platform: 'tiktok', user: { name: 'jess.plays' }, text: 'what sens are you running on controller?' },
     { platform: 'rumble', user: { name: 'RumbleRay', roles: { sub: true } }, text: 'watching from Rumble 👋' },
+    { platform: 'x', user: { name: 'Xavier' }, text: 'tuned in from X 🔥' },
     { platform: 'rumble', kind: 'event', user: { name: 'GoldRush' }, text: 'clip that!', event: { type: 'rant', label: 'Rant $10', amount: 10 } },
     { platform: 'tiktok', kind: 'event', user: { name: 'bigdawg' }, text: '', event: { type: 'gift', label: 'sent Rose ×5', amount: 5 } },
     { platform: 'twitch', kind: 'event', user: { name: 'ShadowStep', roles: { sub: true } }, text: 'still here!', event: { type: 'sub', label: 'resubscribed · 7 months' } },
@@ -411,7 +422,7 @@ saveConfig(config);
 if (!config.platformsChosen) {
   for (const [p, c] of Object.entries(config.platforms)) {
     if (!c.enabled) continue;
-    const set = { twitch: c.channel, kick: c.channel || c.chatroomId, youtube: c.handle || c.channelId || c.liveId, tiktok: c.username, rumble: false }[p];
+    const set = { twitch: c.channel, kick: c.channel || c.chatroomId, youtube: c.handle || c.channelId || c.liveId, tiktok: c.username, rumble: false, x: c.handle }[p];
     if (!set && !(await accounts.get(USER, p).catch(() => null))) c.enabled = false;
   }
   config.platformsChosen = true; saveConfig(config);
@@ -420,7 +431,7 @@ await startConnectors();
 startViewerPolling({ hub, accounts, userId: USER, config });
 nowPlaying.start();
 startUsagePing({ config, version: APP_VERSION });
-plus.onChange(st => hub.broadcast('plus', st));
+plus.onChange(st => { hub.broadcast('plus', st); if (config.platforms.x?.enabled) startConnector('x'); });
 plus.start();
 
 export const ready = new Promise((resolve, reject) => {

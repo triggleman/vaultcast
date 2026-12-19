@@ -28,7 +28,7 @@ export const PLUS_FEATURES = [
   { id: 'hypetrain', title: 'Hype train', desc: 'Support from every platform fuels one train, with a top 3.' },
   { id: 'credits', title: 'End credits', desc: 'Scrolling thank-you to everyone from this stream.' },
   { id: 'spotlight', title: 'Show on stream', desc: 'Click any message or gift to pop it up over gameplay.' },
-  { id: 'x', title: 'X (Twitter) live chat', desc: 'Add X to your merged chat.', soon: true },
+  { id: 'x', title: 'X live chat', desc: 'Add your X live chat to the merged chat.' },
   { id: 'packs', title: 'Theme packs', desc: 'New chat, alert and widget looks, added every month.', soon: true },
   { id: 'borders', title: 'Webcam borders', desc: 'Animated frames for your camera.', soon: true },
   { id: 'tiktok-overlays', title: 'TikTok overlays', desc: 'Extra overlays made for TikTok LIVE.', soon: true }

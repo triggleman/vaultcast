@@ -18,7 +18,7 @@
     --bone-dim: #b9b2a3;
     --scale: 1;
     --notch: 10px;
-    --twitch: #9146FF; --youtube: #FF0033; --kick: #53FC18; --tiktok: #25F4EE; --rumble: #85C742; --system: #F7C948; --test: #888;
+    --twitch: #9146FF; --youtube: #FF0033; --kick: #53FC18; --tiktok: #25F4EE; --rumble: #85C742; --x: #E7E9EA; --system: #F7C948; --test: #888;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: transparent; color-scheme: normal; overflow: hidden; height: 100%; }
@@ -239,9 +239,9 @@ if (q.get('status') === '1') document.body.classList.add('status');
 if (q.get('toast') === 'bottom') document.body.classList.add('toast-bottom');
 
 const feed = document.getElementById('feed');
-const SHORT = { twitch: 'TW', youtube: 'YT', kick: 'KK', tiktok: 'TT', rumble: 'RB', system: '♛', test: 'TS' };
-const PC_RGB = { twitch: '145,70,255', youtube: '255,0,51', kick: '83,252,24', tiktok: '37,244,238', rumble: '133,199,66', system: '247,201,72', test: '136,136,136' };
-const ICONS = new Set(['twitch', 'youtube', 'kick', 'tiktok', 'rumble']);
+const SHORT = { twitch: 'TW', youtube: 'YT', kick: 'KK', tiktok: 'TT', rumble: 'RB', x: 'X', system: '♛', test: 'TS' };
+const PC_RGB = { twitch: '145,70,255', youtube: '255,0,51', kick: '83,252,24', tiktok: '37,244,238', rumble: '133,199,66', x: '231,233,234', system: '247,201,72', test: '136,136,136' };
+const ICONS = new Set(['twitch', 'youtube', 'kick', 'tiktok', 'rumble', 'x']);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 function readable(color) {
