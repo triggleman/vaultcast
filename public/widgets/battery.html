@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Like Battery</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  /* Likes charge the battery; when it's full it bursts into confetti and starts again. ?scale=1.2 */
+  #wrap { position:absolute; inset:0; display:grid; place-items:center; }
+  .bat { display:flex; align-items:center; gap:calc(6px * var(--scale)); }
+  .b { position:relative; width:calc(240px * var(--scale)); height:calc(96px * var(--scale)); border:calc(5px * var(--scale)) solid #fff; border-radius:calc(16px * var(--scale)); padding:calc(6px * var(--scale)); box-shadow:0 6px 20px rgba(0,0,0,.5); background:rgba(0,0,0,.45); }
+  .b i { display:block; height:100%; width:0; border-radius:calc(8px * var(--scale)); background:linear-gradient(90deg, #fe2c55, #25f4ee); transition:width .4s; }
+  .b.full i { animation:glow .5s 3; }
+  .nub { width:calc(12px * var(--scale)); height:calc(34px * var(--scale)); background:#fff; border-radius:0 6px 6px 0; }
+  .lbl { position:absolute; inset:0; display:grid; place-items:center; font:900 calc(28px * var(--scale)) 'Archivo Black', Inter, sans-serif; color:#fff; text-shadow:0 2px 6px #000; }
+  .cap { text-align:center; font:700 calc(15px * var(--scale)) Inter, sans-serif; color:#fff; text-shadow:0 2px 4px #000; margin-top:calc(6px * var(--scale)); }
+  canvas { position:absolute; inset:0; pointer-events:none; }
+  @keyframes glow { 50% { filter:brightness(1.8); } }
+  .locked #wrap { display:none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div><div class="bat"><div class="b" id="b"><i id="fill"></i><div class="lbl" id="lbl">0%</div></div><div class="nub"></div></div><div class="cap" id="cap"></div></div></div>
+<canvas id="cf"></canvas>
+<script type="module">
+import { connect } from '/widgets/common.js';
+const $ = id => document.getElementById(id);
+function confetti() {
+  const c = $('cf'); c.width = innerWidth; c.height = innerHeight; const g = c.getContext('2d');
+  const cols = ['#fe2c55', '#25f4ee', '#F7C948', '#fff'];
+  const bits = Array.from({ length: 140 }, () => ({ x: innerWidth / 2, y: innerHeight / 2, vx: (Math.random() - .5) * 16, vy: -Math.random() * 14 - 3, c: cols[Math.floor(Math.random() * 4)], a: Math.random() * 6 }));
+  let t = 0; (function f() { g.clearRect(0, 0, c.width, c.height); for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .4; b.a += .2; g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.fillStyle = b.c; g.fillRect(-4, -7, 8, 14); g.restore(); } if (++t < 110) requestAnimationFrame(f); else g.clearRect(0, 0, c.width, c.height); })();
+}
+connect((type, p) => {
+  if (type === 'addon:ttplus:state') {
+    document.body.classList.toggle('locked', !!p.locked);
+    const pct = Math.min(100, Math.round(p.battery.charge / p.battery.target * 100));
+    $('fill').style.width = pct + '%'; $('lbl').textContent = pct + '%';
+    $('cap').textContent = `${p.battery.charge.toLocaleString()} / ${p.battery.target.toLocaleString()} likes`;
+  }
+  if (type === 'addon:ttplus:full') { $('fill').style.width = '100%'; $('lbl').textContent = 'FULL!'; $('b').classList.remove('full'); void $('b').offsetWidth; $('b').classList.add('full'); confetti(); }
+});
+</script>
+</body>
+</html>

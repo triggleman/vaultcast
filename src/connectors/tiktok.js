@@ -57,11 +57,13 @@ export default function tiktok(hub, cfg) {
     conn.on(WebcastEvent.GIFT, d => {
       // Streakable gifts fire on every combo tick — only show the final one
       const giftType = pick(d.giftDetails?.giftType, d.gift?.type, d.giftType);
-      if (giftType === 1 && !d.repeatEnd) return;
       const giftName = pick(d.extendedGiftInfo?.name, d.gift?.name, d.giftDetails?.giftName, d.giftName, 'a gift');
       const count = Number(pick(d.repeatCount, d.comboCount, 1)) || 1;
       const coins = Number(pick(d.giftDetails?.diamondCount, d.diamondCount, d.extendedGiftInfo?.diamond_count, d.extendedGiftInfo?.diamondCount, 0)) || 0;
       const image = pick(d.giftPictureUrl, d.giftDetails?.giftImage?.giftPictureUrl, d.extendedGiftInfo?.image?.url_list?.[0], d.extendedGiftInfo?.icon?.url_list?.[0]);
+      // Every tick of a streak, for live counters ("Rose x1, x2, x3…"); chat and totals only use the final one
+      hub.emit('tiktok', { type: 'combo', user: userFrom(d.user), giftName, count, image, done: !(giftType === 1 && !d.repeatEnd) });
+      if (giftType === 1 && !d.repeatEnd) return;
       hub.emit('tiktok', { type: 'gift', user: userFrom(d.user), giftId: pick(d.giftId, d.extendedGiftInfo?.id), giftName, count, coins: coins * count, image });
       hub.push({ platform: 'tiktok', kind: 'event', user: userFrom(d.user), text: '',
         event: { type: 'gift', label: `sent ${giftName}${count > 1 ? ' ×' + count : ''}`, amount: count } });

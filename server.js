@@ -33,6 +33,7 @@ const accounts = new AccountManager({ store: new FileStore(), config, baseUrl: `
   authServer: process.env.VAULTCAST_AUTH || config.authServer || BUILTIN_AUTH_SERVER });
 accounts.checkBroker(true);
 const addons = new AddonManager(hub, config);
+addons.onSave = () => saveConfig(config);
 const running = {};
 
 // Chat sending is available to add-ons through the hub
@@ -410,6 +411,7 @@ wss.on('connection', ws => {
   send(ws, 'viewers', hub.viewers);
   send(ws, 'nowplaying', nowPlaying.current);
   send(ws, 'status', hub.status);
+  send(ws, 'plus', plus.status());
   for (const [name, state] of Object.entries(hub.widgetState)) send(ws, `addon:${name}:state`, state);
 });
 hub.on('broadcast', ({ type, payload }) => wss.clients.forEach(ws => send(ws, type, payload)));

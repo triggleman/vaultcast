@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Battle Bar</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  /* Team 1 vs Team 2: chat typing 1 or 2 (any platform) and TikTok gifts push the bar. ?scale=1.2 */
+  #wrap { position:absolute; inset:0; display:flex; align-items:center; padding:calc(10px * var(--scale)); }
+  .vs { width:100%; background:rgba(0,0,0,.55); border-radius:calc(16px * var(--scale)); padding:calc(12px * var(--scale)) calc(16px * var(--scale)); animation:in .5s ease both; }
+  .vs.out { animation:out .4s ease-in both; }
+  .top { display:flex; justify-content:space-between; font:800 calc(17px * var(--scale)) Inter, sans-serif; color:#fff; margin-bottom:calc(8px * var(--scale)); }
+  .bar { display:flex; height:calc(34px * var(--scale)); border-radius:99px; overflow:hidden; border:calc(3px * var(--scale)) solid #fff; }
+  .a { background:linear-gradient(90deg, #fe2c55, #ff6b8a); width:50%; transition:width .8s cubic-bezier(.2,.8,.2,1); position:relative; }
+  .a::after { content:'⚔️'; position:absolute; right:calc(-14px * var(--scale)); top:50%; transform:translateY(-50%); font-size:calc(22px * var(--scale)); z-index:2; }
+  .b { flex:1; background:linear-gradient(90deg, #3dd6f5, #25f4ee); }
+  .sc { display:flex; justify-content:space-between; align-items:baseline; margin-top:calc(6px * var(--scale)); }
+  .sc b { font:900 calc(30px * var(--scale)) 'Archivo Black', Inter, sans-serif; } .sc b.l { color:#ff6b8a; } .sc b.r { color:#25f4ee; }
+  .t { color:#e8e8e8; font:600 calc(14px * var(--scale)) Inter, sans-serif; }
+  .win { color:#F7C948 !important; }
+  @keyframes in { from { opacity:0; transform:translateY(-12px); } } @keyframes out { to { opacity:0; transform:translateY(-8px); } }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<script type="module">
+import { el, connect } from '/widgets/common.js';
+const wrap = document.getElementById('wrap');
+let box = null, b = null;
+function render(battle) {
+  b = battle;
+  if (!b) { if (box) { const o = box; o.classList.add('out'); o.addEventListener('animationend', () => o.remove(), { once: true }); box = null; } return; }
+  if (!box) {
+    box = el('div', 'vs');
+    box.innerHTML = '<div class="top"><span class="n1"></span><span class="n2"></span></div><div class="bar"><div class="a"></div><div class="b"></div></div><div class="sc"><b class="l"></b><span class="t"></span><b class="r"></b></div>';
+    wrap.append(box);
+  }
+  box.querySelector('.n1').textContent = b.team1; box.querySelector('.n2').textContent = b.team2;
+  const tot = b.score1 + b.score2;
+  box.querySelector('.a').style.width = (tot ? Math.min(92, Math.max(8, b.score1 / tot * 100)) : 50) + '%';
+  box.querySelector('.l').textContent = b.score1.toLocaleString(); box.querySelector('.r').textContent = b.score2.toLocaleString();
+  tick();
+}
+function tick() {
+  if (!box || !b) return;
+  const t = box.querySelector('.t');
+  if (!b.open) { t.textContent = b.winner ? `🏆 ${b['team' + b.winner]} wins!` : '🤝 Tie!'; t.classList.add('win'); return; }
+  const left = Math.max(0, Math.round((b.endsAt - Date.now()) / 1000));
+  t.classList.remove('win'); t.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · type 1 or 2`;
+}
+setInterval(tick, 500);
+connect((type, p) => { if (type === 'addon:ttplus:state') render(p.locked ? null : p.battle); });
+</script>
+</body>
+</html>

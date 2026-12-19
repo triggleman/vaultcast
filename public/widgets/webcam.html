@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Webcam Border</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  /* Lay this source exactly over your camera. 16:9 → 1280 × 720, 4:3 → 960 × 720 (or any size with that shape).
+     Everything is drawn with sharp corners. The middle stays see-through. */
+  @property --a { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+  html, body { width:100%; height:100%; overflow:hidden; }
+  #wrap { position:absolute; inset:0; display:grid; place-items:center; }
+  #f { --c:#F7C948; --t:6px; position:relative; aspect-ratio:16/9; width:100%; max-height:100%; }
+  #f.r43 { aspect-ratio:4/3; }
+  /* the shape of the frame: a border with a see-through middle */
+  .edge { position:absolute; inset:0; border:var(--t) solid var(--c); }
+  .ring { position:absolute; inset:0; padding:var(--t);
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+
+  /* 1 Simple color border */
+  .s-solid .edge { }
+  /* 2 Color border with glow */
+  .s-glow .edge { box-shadow:0 0 calc(var(--t) * 4) var(--c), inset 0 0 calc(var(--t) * 3) var(--c); }
+  /* 3 Double line border */
+  .s-double .edge { border-width:calc(var(--t) / 2); }
+  .s-double .edge2 { position:absolute; inset:calc(var(--t) * 1.6); border:calc(var(--t) / 2) solid var(--c); }
+  /* 4 Moving gradient border */
+  .s-gradient .ring { background:conic-gradient(from var(--a), var(--c), #ff3cac, #2bd2ff, #9146FF, var(--c)); animation:spin 4s linear infinite; }
+  @keyframes spin { to { --a:360deg; } }
+  /* 5 Neon tube */
+  .s-neon .edge { border-color:#fff; border-width:calc(var(--t) * .6);
+    box-shadow:0 0 calc(var(--t)*1.5) var(--c), 0 0 calc(var(--t)*4) var(--c), inset 0 0 calc(var(--t)*1.5) var(--c), inset 0 0 calc(var(--t)*3) var(--c);
+    animation:flick 7s infinite; }
+  @keyframes flick { 0%,18%,22%,62%,64%,100% { opacity:1 } 20%,63% { opacity:.35 } }
+  /* 6 Tactical brackets */
+  .s-tactical .br { position:absolute; width:12%; height:16%; border:var(--t) solid var(--c); }
+  .s-tactical .br.a { left:0; top:0; border-right:0; border-bottom:0; } .s-tactical .br.b { right:0; top:0; border-left:0; border-bottom:0; }
+  .s-tactical .br.c { left:0; bottom:0; border-right:0; border-top:0; } .s-tactical .br.d { right:0; bottom:0; border-left:0; border-top:0; }
+  .hud { position:absolute; left:4%; right:4%; top:4%; display:flex; justify-content:space-between; font:800 clamp(12px, 3.2vh, 40px) Inter, sans-serif; color:#fff; text-shadow:0 2px 6px #000; }
+  .rec::before { content:''; display:inline-block; width:.7em; height:.7em; border-radius:50%; background:#ff2d2d; margin-right:.35em; animation:blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:0 } }
+  /* 7 Reactive: flashes the platform color on subs and gifts, lightning on big ones */
+  .s-reactive .edge { border-color:#2a2a30; transition:border-color .4s, box-shadow .4s; }
+  .s-reactive.hit .edge { border-color:rgb(var(--pc)); box-shadow:0 0 calc(var(--t)*5) rgb(var(--pc)), inset 0 0 calc(var(--t)*3) rgb(var(--pc)); }
+  .tag { position:absolute; left:50%; top:calc(var(--t) * 2); transform:translate(-50%, -10px); opacity:0; transition:.35s; background:rgb(var(--pc)); color:#fff;
+    font:800 clamp(12px, 3.4vh, 42px) Inter, sans-serif; padding:.25em .8em; white-space:nowrap; text-shadow:0 1px 2px rgba(0,0,0,.4); }
+  .s-reactive.hit .tag { opacity:1; transform:translate(-50%, 0); }
+  svg.zap { position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none; }
+  .s-reactive.big svg.zap { animation:zap .9s; }
+  @keyframes zap { 0%,30%,60%,100% { opacity:0 } 10%,40%,75% { opacity:1 } }
+  /* 8 Hype frame: your color normally, flowing fire while a hype train runs */
+  .s-hype.on .ring { background:linear-gradient(90deg, #ff5a1f, #ffb020, #F7C948, #ff5a1f); background-size:300% 100%; animation:flow 2s linear infinite; }
+  .s-hype.on #glow { position:absolute; inset:0; box-shadow:0 0 calc(var(--t)*6) rgba(255,140,20,.8); animation:pulse 1.4s ease-in-out infinite alternate; }
+  .s-hype:not(.on) .ring { background:var(--c); }
+  @keyframes flow { to { background-position:300% 0 } } @keyframes pulse { from { opacity:.4 } to { opacity:1 } }
+  .lv { position:absolute; right:calc(var(--t) * 2); top:calc(var(--t) * 2); background:#111; color:#ffb020; border:2px solid #ffb020;
+    font:900 clamp(12px, 3.4vh, 44px) Inter, sans-serif; padding:.15em .5em; display:none; }
+  .lvbar { position:absolute; left:var(--t); right:var(--t); bottom:var(--t); height:max(4px, 1.2vh); background:rgba(0,0,0,.5); display:none; }
+  .lvbar i { display:block; height:100%; width:0; background:#ffb020; transition:width .6s; }
+  .s-hype.on .lv, .s-hype.on .lvbar { display:block; }
+  /* 9 Name plate */
+  .np { position:absolute; left:0; right:0; bottom:0; height:12%; background:var(--c); display:flex; align-items:center; gap:.6em; padding:0 3%;
+    font:900 clamp(12px, 5.5vh, 64px) Inter, sans-serif; color:#111; overflow:hidden; }
+  .np span { transition:opacity .35s, transform .35s; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .np span.out { opacity:0; transform:translateY(40%); }
+  .np img { height:60%; }
+  .locked #f { display:none; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="f"></div></div>
+<script type="module">
+import { el, connect, PC_RGB } from '/widgets/common.js';
+const f = document.getElementById('f');
+let cfg = null, plus = null, plateT = null, hitT = null, recStart = Date.now(), viewers = {}, hype = null;
+
+function draw() {
+  clearInterval(plateT);
+  f.textContent = '';
+  document.body.classList.toggle('locked', !cfg || cfg.locked);
+  if (!cfg || cfg.locked) return;
+  f.className = 's-' + cfg.style + (cfg.ratio === '4:3' ? ' r43' : '');
+  f.style.setProperty('--c', cfg.color);
+  f.style.setProperty('--t', cfg.thickness * (innerHeight / 1080) + 'px');
+  f.style.setProperty('--pc', PC_RGB.system);
+  const s = cfg.style;
+  if (s === 'gradient' || s === 'hype') { if (s === 'hype') { const g = el('div'); g.id = 'glow'; f.append(g); } f.append(el('div', 'ring')); }
+  else if (s === 'tactical') {
+    for (const k of 'abcd') f.append(el('div', 'br ' + k));
+    const hud = el('div', 'hud'); hud.append(el('span', 'rec', 'REC 00:00:00'), el('span', 'vw', '')); f.append(hud);
+  } else f.append(el('div', 'edge'));
+  if (s === 'double') f.append(el('div', 'edge2'));
+  if (s === 'reactive') {
+    f.append(el('div', 'tag'));
+    f.insertAdjacentHTML('beforeend', `<svg class="zap" viewBox="0 0 100 100" preserveAspectRatio="none"><g fill="none" stroke="#25f4ee" stroke-width=".9" stroke-linejoin="bevel">
+      <polyline points="4,6 14,22 9,24 20,44"/><polyline points="96,94 86,78 91,76 80,56"/><polyline points="96,8 88,20 92,22 82,36"/><polyline points="4,92 13,80 9,78 18,64"/></g></svg>`);
+  }
+  if (s === 'hype') { f.append(el('span', 'lv')); const b = el('div', 'lvbar'); b.append(el('i')); f.append(b); showHype(); }
+  if (s === 'plate') {
+    const np = el('div', 'np'); const sp = el('span', null, cfg.plate[0] || ''); np.append(sp); f.append(np);
+    let i = 0;
+    if (cfg.plate.length > 1) plateT = setInterval(() => {
+      sp.classList.add('out');
+      setTimeout(() => { i = (i + 1) % cfg.plate.length; sp.textContent = cfg.plate[i]; sp.classList.remove('out'); }, 350);
+    }, cfg.plateEvery * 1000);
+  }
+  tick();
+}
+
+function tick() {
+  const rec = f.querySelector('.rec');
+  if (rec) { const s = Math.floor((Date.now() - recStart) / 1000); rec.textContent = 'REC ' + [s / 3600, s / 60 % 60, s % 60].map(n => String(Math.floor(n)).padStart(2, '0')).join(':'); }
+  const vw = f.querySelector('.vw');
+  if (vw) { const n = Object.values(viewers || {}).reduce((a, b) => a + (Number(b) || 0), 0); vw.textContent = n ? '👁 ' + n.toLocaleString() : ''; }
+}
+setInterval(tick, 1000);
+
+function showHype() {
+  if (!cfg || cfg.style !== 'hype') return;
+  const on = !!(hype && !hype.ended);
+  f.classList.toggle('on', on);
+  if (on) { f.querySelector('.lv').textContent = 'HYPE LV ' + hype.level; f.querySelector('.lvbar i').style.width = Math.round(hype.progress * 100) + '%'; }
+}
+
+const LABEL = { sub: 'NEW SUB', member: 'NEW MEMBER', giftsub: 'GIFTED SUBS', cheer: 'BITS', superchat: 'SUPER CHAT', rant: 'RANT', raid: 'RAID', gift: 'GIFT', follow: 'NEW FOLLOWER' };
+function react(m) {
+  if (!cfg || cfg.style !== 'reactive' || m.kind !== 'event' || !m.event || m.event.type === 'like' || m.event.type === 'join') return;
+  f.style.setProperty('--pc', PC_RGB[m.platform] || PC_RGB.system);
+  const tag = f.querySelector('.tag'); tag.textContent = `${LABEL[m.event.type] || 'THANK YOU'} · ${m.user?.name || ''}`;
+  const big = (m.gifter?.coins || 0) >= 100 || (m.event.type === 'giftsub' && m.event.amount >= 5) || m.event.type === 'raid';
+  f.classList.remove('hit', 'big'); void f.offsetWidth; f.classList.add('hit'); if (big) f.classList.add('big');
+  clearTimeout(hitT); hitT = setTimeout(() => f.classList.remove('hit', 'big'), 3500);
+}
+
+addEventListener('resize', draw);
+connect((type, payload) => {
+  if (type === 'addon:webcam:state') { cfg = payload; draw(); }
+  if (type === 'viewers') { viewers = payload; tick(); }
+  if (type === 'addon:hypetrain:state') { hype = payload?.train || null; showHype(); }
+  if (type === 'message') react(payload);
+});
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/widgets/vault.css">
 <!-- TikTok LIVE leaderboard. Made by ToadFx.
      ?board=gifters (most coins, default) or likers (most likes)
-     ?style=list|cards|minimal  ?count=5  ?color=%23ff2e6e  ?title=0  ?scale=1.2  ?demo=1
+     ?style=list|cards|minimal|throne (throne: VaultCast+)  ?count=5  ?color=%23ff2e6e  ?title=0  ?scale=1.2  ?demo=1
      Without them it follows the TikTok LIVE add-on settings in the dashboard. -->
 <style>
   :root { --acc: #FE2C55; --acc2: #25F4EE; }
@@ -47,6 +47,22 @@
   .s-minimal .av { display: none; }
   .s-minimal .hd { font-size: calc(20px * var(--scale)); }
 
+  /* throne (VaultCast+): a podium for the top 3, a crown floating over #1 */
+  .s-throne { width: min(calc(420px * var(--scale)), calc(100vw - 20px * var(--scale))) !important; }
+  .pod { display: flex; align-items: flex-end; justify-content: center; gap: calc(10px * var(--scale)); margin-top: calc(34px * var(--scale)); }
+  .pod > div { width: 31%; text-align: center; color: #fff; text-shadow: 0 2px 4px #000; }
+  .pod .av { display: block; margin: 0 auto calc(6px * var(--scale)); width: calc(58px * var(--scale)); height: calc(58px * var(--scale)); box-shadow: 0 0 0 3px #fff; }
+  .pod .p1 .av { width: calc(70px * var(--scale)); height: calc(70px * var(--scale)); box-shadow: 0 0 0 4px #F7C948, 0 0 24px rgba(247,201,72,.7); }
+  .pod b { display: block; font-size: calc(16px * var(--scale)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pod small { display: block; font: 700 calc(14px * var(--scale)) 'Chakra Petch', sans-serif; color: var(--acc); }
+  .pod .st { margin-top: calc(6px * var(--scale)); border-radius: calc(10px * var(--scale)) calc(10px * var(--scale)) 0 0; display: grid; place-items: center;
+    font: 900 calc(28px * var(--scale)) 'Big Shoulders Display', sans-serif; color: #111; text-shadow: none; }
+  .pod .p1 .st { height: calc(96px * var(--scale)); background: linear-gradient(180deg, #ffe58a, #F7C948 60%, #c9971c); }
+  .pod .p2 .st { height: calc(66px * var(--scale)); background: linear-gradient(180deg, #f2f4f7, #c8ced8); }
+  .pod .p3 .st { height: calc(46px * var(--scale)); background: linear-gradient(180deg, #e9b48a, #c8874f); }
+  .crown { display: block; font-size: calc(36px * var(--scale)); line-height: 1; margin-bottom: calc(2px * var(--scale)); animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(calc(-6px * var(--scale))) rotate(-6deg); } }
+  .s-throne .row { margin-top: calc(6px * var(--scale)); background: rgba(14,14,18,.8); border-radius: calc(10px * var(--scale)); padding: calc(5px * var(--scale)) calc(12px * var(--scale)); }
   @keyframes in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
   .bump { animation: bump .5s ease; }
   @keyframes bump { 40% { transform: scale(1.04); filter: brightness(1.3); } }
@@ -59,13 +75,15 @@ import { connect, q, el } from '/widgets/common.js';
 const box = document.getElementById('b');
 const board = q.get('board') === 'likers' ? 'likers' : 'gifters';
 const key = board === 'likers' ? 'likes' : 'coins';
-const STYLES = ['list', 'cards', 'minimal'];
+const STYLES = ['list', 'cards', 'minimal', 'throne'];
+let plusOn = false, lastState = null;
 const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(c || '') ? c : null;
 let lastVals = {};
 
 function show(st) {
   const cfg = st.board || {};
-  const style = STYLES.includes(q.get('style')) ? q.get('style') : STYLES.includes(cfg.style) ? cfg.style : 'list';
+  let style = STYLES.includes(q.get('style')) ? q.get('style') : STYLES.includes(cfg.style) ? cfg.style : 'list';
+  if (style === 'throne' && !plusOn && q.get('demo') !== '1') style = 'cards';        // the throne is part of VaultCast+
   const count = Math.max(1, Math.min(20, Number(q.get('count')) || cfg.count || 5));
   const color = safeColor(q.get('color')) || safeColor(cfg.color);
   const title = q.has('title') ? q.get('title') !== '0' : cfg.title !== false;
@@ -75,7 +93,20 @@ function show(st) {
   const list = (st[board] || []).slice(0, count);
   if (!list.length) { box.append(el('div', 'empty', board === 'likers' ? 'No likes yet. Tap tap!' : 'No gifts yet')); return; }
   const now = {};
-  list.forEach((u, i) => {
+  if (style === 'throne') {
+    const pod = el('div', 'pod');
+    for (const i of [1, 0, 2]) {
+      const u = list[i]; if (!u) continue;
+      const d = el('div', 'p' + (i + 1));
+      if (i === 0) d.append(el('span', 'crown', '👑'));
+      const av = el('img', 'av'); av.alt = ''; if (u.avatar && /^https:/.test(u.avatar)) av.src = u.avatar; av.onerror = () => av.removeAttribute('src');
+      d.append(av, el('b', null, u.name), el('small', null, (board === 'likers' ? '❤ ' : '🪙 ') + Number(u[key] || 0).toLocaleString('en-US')), el('div', 'st', String(i + 1)));
+      pod.append(d); now[u.name] = u[key];
+    }
+    box.append(pod);
+    list.splice(0, 3);
+  }
+  list.forEach((u, j) => { const i = j + (style === 'throne' ? 3 : 0);
     const row = el('div', 'row r' + (i + 1));
     const av = el('img', 'av'); av.alt = ''; if (u.avatar && /^https:/.test(u.avatar)) av.src = u.avatar; else av.removeAttribute('src');
     av.onerror = () => av.removeAttribute('src');
@@ -99,7 +130,10 @@ if (q.get('demo') === '1') {
   };
   tick(); setInterval(tick, 1800);
 } else {
-  connect((type, payload) => { if (type === 'addon:tiktok:state') show(payload); });
+  connect((type, payload) => {
+    if (type === 'addon:tiktok:state') { lastState = payload; show(payload); }
+    if (type === 'plus') { plusOn = !!payload?.active; if (lastState) show(lastState); }
+  });
 }
 </script>
 </body>

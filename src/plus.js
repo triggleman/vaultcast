@@ -28,10 +28,10 @@ export const PLUS_FEATURES = [
   { id: 'hypetrain', title: 'Hype train', desc: 'Support from every platform fuels one train, with a top 3.' },
   { id: 'credits', title: 'End credits', desc: 'Scrolling thank-you to everyone from this stream.' },
   { id: 'spotlight', title: 'Show on stream', desc: 'Click any message or gift to pop it up over gameplay.' },
+  { id: 'webcam', title: 'Webcam borders', desc: '9 border styles in 4:3 or 16:9: simple colors, glow, neon, tactical, reactive, hype and a name plate.' },
   { id: 'x', title: 'X live chat', desc: 'Add your X live chat to the merged chat.' },
   { id: 'packs', title: 'Theme packs', desc: 'New chat, alert and widget looks, added every month.', soon: true },
-  { id: 'borders', title: 'Webcam borders', desc: 'Animated frames for your camera.', soon: true },
-  { id: 'tiktok-overlays', title: 'TikTok overlays', desc: 'Extra overlays made for TikTok LIVE.', soon: true }
+  { id: 'tiktok-overlays', title: 'TikTok overlays', desc: 'Gift combo counter, like battery, battle bar, gift wheel, gift actions, top gifter throne and a vertical 9:16 layout.' }
 ];
 
 class Plus {

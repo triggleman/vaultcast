@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Gift Combo</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  /* Counts TikTok gift streaks live: "luna.tv sent Rose x25". Several streaks stack. ?scale=1.2 */
+  #wrap { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; gap:calc(10px * var(--scale)); padding:calc(10px * var(--scale)); }
+  .combo { display:flex; align-items:center; gap:calc(12px * var(--scale)); align-self:flex-start; background:rgba(0,0,0,.6); border:1px solid rgba(254,44,85,.55);
+    border-radius:99px; padding:calc(6px * var(--scale)) calc(22px * var(--scale)) calc(6px * var(--scale)) calc(6px * var(--scale)); animation:in .4s cubic-bezier(.2,.9,.25,1.3) both; }
+  .combo.out { animation:out .4s ease-in both; }
+  .g { width:calc(56px * var(--scale)); height:calc(56px * var(--scale)); border-radius:50%; background:radial-gradient(circle, #ffd5e0, #fe2c55); display:grid; place-items:center; overflow:hidden; flex:none; }
+  .g img { width:80%; height:80%; object-fit:contain; }
+  .who b { display:block; font:800 calc(17px * var(--scale)) Inter, sans-serif; color:#fff; }
+  .who small { color:#ffb3c4; font-size:calc(14px * var(--scale)); }
+  .who { flex:none; padding-right:calc(10px * var(--scale)); }
+  .x { font:900 calc(42px * var(--scale)) 'Archivo Black', Inter, sans-serif; color:#fff; text-shadow:0 0 18px #fe2c55; min-width:calc(96px * var(--scale)); }
+  .x.pop { animation:pop .25s ease; }
+  @keyframes pop { 40% { transform:scale(1.35); } }
+  @keyframes in { from { opacity:0; transform:translateX(-30px) scale(.9); } }
+  @keyframes out { to { opacity:0; transform:translateX(-20px); } }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<script type="module">
+import { el, connect } from '/widgets/common.js';
+const wrap = document.getElementById('wrap');
+const live = new Map();     // name|gift -> { node, timer }
+function show(c) {
+  const key = `${c.name}|${c.gift}`;
+  let e = live.get(key);
+  if (!e) {
+    const node = el('div', 'combo'), g = el('div', 'g');
+    if (c.image) { const i = el('img'); i.src = c.image; i.onerror = () => { i.remove(); g.textContent = '🎁'; }; g.append(i); } else g.textContent = '🎁';
+    const who = el('div', 'who'); who.append(el('b', null, c.name || 'Someone'), el('small', null, 'sent ' + (c.gift || 'a gift')));
+    node.append(g, who, el('div', 'x')); wrap.append(node);
+    e = { node }; live.set(key, e);
+    while (wrap.children.length > 4) wrap.firstElementChild.remove();
+  }
+  const x = e.node.querySelector('.x'); x.textContent = 'x' + c.count; x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop');
+  clearTimeout(e.timer);
+  e.timer = setTimeout(() => { live.delete(key); e.node.classList.add('out'); e.node.addEventListener('animationend', () => e.node.remove(), { once: true }); }, c.done ? 3500 : 6000);
+}
+connect((type, payload) => { if (type === 'addon:ttplus:combo') show(payload); });
+</script>
+</body>
+</html>

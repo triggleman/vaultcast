@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Gift Actions</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  /* Full-screen effects layer: put it at the top of your scene, 1920 × 1080.
+     Each gift you set up plays its effects: flash, lightning, confetti, hearts, rumble, and sounds (boing, whoosh, airhorn, coins).
+     In OBS, tick "Control audio via OBS" to hear the sounds on stream. */
+  html, body { width:100%; height:100%; overflow:hidden; }
+  canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+  #flash { position:absolute; inset:0; background:#fff; opacity:0; }
+  #flash.go { animation:fl .6s ease-out; } @keyframes fl { 10% { opacity:.75; } }
+  #rumble { position:absolute; inset:0; opacity:0; box-shadow:inset 0 0 18vh 6vh rgba(254,44,85,.65); }
+  #rumble.go { animation:rb 1.2s ease-out; }
+  @keyframes rb { 0%,100% { opacity:0; } 10%,30%,50% { opacity:1; transform:translate(-1.2vh, .6vh); } 20%,40%,60% { opacity:.8; transform:translate(1vh, -.8vh); } }
+  #banner { position:absolute; left:50%; top:8%; transform:translate(-50%, -20px); opacity:0; background:rgba(0,0,0,.7); color:#fff; border:2px solid #fe2c55;
+    font:900 4.2vh Inter, sans-serif; padding:1vh 3vh; border-radius:99px; white-space:nowrap; transition:.35s; }
+  #banner.on { opacity:1; transform:translate(-50%, 0); }
+  #banner b { color:#25f4ee; }
+</style>
+</head>
+<body>
+<div id="rumble"></div><canvas id="c"></canvas><div id="flash"></div><div id="banner"></div>
+<script type="module">
+import { connect } from '/widgets/common.js';
+const $ = id => document.getElementById(id);
+const c = $('c'), g = c.getContext('2d');
+let parts = [], bolts = [], running = false, bannerT = null, ac = null;
+const size = () => { c.width = innerWidth; c.height = innerHeight; }; size(); addEventListener('resize', size);
+
+function loop() {
+  g.clearRect(0, 0, c.width, c.height);
+  parts = parts.filter(p => p.life-- > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vy += p.gr; p.a += .15;
+    g.save(); g.translate(p.x, p.y); g.rotate(p.kind === 'heart' ? 0 : p.a); g.globalAlpha = Math.min(1, p.life / 30);
+    if (p.kind === 'heart') { g.font = `${p.s}px serif`; g.fillText(p.e, 0, 0); } else { g.fillStyle = p.col; g.fillRect(-p.s / 2, -p.s, p.s, p.s * 2); }
+    g.restore();
+  }
+  bolts = bolts.filter(b => b.life-- > 0);
+  for (const b of bolts) {
+    if (b.life % 3 === 0) continue;
+    g.save(); g.strokeStyle = '#bff7ff'; g.shadowColor = '#25f4ee'; g.shadowBlur = 25; g.lineWidth = 5; g.beginPath();
+    b.pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore();
+  }
+  if (parts.length || bolts.length) requestAnimationFrame(loop); else running = false;
+}
+const go = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+function confetti() {
+  const cols = ['#fe2c55', '#25f4ee', '#F7C948', '#fff', '#9146FF'];
+  for (let i = 0; i < 220; i++) parts.push({ kind: 'c', x: c.width * Math.random(), y: -20 - Math.random() * c.height * .3, vx: (Math.random() - .5) * 4, vy: 2 + Math.random() * 5, gr: .05, a: Math.random() * 6, s: 8 + Math.random() * 8, col: cols[i % 5], life: 240 });
+  go();
+}
+function hearts() {
+  for (let i = 0; i < 40; i++) parts.push({ kind: 'heart', e: ['❤️', '💖', '💕', '🌹'][i % 4], x: c.width * (.55 + Math.random() * .4), y: c.height + 30, vx: (Math.random() - .5) * 2, vy: -(4 + Math.random() * 5), gr: 0, a: 0, s: 30 + Math.random() * 40, life: 200 });
+  go();
+}
+function lightning() {
+  for (let k = 0; k < 4; k++) {
+    let x = c.width * (.1 + Math.random() * .8), y = 0; const pts = [[x, y]];
+    while (y < c.height * (.5 + Math.random() * .5)) { x += (Math.random() - .5) * 120; y += 40 + Math.random() * 60; pts.push([x, y]); }
+    bolts.push({ pts, life: 22 + k * 6 });
+  }
+  go(); flash();
+}
+function flash() { $('flash').classList.remove('go'); void $('flash').offsetWidth; $('flash').classList.add('go'); }
+function rumble() { $('rumble').classList.remove('go'); void $('rumble').offsetWidth; $('rumble').classList.add('go'); }
+
+// Sounds made on the fly (no files needed)
+function tone(type, f0, f1, dur, vol = .3) {
+  ac ??= new AudioContext();
+  const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime;
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(v).connect(ac.destination); o.start(t); o.stop(t + dur);
+}
+function noise(dur, vol = .25) {
+  ac ??= new AudioContext();
+  const b = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain();
+  f.type = 'bandpass'; f.frequency.setValueAtTime(400, ac.currentTime); f.frequency.exponentialRampToValueAtTime(3000, ac.currentTime + dur);
+  v.gain.value = vol; s.buffer = b; s.connect(f).connect(v).connect(ac.destination); s.start();
+}
+const SOUND = {
+  boing: () => tone('sine', 180, 620, .45, .4),
+  whoosh: () => noise(.6),
+  airhorn: () => { [0, .18, .36].forEach(d => setTimeout(() => { tone('sawtooth', 440, 430, .16, .25); tone('sawtooth', 554, 550, .16, .2); }, d * 1000)); },
+  coins: () => { [0, .07, .14, .21].forEach((d, i) => setTimeout(() => tone('square', 988 + i * 200, 1318 + i * 200, .12, .12), d * 1000)); }
+};
+const FX = { confetti, hearts, lightning, flash, rumble };
+
+function play({ effects = [], gift, name }) {
+  for (const e of effects) { FX[e]?.(); try { SOUND[e]?.(); } catch {} }
+  const b = $('banner'); b.innerHTML = ''; const n = document.createElement('b'); n.textContent = name || 'Someone';
+  b.append(n, ` sent ${gift || 'a gift'}!`); b.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 3500);
+}
+connect((type, p) => { if (type === 'addon:ttplus:fx') play(p); });
+</script>
+</body>
+</html>

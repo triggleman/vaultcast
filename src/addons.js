@@ -79,6 +79,8 @@ export class AddonManager {
     return {
       name,
       settings,
+      /** Change some settings and save them, without reloading every add-on (live tweaks from the dashboard). */
+      saveSettings: patch => { Object.assign(settings, patch); this.onSave?.(); },
       /** Run on every message before it hits the overlay. Return the message, or null to hide it. */
       onMessage: fn => hub.use(fn),
       /** See every message first, even ones another add-on will hide (e.g. "!pin" mod commands). */

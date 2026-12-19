@@ -391,6 +391,9 @@ label { font-size:12px; letter-spacing:0; }
 .wt-body { padding:4px 18px 18px; border-top:1px solid var(--line); }
 .wsec { display:flex; align-items:center; gap:10px; margin:30px 0 12px; }
 .plusstar { color:var(--gold); font-size:20px; }
+.campv { position:relative; margin:10px 0; background:radial-gradient(circle at 50% 115%, #c58b62 0 30%, transparent 31%), radial-gradient(circle at 50% 42%, #e0a57c 0 12%, transparent 13%), linear-gradient(180deg,#3b4a5e,#1d2633); aspect-ratio:16/9; max-width:420px; }
+.campv.r43 { aspect-ratio:4/3; max-width:320px; }
+.campv iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; }
 .plustools .plock { display:none; align-items:center; gap:10px; flex-wrap:wrap; margin:-4px 0 12px; padding:10px 14px; border-radius:10px; background:rgba(247,201,72,.08); border:1px solid rgba(247,201,72,.3); font-size:13px; }
 .plustools.locked .plock { display:flex; }
 .plustools.locked .wt-head { opacity:.6; }
@@ -794,7 +797,7 @@ label { font-size:12px; letter-spacing:0; }
         </div>
       </div>
       <div id="plusTools" class="plustools" hidden>
-        <div class="wsec"><span class="plusstar">★</span><b>VaultCast+ tools</b><span>polls, giveaways, hype train, end credits and show on stream</span></div>
+        <div class="wsec"><span class="plusstar">★</span><b>VaultCast+ tools</b><span>polls, giveaways, hype train, end credits, show on stream, webcam borders and TikTok overlays</span></div>
         <div class="plock"><b>These are part of VaultCast+.</b> Polls, giveaways, a hype train, end credits and show on stream, across every platform. <button class="ghost sm" id="plusLockGo">See VaultCast+</button></div>
         <div class="wgrid">
         <div class="wtile" data-w="polls">
@@ -848,6 +851,25 @@ label { font-size:12px; letter-spacing:0; }
             <div class="note" id="crNow"></div>
           </div>
         </div>
+        <div class="wtile" data-w="webcam">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎥</span><span class="wt-txt"><b>Webcam border <span class="wt-size" id="camSize">1280 × 720</span></b><small>A frame for your camera in 9 styles, 4:3 or 16:9. Sharp corners, see-through middle.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-webcam" readonly><button class="ghost" data-copy="u-webcam">Copy</button></div>
+            <div class="campv" id="camPv"><iframe id="camFrame" title="Webcam border preview"></iframe></div>
+            <div class="grid2">
+              <div><label>Style</label><select id="camStyle">
+                <option value="solid">Simple color border</option><option value="glow">Color border with glow</option><option value="double">Double line border</option>
+                <option value="gradient">Moving gradient border</option><option value="neon">Neon tube</option><option value="tactical">Tactical brackets (REC + viewers)</option>
+                <option value="reactive">Reactive (flashes on subs and gifts)</option><option value="hype">Hype frame (fire during a hype train)</option><option value="plate">Name plate</option>
+              </select></div>
+              <div><label>Shape of your camera</label><select id="camRatio"><option value="16:9">16:9 (widescreen)</option><option value="4:3">4:3 (classic)</option></select></div>
+              <div><label>Color</label><input type="color" id="camColor" value="#F7C948" style="width:100%;height:40px;padding:2px"></div>
+              <div><label>Thickness <span id="camThickV"></span></label><input type="range" id="camThick" min="1" max="24" style="width:100%"></div>
+            </div>
+            <div id="camPlateBox"><label>Name plate lines (one per line, they take turns)</label><textarea id="camPlate" rows="3"></textarea></div>
+            <p class="note" id="camHow"></p>
+          </div>
+        </div>
         <div class="wtile" data-w="spotlight">
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">⭐</span><span class="wt-txt"><b>Show on stream <span class="wt-size">1000 × 260</span></b><small>Click ⭐ on any chat message or gift to pop it up over your gameplay.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
@@ -855,6 +877,56 @@ label { font-size:12px; letter-spacing:0; }
             <div class="row"><label style="margin:0">Stays up for</label><input type="number" id="spSecs" min="0" max="300" style="width:90px"><span class="note" style="margin:0">seconds (0 = until you hide it)</span><button class="ghost sm" id="spSave">Save</button><span class="note" id="spSaved" style="margin:0"></span></div>
             <div class="row"><button class="ghost" id="spTest">Test</button><button class="ghost" id="spHide">Hide</button></div>
             <p class="note">Click ⭐ on a message in the chat window (Chat → open chat), or ⭐ next to a message in Recent chat under the Pinned widget.</p>
+          </div>
+        </div>
+        <div class="wtile" data-w="combo">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🌹</span><span class="wt-txt"><b>Gift combo counter <span class="wt-size">600 × 400</span></b><small>Counts TikTok gift streaks live: "Rose x25", popping with every gift.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-combo" readonly><button class="ghost" data-copy="u-combo">Copy</button></div>
+            <div class="row"><button class="ghost" id="ttpComboTest">Test</button></div>
+          </div>
+        </div>
+        <div class="wtile" data-w="battery">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🔋</span><span class="wt-txt"><b>Like battery <span class="wt-size">400 × 220</span></b><small>Likes charge the battery. When it’s full: confetti, then it starts again.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-battery" readonly><button class="ghost" data-copy="u-battery">Copy</button></div>
+            <div class="row"><label style="margin:0">Likes to fill it</label><input type="number" id="ttpBatt" min="10" step="10" style="width:120px"><button class="ghost" id="ttpBattTest">Test</button><span class="note" id="ttpBattSaved" style="margin:0"></span></div>
+          </div>
+        </div>
+        <div class="wtile" data-w="battle">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">⚔️</span><span class="wt-txt"><b>Battle bar <span class="wt-size">800 × 160</span></b><small>Team 1 vs Team 2. Chat typing 1 or 2 (any platform) and TikTok gifts push the bar.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-battle" readonly><button class="ghost" data-copy="u-battle">Copy</button></div>
+            <div class="grid2"><div><label>Team 1</label><input type="text" id="ttpT1" maxlength="30"></div><div><label>Team 2</label><input type="text" id="ttpT2" maxlength="30"></div></div>
+            <div class="row"><label style="margin:0">Lasts</label><input type="number" id="ttpSecs" min="15" max="3600" style="width:100px"><span class="note" style="margin:0">seconds</span></div>
+            <div class="row"><button id="ttpBattle">Start battle</button><button class="ghost" id="ttpEndBattle">End now</button><button class="ghost" id="ttpBattleTest">Test</button></div>
+            <p class="note">Viewers join a side by typing 1 or 2 (one point every 5 seconds). TikTok gifts count their coins for the side that viewer picked.</p>
+          </div>
+        </div>
+        <div class="wtile" data-w="wheel">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎡</span><span class="wt-txt"><b>Gift wheel <span class="wt-size">600 × 600</span></b><small>A chosen gift spins the wheel. It lands on one of your challenges and posts it in chat.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-wheel" readonly><button class="ghost" data-copy="u-wheel">Copy</button></div>
+            <label>Slices (one per line, up to 12)</label><textarea id="ttpSlices" rows="5"></textarea>
+            <div class="grid2"><div><label>Gift that spins it</label><input type="text" id="ttpWGift" placeholder="Rose"></div><div><label>…or any gift worth at least (coins, 0 = off)</label><input type="number" id="ttpWMin" min="0"></div></div>
+            <div class="row"><button id="ttpWSave">Save</button><button class="ghost" id="ttpSpin">Spin now</button><span class="note" id="ttpWSaved" style="margin:0"></span></div>
+            <p class="note">Mods can type <code>!spin</code> in any chat. Add <code>?always=1</code> to the link to keep the wheel on screen.</p>
+          </div>
+        </div>
+        <div class="wtile" data-w="giftfx">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">💥</span><span class="wt-txt"><b>Gift actions <span class="wt-size">1920 × 1080</span></b><small>Pick what each gift does: flash, lightning, confetti, hearts, rumble and sounds.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-giftfx" readonly><button class="ghost" data-copy="u-giftfx">Copy</button></div>
+            <label>One gift per line: <code>Gift name = effect, effect</code></label><textarea id="ttpActs" rows="5" spellcheck="false"></textarea>
+            <p class="note">Effects: flash, lightning, confetti, hearts, rumble · Sounds: boing, whoosh, airhorn, coins. In OBS, tick <b>Control audio via OBS</b> to hear the sounds on stream.</p>
+            <div class="row"><button id="ttpActsSave">Save</button><button class="ghost" id="ttpFxTest">Test</button><span class="note" id="ttpActsSaved" style="margin:0"></span></div>
+          </div>
+        </div>
+        <div class="wtile" data-w="vertical">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">📱</span><span class="wt-txt"><b>Vertical 9:16 layout <span class="wt-size">1080 × 1920</span></b><small>For TikTok LIVE Studio: like goal and top gifter at the top, a gift ticker, chat at the bottom.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-vertical" readonly><button class="ghost" data-copy="u-vertical">Copy</button></div>
+            <p class="note">Add <code>?platforms=tiktok</code> to show only TikTok chat. The like goal and top gifter come from the TikTok LIVE widgets below.</p>
           </div>
         </div>
         </div>
@@ -1609,7 +1681,7 @@ $('copy').onclick = () => { navigator.clipboard.writeText($('o-url').value); $('
 // ---------- widgets ----------
 const W = path => `${location.origin}/widgets/${path}.html`;
 $('u-alerts').value = W('alerts'); $('u-goal').value = W('goal'); $('u-pinned').value = W('pinned');
-$('u-poll').value = W('poll'); $('u-giveaway').value = W('giveaway'); $('u-hypetrain').value = W('hypetrain'); $('u-credits').value = W('credits'); $('u-spotlight').value = W('spotlight');
+$('u-poll').value = W('poll'); $('u-giveaway').value = W('giveaway'); $('u-hypetrain').value = W('hypetrain'); $('u-credits').value = W('credits'); $('u-spotlight').value = W('spotlight'); $('u-webcam').value = W('webcam'); for (const w of ['combo', 'battery', 'battle', 'wheel', 'giftfx', 'vertical']) $('u-' + w).value = W(w);
 document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
   navigator.clipboard.writeText($(b.dataset.copy).value); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);
 });
@@ -2008,7 +2080,7 @@ async function load() {
   if ($('usagePing')) { $('usagePing').checked = state.config.usagePing !== false;
     $('usagePing').onchange = e => api('/api/usage-ping', { on: e.target.checked }); }
   renderPlus(state.plus);
-  try { fillPlusTools(); } catch {}
+  try { fillPlusTools(); fillWebcam(); fillTtPlus(); } catch {}
   renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers(); fillWidgetSettings();
 }
 
@@ -2446,6 +2518,52 @@ $('crRoll').onclick = () => addonCall('credits', 'roll'); $('crTest').onclick = 
 $('crReset').onclick = () => confirm('Start a fresh list? Everyone from this stream so far is cleared from the credits.') && addonCall('credits', 'reset');
 $('spSave').onclick = () => savePlus('spotlight', { seconds: Number($('spSecs').value) || 0 }, 'spSaved');
 $('spTest').onclick = () => addonCall('spotlight', 'test'); $('spHide').onclick = () => addonCall('spotlight', 'hide');
+// Webcam border: changes save right away and OBS updates live
+function fillWebcam() {
+  const c = plusAddon('webcam');
+  if (document.activeElement !== $('camStyle')) $('camStyle').value = c.style || 'solid';
+  $('camRatio').value = c.ratio || '16:9'; $('camColor').value = c.color || '#F7C948';
+  $('camThick').value = c.thickness ?? 6; $('camThickV').textContent = $('camThick').value + ' px';
+  if (document.activeElement !== $('camPlate')) $('camPlate').value = (c.plate || []).join('\n');
+  camLook();
+}
+function camLook() {
+  const r43 = $('camRatio').value === '4:3';
+  $('camSize').textContent = r43 ? '960 × 720' : '1280 × 720';
+  $('camPv').classList.toggle('r43', r43);
+  $('camPlateBox').hidden = $('camStyle').value !== 'plate';
+  $('camHow').textContent = `In OBS, add a Browser source with this link, size it ${r43 ? '960 × 720' : '1280 × 720'}, and drag it on top of your camera so the edges line up.`;
+  const src = '/widgets/webcam.html?preview=1';
+  if (!$('camFrame').src.endsWith(src)) $('camFrame').src = src;
+}
+let camT = null;
+const camSave = () => { clearTimeout(camT); camT = setTimeout(() => addonCall('webcam', 'set', {
+  style: $('camStyle').value, ratio: $('camRatio').value, color: $('camColor').value,
+  thickness: Number($('camThick').value), plate: $('camPlate').value.split('\n').map(x => x.trim()).filter(Boolean) }), 250); };
+['camStyle', 'camRatio', 'camColor'].forEach(id => $(id).addEventListener('change', () => { camLook(); camSave(); }));
+$('camThick').addEventListener('input', () => { $('camThickV').textContent = $('camThick').value + ' px'; camSave(); });
+$('camPlate').addEventListener('input', camSave);
+// TikTok overlays (VaultCast+)
+function fillTtPlus() {
+  const t = plusAddon('ttplus'), keep = id => document.activeElement === $(id);
+  if (!keep('ttpBatt')) $('ttpBatt').value = t.batteryLikes ?? 1000;
+  const b = t.battle || {}; if (!keep('ttpT1')) $('ttpT1').value = b.team1 || 'Team 1'; if (!keep('ttpT2')) $('ttpT2').value = b.team2 || 'Team 2'; if (!keep('ttpSecs')) $('ttpSecs').value = b.seconds || 180;
+  const w = t.wheel || {}; if (!keep('ttpSlices')) $('ttpSlices').value = (w.segments || []).join('\n'); if (!keep('ttpWGift')) $('ttpWGift').value = w.gift || ''; if (!keep('ttpWMin')) $('ttpWMin').value = w.minCoins || 0;
+  if (!keep('ttpActs')) $('ttpActs').value = (t.actions || []).map(a => `${a.gift} = ${a.effects.join(', ')}`).join('\n');
+}
+const ttpSave = async (patch, flag) => { const r = await addonCall('ttplus', 'save', patch); if (r?.ok) load(); if (flag && r?.ok) { $(flag).textContent = 'Saved ✓'; setTimeout(() => $(flag).textContent = '', 1600); } };
+$('ttpComboTest').onclick = () => addonCall('ttplus', 'testcombo');
+$('ttpBatt').onchange = () => ttpSave({ batteryLikes: Number($('ttpBatt').value) || 1000 }, 'ttpBattSaved');
+$('ttpBattTest').onclick = () => addonCall('ttplus', 'testbattery');
+$('ttpBattle').onclick = async () => { await ttpSave({ battle: { ...(plusAddon('ttplus').battle || {}), team1: $('ttpT1').value, team2: $('ttpT2').value, seconds: Number($('ttpSecs').value) || 180 } });
+  addonCall('ttplus', 'battle', { team1: $('ttpT1').value, team2: $('ttpT2').value, seconds: Number($('ttpSecs').value) }); };
+$('ttpEndBattle').onclick = () => addonCall('ttplus', 'endbattle');
+$('ttpBattleTest').onclick = () => addonCall('ttplus', 'testbattle');
+$('ttpWSave').onclick = () => ttpSave({ wheel: { ...(plusAddon('ttplus').wheel || {}), segments: $('ttpSlices').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 12),
+  gift: $('ttpWGift').value.trim(), minCoins: Number($('ttpWMin').value) || 0 } }, 'ttpWSaved');
+$('ttpSpin').onclick = () => addonCall('ttplus', 'spin');
+$('ttpActsSave').onclick = () => ttpSave({ actions: $('ttpActs').value.split('\n').map(l => { const [g, e = ''] = l.split('='); return { gift: (g || '').trim(), effects: e.split(',').map(x => x.trim().toLowerCase()).filter(Boolean) }; }).filter(a => a.gift) }, 'ttpActsSaved');
+$('ttpFxTest').onclick = () => addonCall('ttplus', 'testfx');
 // ── Widgets page: blocks that open when you click them (one open at a time) ──
 function openTile(t, quiet) {
   const open = !t.classList.contains('open');
@@ -2629,11 +2747,11 @@ function fillTikTok() {
   put('ttLikeTitle', tt.likeTitle || ''); put('ttLikeTarget', tt.likeTarget || 10000); put('ttLikeNext', tt.likeNext || ''); put('ttLikeColor', ttColor('likeColor', '#FE2C55'));
   put('ttGiftTitle', tt.giftTitle || ''); put('ttGiftTarget', tt.giftTarget || 1000); put('ttGiftNext', tt.giftNext || ''); put('ttGiftColor', ttColor('giftColor', '#F7C948'));
   put('ttGiftMode', tt.giftGift ? 'one' : 'coins'); put('ttGiftName', tt.giftGift || ''); $('ttGiftName').hidden = !tt.giftGift && $('ttGiftMode').value !== 'one';
-  chips('ttBoardStyles', { list: 'List', cards: 'Cards', minimal: 'Minimal' }, tt.boardStyle || 'list', k => { ttSave({ boardStyle: k }); fillTikTokChips(); });
+  chips('ttBoardStyles', { list: 'List', cards: 'Cards', minimal: 'Minimal', throne: 'Throne ★+' }, tt.boardStyle || 'list', k => { ttSave({ boardStyle: k }); fillTikTokChips(); });
   fillTikTokChips(); ttPreviews();
 }
 function fillTikTokChips() {
-  chips('ttBoardStyles', { list: 'List', cards: 'Cards', minimal: 'Minimal' }, tt.boardStyle || 'list', k => { ttSave({ boardStyle: k }); fillTikTokChips(); });
+  chips('ttBoardStyles', { list: 'List', cards: 'Cards', minimal: 'Minimal', throne: 'Throne ★+' }, tt.boardStyle || 'list', k => { ttSave({ boardStyle: k }); fillTikTokChips(); });
   goalChips('ttLikeStyles', tt.likeStyle || 'vault', k => { ttSave({ likeStyle: k }); fillTikTokChips(); });
   goalChips('ttGiftStyles', tt.giftStyle || 'vault', k => { ttSave({ giftStyle: k }); fillTikTokChips(); });
   sizeGoalPreview('ttBoxLG', 'ttHintLG', tt.likeStyle || 'vault'); sizeGoalPreview('ttBoxGG', 'ttHintGG', tt.giftStyle || 'vault');

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Vertical Layout</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  /* VaultCast+ · A full 9:16 layout for TikTok LIVE Studio or vertical streams: 1080 × 1920.
+     Like goal and top gifter at the top, a gift ticker, chat at the bottom, hearts floating up the side.
+     ?platforms=tiktok shows only TikTok chat (default: every platform). */
+  html, body { width:100%; height:100%; overflow:hidden; }
+  #v { position:absolute; inset:0; display:flex; flex-direction:column; gap:1.2vh; padding:2.2vh 2.4vh; font-family:Inter, sans-serif; color:#fff; }
+  .locked #v { display:none; }
+  .card { background:rgba(0,0,0,.55); border-radius:1.6vh; padding:1.2vh 1.6vh; }
+  .goal .t { display:flex; justify-content:space-between; font:800 2vh Inter, sans-serif; }
+  .goal .bar { height:1.3vh; margin-top:.9vh; border-radius:99px; background:rgba(255,255,255,.15); overflow:hidden; }
+  .goal .bar i { display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg, #fe2c55, #25f4ee); transition:width .6s; }
+  .king { display:flex; align-items:center; gap:1vh; font:700 1.7vh Inter, sans-serif; }
+  .king b { color:#F7C948; }
+  .tick { overflow:hidden; white-space:nowrap; font:700 1.7vh Inter, sans-serif; color:#ffd5e0; }
+  .tick span { display:inline-block; padding-left:100%; animation:mv 14s linear infinite; }
+  @keyframes mv { to { transform:translateX(-100%); } }
+  .chat { margin-top:auto; display:flex; flex-direction:column; gap:.7vh; max-height:42vh; overflow:hidden; justify-content:flex-end; }
+  .m { background:rgba(0,0,0,.5); border-radius:1.2vh; padding:.7vh 1.2vh; font:600 1.9vh Inter, sans-serif; line-height:1.3; animation:in .3s ease both; overflow-wrap:anywhere; }
+  .m b { margin-right:.6vh; } .m img.p { height:1.7vh; vertical-align:-.25vh; margin-right:.5vh; }
+  @keyframes in { from { opacity:0; transform:translateY(1vh); } }
+  .hrt { position:absolute; right:2.5vh; bottom:30vh; font-size:3.2vh; animation:fl 2.6s ease-in forwards; pointer-events:none; }
+  @keyframes fl { 0% { opacity:0; transform:translate(0, 0) scale(.6); } 15% { opacity:1; } 100% { opacity:0; transform:translate(var(--dx), -40vh) scale(1.2); } }
+</style>
+</head>
+<body class="locked">
+<div id="v">
+  <div class="card goal"><div class="t"><span id="gt">❤️ Like goal</span><span id="gn">0 / 0</span></div><div class="bar"><i id="gb"></i></div></div>
+  <div class="card king" id="king">👑 <span>Top gifter: <b id="kn">nobody yet</b></span></div>
+  <div class="card tick"><span id="tk">Send a gift to see your name here 🌹</span></div>
+  <div class="chat" id="chat"></div>
+</div>
+<script type="module">
+import { q, el, icon, connect } from '/widgets/common.js';
+const $ = id => document.getElementById(id);
+const only = (q.get('platforms') || '').split(',').filter(Boolean);
+let gifts = [];
+function hearts(n) {
+  for (let i = 0; i < Math.min(n, 6); i++) setTimeout(() => {
+    const h = el('span', 'hrt', ['❤️', '💖', '💕'][i % 3]); h.style.setProperty('--dx', (Math.random() * -8) + 'vh'); document.body.append(h);
+    h.addEventListener('animationend', () => h.remove());
+  }, i * 180);
+}
+connect((type, p) => {
+  if (type === 'plus') document.body.classList.toggle('locked', !p?.active);
+  if (type === 'addon:tiktok:state') {
+    const g = p.likeGoal; if (g) { $('gt').textContent = '❤️ ' + (g.title || 'Like goal'); $('gn').textContent = `${Number(g.current).toLocaleString()} / ${Number(g.target).toLocaleString()}`;
+      $('gb').style.width = Math.min(100, g.current / Math.max(1, g.target) * 100) + '%'; }
+    const k = p.gifters?.[0]; $('kn').textContent = k ? `${k.name} · 🪙 ${Number(k.coins).toLocaleString()}` : 'nobody yet';
+  }
+  if (type === 'addon:tiktok:likes') hearts(p?.count || 3);
+  if (type === 'addon:ttplus:combo' && p.done) {
+    gifts.unshift(`🎁 ${p.name} sent ${p.gift}${p.count > 1 ? ' x' + p.count : ''}`); gifts = gifts.slice(0, 6);
+    $('tk').textContent = gifts.join('   ·   ');
+  }
+  if (type === 'message' && p.kind !== 'event' && p.text && (!only.length || only.includes(p.platform))) {
+    const m = el('div', 'm'); m.append(icon(p.platform, 'p'), el('b', null, p.user?.name || ''), p.text);
+    $('chat').append(m); while ($('chat').children.length > 8) $('chat').firstElementChild.remove();
+  }
+});
+</script>
+</body>
+</html>

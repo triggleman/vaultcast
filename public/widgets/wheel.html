@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Gift Wheel</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  /* Pops up and spins when the chosen gift arrives (or you click Spin, or a mod types !spin). ?scale=1.2  ?always=1 keeps it on screen */
+  #wrap { position:absolute; inset:0; display:grid; place-items:center; }
+  .box { position:relative; width:calc(380px * var(--scale)); height:calc(380px * var(--scale)); transition:opacity .4s, transform .4s; }
+  .box.hide { opacity:0; transform:scale(.8); }
+  canvas { width:100%; height:100%; transition:transform 5.5s cubic-bezier(.12,.82,.18,1); filter:drop-shadow(0 8px 18px rgba(0,0,0,.6)); }
+  .pin { position:absolute; left:50%; top:calc(-10px * var(--scale)); transform:translateX(-50%); width:0; height:0;
+    border-left:calc(18px * var(--scale)) solid transparent; border-right:calc(18px * var(--scale)) solid transparent; border-top:calc(34px * var(--scale)) solid #fff; filter:drop-shadow(0 2px 4px #000); z-index:2; }
+  .res { position:absolute; left:50%; bottom:calc(-58px * var(--scale)); transform:translateX(-50%); white-space:nowrap; background:#F7C948; color:#111;
+    font:900 calc(22px * var(--scale)) Inter, sans-serif; padding:calc(6px * var(--scale)) calc(16px * var(--scale)); border-radius:12px; opacity:0; transition:opacity .3s; }
+  .res.on { opacity:1; animation:pop .4s ease; } @keyframes pop { 40% { transform:translateX(-50%) scale(1.15); } }
+  .by { position:absolute; left:50%; top:calc(-50px * var(--scale)); transform:translateX(-50%); white-space:nowrap; color:#fff; font:800 calc(16px * var(--scale)) Inter, sans-serif; text-shadow:0 2px 4px #000; }
+</style>
+</head>
+<body>
+<div id="wrap"><div class="box hide" id="box"><div class="by" id="by"></div><div class="pin"></div><canvas id="w" width="760" height="760"></canvas><div class="res" id="res"></div></div></div>
+<script type="module">
+import { q, connect } from '/widgets/common.js';
+const $ = id => document.getElementById(id);
+const COLS = ['#fe2c55', '#25f4ee', '#F7C948', '#9146FF', '#53FC18', '#ff8a00', '#ff5dbb', '#2bd2ff', '#ffd23f', '#7cf0ff', '#ff6b8a', '#b9ff4a'];
+const always = q.get('always') === '1';
+let segs = [], rot = 0, hideT = null, lastId = 0;
+function draw() {
+  const c = $('w'), g = c.getContext('2d'), n = segs.length || 1, r = 370, cx = 380, cy = 380;
+  g.clearRect(0, 0, 760, 760);
+  segs.forEach((t, i) => {
+    const a0 = -Math.PI / 2 + i * 2 * Math.PI / n, a1 = a0 + 2 * Math.PI / n;
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, a0, a1); g.closePath(); g.fillStyle = COLS[i % COLS.length]; g.fill();
+    g.save(); g.translate(cx, cy); g.rotate((a0 + a1) / 2); g.fillStyle = '#111'; g.font = '800 30px Inter, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
+    let s = t; while (g.measureText(s).width > r - 90 && s.length > 3) s = s.slice(0, -2); if (s !== t) s += '…';
+    g.fillText(s, r - 24, 0); g.restore();
+  });
+  g.beginPath(); g.arc(cx, cy, r, 0, 2 * Math.PI); g.lineWidth = 12; g.strokeStyle = '#fff'; g.stroke();
+  g.beginPath(); g.arc(cx, cy, 46, 0, 2 * Math.PI); g.fillStyle = '#111'; g.fill(); g.lineWidth = 8; g.stroke();
+}
+function spin(p) {
+  if (p.id === lastId) return; lastId = p.id;
+  segs = p.segments; draw();
+  clearTimeout(hideT); $('box').classList.remove('hide'); $('res').classList.remove('on');
+  $('by').textContent = `🎡 ${p.by} spun the wheel!`;
+  const n = segs.length, slice = 360 / n;
+  // land the middle of slice p.index under the pointer at the top
+  const target = 360 - (p.index * slice + slice / 2);
+  rot = rot - (rot % 360) + 360 * 6 + target + (Math.random() - .5) * slice * .6;
+  $('w').style.transform = `rotate(${rot}deg)`;
+  setTimeout(() => { $('res').textContent = segs[p.index]; $('res').classList.add('on'); }, 5600);
+  if (!always) hideT = setTimeout(() => $('box').classList.add('hide'), 11000);
+}
+connect((type, p) => {
+  if (type === 'addon:ttplus:state' && !p.locked) { segs = p.wheel.segments; draw(); if (always) $('box').classList.remove('hide'); }
+  if (type === 'addon:ttplus:spin') spin(p);
+});
+</script>
+</body>
+</html>

@@ -12,7 +12,7 @@ export default {
     panelBurst: true,          // the whole chat panel bursts with the effect the moment a gift lands
     joinsOnOverlay: false,     // also show them on the OBS chat overlay
     topCount: 5,               // how many people the boards show
-    boardStyle: 'list',        // list · cards · minimal
+    boardStyle: 'list',        // list · cards · minimal · throne (VaultCast+)
     boardColor: '',
     boardTitle: true,
     resetEachStream: true,     // start the boards and goals from 0 each new LIVE
