@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Powered by VaultCast</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<!-- A "Powered by VaultCast" tag for your stream. Free for everyone. Made by ToadFx.
+     ?style=badge (always on) | pop (slides in every few minutes) | bar (lower third)
+     ?corner=br|bl|tr|tl   ?every=10 (minutes, pop)   ?show=15 (seconds, pop)   ?link=your text   ?scale=1.2 -->
+<style>
+  #w { position:absolute; display:flex; align-items:center; gap:calc(10px * var(--scale)); color:#fff; font-family:Inter, sans-serif; }
+  .br #w { right:calc(14px * var(--scale)); bottom:calc(14px * var(--scale)); } .bl #w { left:calc(14px * var(--scale)); bottom:calc(14px * var(--scale)); }
+  .tr #w { right:calc(14px * var(--scale)); top:calc(14px * var(--scale)); }    .tl #w { left:calc(14px * var(--scale)); top:calc(14px * var(--scale)); }
+  .logo { width:calc(30px * var(--scale)); height:calc(30px * var(--scale)); object-fit:contain; flex:none; filter:drop-shadow(0 2px 6px rgba(247,201,72,.45)); }
+  .w1 { font-size:calc(12px * var(--scale)); color:rgba(255,255,255,.7); letter-spacing:.04em; }
+  .w2 { font:900 calc(18px * var(--scale)) 'Big Shoulders Display', Inter, sans-serif; letter-spacing:.06em; line-height:1; }
+  .w2 b { color:#F7C948; }
+  .lnk { font:700 calc(13px * var(--scale)) Inter, sans-serif; color:#F7C948; }
+
+  /* badge: small and always there */
+  .s-badge #w { background:rgba(10,10,12,.8); border:1px solid rgba(247,201,72,.35); border-radius:99px; padding:calc(5px * var(--scale)) calc(14px * var(--scale)) calc(5px * var(--scale)) calc(6px * var(--scale)); }
+  .s-badge .lnk { display:none; }
+
+  /* pop: slides in, stays a few seconds, slides out */
+  .s-pop #w { background:linear-gradient(120deg, rgba(48,38,10,.96), rgba(12,11,10,.95) 60%); border:1px solid rgba(247,201,72,.5); border-radius:calc(14px * var(--scale));
+    padding:calc(10px * var(--scale)) calc(18px * var(--scale)) calc(10px * var(--scale)) calc(10px * var(--scale)); box-shadow:0 10px 30px rgba(0,0,0,.5);
+    transform:translateY(calc(140% + 20px)); opacity:0; transition:transform .6s cubic-bezier(.2,.9,.25,1.2), opacity .4s; }
+  .s-pop.tr #w, .s-pop.tl #w { transform:translateY(calc(-140% - 20px)); }
+  .s-pop.on #w { transform:none; opacity:1; }
+  .s-pop .logo, .s-bar .logo { width:calc(46px * var(--scale)); height:calc(46px * var(--scale)); }
+  .s-pop .w1 { font-size:calc(13px * var(--scale)); }
+
+  /* bar: a lower third across the bottom */
+  .s-bar #w { left:0 !important; right:0 !important; bottom:calc(24px * var(--scale)) !important; top:auto !important; justify-content:center; gap:calc(14px * var(--scale));
+    background:linear-gradient(90deg, transparent, rgba(10,10,12,.88) 15%, rgba(10,10,12,.88) 85%, transparent); padding:calc(10px * var(--scale)) 0; border-top:1px solid rgba(247,201,72,.35); border-bottom:1px solid rgba(247,201,72,.35); }
+  .s-bar .w2 { font-size:calc(22px * var(--scale)); }
+  .s-bar .sep { width:1px; height:calc(30px * var(--scale)); background:rgba(247,201,72,.4); }
+  .s-bar .lnk { font-size:calc(16px * var(--scale)); }
+  .shine .w2 b { background:linear-gradient(90deg, #c9971c, #fff1b8, #c9971c); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:sh 3s linear infinite; }
+  @keyframes sh { to { background-position:-200% 0; } }
+</style>
+</head>
+<body>
+<div id="w"></div>
+<script type="module">
+import { q, el } from '/widgets/common.js';
+const style = ['badge', 'pop', 'bar'].includes(q.get('style')) ? q.get('style') : 'badge';
+const corner = ['br', 'bl', 'tr', 'tl'].includes(q.get('corner')) ? q.get('corner') : 'br';
+const link = (q.get('link') || 'Free download: github.com/triggleman/vaultcast').slice(0, 80);
+document.body.classList.add('s-' + style, corner, 'shine');
+const w = document.getElementById('w');
+const logo = el('img', 'logo'); logo.src = '/icons/logo.png'; logo.alt = ''; logo.onerror = () => logo.remove();
+const words = el('div');
+const w2 = el('div', 'w2'); w2.append('VAULT', el('b', null, 'CAST'));
+if (style === 'badge') words.append(el('div', 'w1', 'Powered by'), w2);
+else if (style === 'pop') words.append(el('div', 'w1', 'Chat from every platform, merged by'), w2, el('div', 'lnk', link));
+else words.append(el('div', 'w1', 'This stream\'s chat is powered by'), w2);
+w.append(logo, words);
+if (style === 'bar') w.append(el('span', 'sep'), el('div', 'lnk', link));
+if (style === 'pop') {
+  const every = Math.max(1, Number(q.get('every')) || 10) * 60000, show = Math.max(5, Number(q.get('show')) || 15) * 1000;
+  const pop = () => { document.body.classList.add('on'); setTimeout(() => document.body.classList.remove('on'), show); };
+  setTimeout(pop, 3000); setInterval(pop, every);
+}
+</script>
+</body>
+</html>
