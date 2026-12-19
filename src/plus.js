@@ -23,6 +23,11 @@ const REFRESH_EVERY = 12 * 60 * 60 * 1000;
 // What VaultCast+ includes. "soon" items show on the VaultCast+ page as coming next.
 // To lock a feature: add it here, then check plus.has('<id>') where the feature runs.
 export const PLUS_FEATURES = [
+  { id: 'polls', title: 'Polls', desc: 'One poll counted across every chat, live on stream.' },
+  { id: 'giveaway', title: 'Giveaways', desc: 'Viewers enter from any platform; a random winner with confetti.' },
+  { id: 'hypetrain', title: 'Hype train', desc: 'Support from every platform fuels one train, with a top 3.' },
+  { id: 'credits', title: 'End credits', desc: 'Scrolling thank-you to everyone from this stream.' },
+  { id: 'spotlight', title: 'Show on stream', desc: 'Click any message or gift to pop it up over gameplay.' },
   { id: 'x', title: 'X (Twitter) live chat', desc: 'Add X to your merged chat.', soon: true },
   { id: 'packs', title: 'Theme packs', desc: 'New chat, alert and widget looks, added every month.', soon: true },
   { id: 'borders', title: 'Webcam borders', desc: 'Animated frames for your camera.', soon: true },
