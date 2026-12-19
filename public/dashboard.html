@@ -343,6 +343,13 @@ label { font-size:12px; letter-spacing:0; }
 .plusgrid div { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; font-size:13px; }
 .plusgrid b { display:block; margin-bottom:3px; font-size:14px; }
 .plusgrid i { font-style:normal; font-size:11px; color:var(--gold); margin-left:6px; }
+.plans { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-top:14px; }
+.plan { position:relative; display:flex; flex-direction:column; gap:4px; padding:18px; border-radius:12px; border:1px solid var(--line); background:var(--panel); }
+.plan.best { border-color:var(--gold); background:linear-gradient(140deg, rgba(247,201,72,.14), var(--panel) 60%); box-shadow:0 0 0 1px rgba(247,201,72,.25); }
+.pl-name { font-weight:800; color:var(--bone); }
+.plan .btnlink { margin-top:10px; text-align:center; padding:11px 18px; }
+.btnlink.ghostgold { border:1px solid var(--gold); color:var(--gold); background:transparent; font-weight:700; }
+.bestv { position:absolute; top:-11px; right:14px; background:var(--gold); color:#111; font-size:11px; font-weight:900; letter-spacing:.06em; padding:3px 10px; border-radius:99px; }
 .pricecard { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:14px; padding:16px 18px; border-radius:12px;
   border:1px solid rgba(247,201,72,.45); background:linear-gradient(120deg, rgba(247,201,72,.12), var(--panel) 55%); }
 .pc-price b { font:900 34px/1 'Big Shoulders Display', Inter, sans-serif; color:var(--gold); letter-spacing:.02em; }
@@ -1220,10 +1227,22 @@ label { font-size:12px; letter-spacing:0; }
             </div>
             <div id="plusMsg" class="plusmsg" hidden></div>
             <div id="plusBuyBox">
-              <div class="pricecard">
-                <div class="pc-l"><div class="pc-price"><b>$2.99</b><span>/ month</span></div><div class="pc-sub">Cancel anytime · works on up to 3 computers · VaultCast itself stays free</div></div>
-                <a class="btnlink gold" id="plusBuy" target="_blank">Get VaultCast+</a>
+              <div class="plans">
+                <div class="plan">
+                  <div class="pl-name">Monthly</div>
+                  <div class="pc-price"><b id="prM">$2.99</b><span>/ month</span></div>
+                  <div class="pc-sub">Cancel anytime</div>
+                  <a class="btnlink ghostgold" id="plusBuy" target="_blank">Get monthly</a>
+                </div>
+                <div class="plan best">
+                  <span class="bestv">BEST VALUE · SAVE <span id="prSave">30%</span></span>
+                  <div class="pl-name">Yearly</div>
+                  <div class="pc-price"><b id="prY">$24.99</b><span>/ year</span></div>
+                  <div class="pc-sub">Just <span id="prYM">$2.08</span> a month</div>
+                  <a class="btnlink gold" id="plusBuyY" target="_blank">Get yearly</a>
+                </div>
               </div>
+              <div class="pc-sub" style="margin-top:8px">Both plans: works on up to 3 computers · VaultCast itself stays free · new looks and overlays added over time</div>
               <h3 style="margin:18px 0 6px">Already have a key?</h3>
               <div class="row" style="margin:0;gap:8px"><input type="text" id="plusKey" placeholder="Paste your VaultCast+ key" spellcheck="false" style="flex:1"><button id="plusActivate">Activate</button></div>
               <div class="note" id="plusErr" style="color:var(--red,#e5534b);margin-top:6px"></div>
@@ -1330,6 +1349,8 @@ function renderPlus(st) {
   $('plusMsg').hidden = !st.message; $('plusMsg').textContent = st.message || '';
   $('plusBuyBox').hidden = st.active; $('plusOnBox').hidden = !st.active;
   $('plusBuy').href = st.checkout || '#'; $('plusBuy').classList.toggle('off', !st.checkout);
+  $('plusBuyY').href = st.checkoutYearly || st.checkout || '#'; $('plusBuyY').classList.toggle('off', !(st.checkoutYearly || st.checkout));
+  const pr = st.prices || {}; if (pr.monthly) { $('prM').textContent = pr.monthly; $('prY').textContent = pr.yearly; $('prYM').textContent = pr.yearlyPerMonth; $('prSave').textContent = pr.save; }
   $('plusKeyLine').textContent = st.keyEnd ? `Key ending in ${st.keyEnd} · checked automatically, good until at least ${until}` : '';
   const g = $('plusFeatures'); g.textContent = '';
   for (const f of st.features || []) {

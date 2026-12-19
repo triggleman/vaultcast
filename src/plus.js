@@ -16,6 +16,9 @@ const PUBLIC_KEY = process.env.VAULTCAST_PLUS_PUBKEY ||
   '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAjE72bEsZ8i2w7+uxCMKplizuypvjsnHs6DdQVB5mdT0=\n-----END PUBLIC KEY-----\n';
 // Polar checkout link, filled in at launch
 export const CHECKOUT_URL = process.env.VAULTCAST_PLUS_CHECKOUT || 'https://buy.polar.sh/polar_cl_vhvRepmviFZrugFsL15WVHcqPmaAWflah6Bth41wZfD';
+// Optional separate checkout link for the yearly plan (empty = the same link offers both plans)
+export const CHECKOUT_YEARLY = process.env.VAULTCAST_PLUS_CHECKOUT_YEARLY || '';
+export const PRICES = { monthly: '$2.99', yearly: '$24.99', yearlyPerMonth: '$2.08', save: '30%' };
 const SERVER = () => process.env.VAULTCAST_PLUS_SERVER || BUILTIN_AUTH_SERVER;
 const FILE = path.join(DATA_DIR, 'plus.json');
 const REFRESH_EVERY = 12 * 60 * 60 * 1000;
@@ -63,7 +66,7 @@ class Plus {
     return {
       ready: this.ready, active: !!p, plan: p?.plan || null, until: p ? p.exp * 1000 : null,
       hasKey: !!this.data.key, keyEnd: this.data.key ? this.data.key.slice(-4) : null,
-      message: this.data.message || null, checkout: CHECKOUT_URL, features: PLUS_FEATURES
+      message: this.data.message || null, checkout: CHECKOUT_URL, checkoutYearly: CHECKOUT_YEARLY || CHECKOUT_URL, prices: PRICES, features: PLUS_FEATURES
     };
   }
   onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
