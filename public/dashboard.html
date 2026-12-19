@@ -391,6 +391,13 @@ label { font-size:12px; letter-spacing:0; }
 .wt-body { padding:4px 18px 18px; border-top:1px solid var(--line); }
 .wsec { display:flex; align-items:center; gap:10px; margin:30px 0 12px; }
 .plusstar { color:var(--gold); font-size:20px; }
+.packgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:8px; margin:6px 0 10px; }
+.packgrid button { text-align:left; border:1px solid var(--line); border-radius:10px; padding:0; overflow:hidden; background:var(--panel); color:inherit; font:inherit; cursor:pointer; }
+.packgrid button[aria-pressed=true] { border-color:var(--gold); box-shadow:0 0 0 2px var(--gold); }
+.packgrid .sw { height:44px; display:flex; flex-direction:column; justify-content:center; gap:4px; padding:6px 8px; }
+.packgrid .sw i { display:block; height:8px; border-radius:3px; } .packgrid .sw i + i { width:60%; }
+.packgrid b { display:block; padding:6px 8px; font-size:13px; }
+
 .campv { position:relative; margin:10px 0; background:radial-gradient(circle at 50% 115%, #c58b62 0 30%, transparent 31%), radial-gradient(circle at 50% 42%, #e0a57c 0 12%, transparent 13%), linear-gradient(180deg,#3b4a5e,#1d2633); aspect-ratio:16/9; max-width:420px; }
 .campv.r43 { aspect-ratio:4/3; max-width:320px; }
 .campv iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; }
@@ -800,6 +807,14 @@ label { font-size:12px; letter-spacing:0; }
         <div class="wsec"><span class="plusstar">★</span><b>VaultCast+ tools</b><span>polls, giveaways, hype train, end credits, show on stream, webcam borders and TikTok overlays</span></div>
         <div class="plock"><b>These are part of VaultCast+.</b> Polls, giveaways, a hype train, end credits and show on stream, across every platform. <button class="ghost sm" id="plusLockGo">See VaultCast+</button></div>
         <div class="wgrid">
+        <div class="wtile" data-w="packs">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎨</span><span class="wt-txt"><b>Theme pack <span class="wt-size" id="packNow">none</span></b><small>One click restyles your chat overlay, alerts, goals, pinned, polls, hype train and giveaways.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="packgrid" id="packGrid"></div>
+            <div class="row" id="packAccRow"><label style="margin:0">Your color (clean packs)</label><input type="color" id="packAcc" style="width:70px;height:36px;padding:2px"><button class="ghost" id="packTest">Send test messages</button></div>
+            <p class="note">Nothing to add in OBS: your existing chat overlay and widgets change by themselves. Your own uploaded alert boxes keep their look. Add <code>?pack=none</code> to a widget link to keep just that one as it is.</p>
+          </div>
+        </div>
         <div class="wtile" data-w="polls">
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">📊</span><span class="wt-txt"><b>Poll <span class="wt-size">520 × 330</span></b><small>One poll across every chat. Viewers vote by typing 1, 2, 3…</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
@@ -2080,7 +2095,7 @@ async function load() {
   if ($('usagePing')) { $('usagePing').checked = state.config.usagePing !== false;
     $('usagePing').onchange = e => api('/api/usage-ping', { on: e.target.checked }); }
   renderPlus(state.plus);
-  try { fillPlusTools(); fillWebcam(); fillTtPlus(); } catch {}
+  try { fillPlusTools(); fillWebcam(); fillTtPlus(); fillPacks(); } catch {}
   renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers(); fillWidgetSettings();
 }
 
@@ -2564,6 +2579,27 @@ $('ttpWSave').onclick = () => ttpSave({ wheel: { ...(plusAddon('ttplus').wheel |
 $('ttpSpin').onclick = () => addonCall('ttplus', 'spin');
 $('ttpActsSave').onclick = () => ttpSave({ actions: $('ttpActs').value.split('\n').map(l => { const [g, e = ''] = l.split('='); return { gift: (g || '').trim(), effects: e.split(',').map(x => x.trim().toLowerCase()).filter(Boolean) }; }).filter(a => a.gift) }, 'ttpActsSaved');
 $('ttpFxTest').onclick = () => addonCall('ttplus', 'testfx');
+// Theme packs (VaultCast+)
+const PACK_LIST = [['', 'None', '#2a2a2e', '#555'], ['cdark', 'Clean Dark', '#000', '#F7C948'], ['clight', 'Clean Light', '#fff', '#F7C948'], ['cline', 'Clean Outline', '#1c2430', '#F7C948'],
+  ['ccolor', 'Clean Color', '#2563eb', '#fff'], ['neon', 'Neon Arcade', '#1a0633', '#ff3cac'], ['tac', 'Tactical HUD', '#0c110b', '#b9ff4a'], ['gold', 'Gold Vault', '#060504', '#F7C948'],
+  ['cozy', 'Cozy Café', '#4a3326', '#ffcf8b'], ['pix', 'Retro Pixel', '#2d2b63', '#ff4f9a'], ['glass', 'Frosted Glass', '#5b7cfa', '#f472b6'], ['snow', 'Winter', '#0d2a4a', '#d7263d']];
+function fillPacks() {
+  const st = plusAddon('packs'), cur = st.pack || '';
+  const g = $('packGrid'); g.textContent = '';
+  for (const [id, name, bg, acc] of PACK_LIST) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', id === cur);
+    const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = bg;
+    const i1 = document.createElement('i'), i2 = document.createElement('i'); i1.style.background = acc; i2.style.background = acc; i2.style.opacity = .5; sw.append(i1, i2);
+    const t = document.createElement('b'); t.textContent = name; b.append(sw, t);
+    b.onclick = async () => { const r = await addonCall('packs', 'set', { pack: id }); if (r?.ok) load(); };
+    g.append(b);
+  }
+  $('packNow').textContent = (PACK_LIST.find(p => p[0] === cur) || PACK_LIST[0])[1];
+  $('packAccRow').hidden = !['cdark', 'clight', 'cline', 'ccolor'].includes(cur);
+  if (document.activeElement !== $('packAcc')) $('packAcc').value = st.accent || '#F7C948';
+}
+$('packAcc').addEventListener('change', async () => { const r = await addonCall('packs', 'set', { accent: $('packAcc').value }); if (r?.ok) load(); });
+$('packTest').onclick = () => { for (let i = 0; i < 3; i++) setTimeout(() => api('/api/test', {}), i * 400); };
 // ── Widgets page: blocks that open when you click them (one open at a time) ──
 function openTile(t, quiet) {
   const open = !t.classList.contains('open');

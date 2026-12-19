@@ -1,0 +1,74 @@
+/* VaultCast+ theme packs. One pick in the dashboard (Widgets → Theme pack) restyles the chat overlay, alerts
+   (built-in looks only; your own uploaded alert boxes stay as they are), goals, pinned messages, polls, the
+   hype train and giveaways. Add ?pack=none to any widget link to keep that one as it is.
+   Each pack sets a few colors and fonts; the shared rules below put them on every widget. */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&family=Black+Ops+One&family=Cinzel:wght@700;800&family=Caveat:wght@700&family=Press+Start+2P&family=Mountains+of+Christmas:wght@700&display=swap');
+
+html[data-pack] {
+  --pk-acc: #F7C948;
+  --pk-bg: rgba(10,10,12,.85); --pk-text: #fff; --pk-name: var(--pk-acc); --pk-dim: rgba(255,255,255,.7);
+  --pk-border: 0 solid transparent; --pk-left: 0 solid transparent; --pk-radius: 10px; --pk-shadow: 0 6px 18px rgba(0,0,0,.35);
+  --pk-head: Inter, sans-serif; --pk-font: Inter, sans-serif; --pk-track: rgba(255,255,255,.15); --pk-fill: var(--pk-acc); --pk-glow: none; --pk-clip: none;
+}
+
+/* ── shared rules: every panel, name, title and progress bar ── */
+html[data-pack] :is(.msg, .card, .al-card, .pin, .vs, .combo) {
+  background: var(--pk-bg) !important; color: var(--pk-text) !important; border: var(--pk-border) !important; border-left: var(--pk-left) !important;
+  border-radius: var(--pk-radius) !important; box-shadow: var(--pk-shadow) !important; clip-path: var(--pk-clip) !important; font-family: var(--pk-font) !important;
+}
+html[data-pack] .msg.hl, html[data-pack] .msg.event { box-shadow: var(--pk-shadow), inset 0 0 0 2px var(--pk-acc) !important; }
+html[data-pack] .msg::after, html[data-pack] .al-card::before, html[data-pack] .al-card::after { display: none !important; }
+html[data-pack] :is(.msg .name, .pin .name, .al-who, .q, .prize, .lv, .title .lv) { color: var(--pk-name) !important; font-family: var(--pk-head) !important; text-shadow: var(--pk-glow) !important; }
+html[data-pack] :is(.al-kind, .tag, .title, .tagline, .clock) { color: var(--pk-acc) !important; font-family: var(--pk-head) !important; }
+html[data-pack] :is(.al-sub, .al-msg, .foot, .count, .pct, .last) { color: var(--pk-dim) !important; }
+html[data-pack] :is(.al-msg, .msgtext, .msg .text) { color: var(--pk-text) !important; }
+html[data-pack] :is(.track, .opt, .time) { background: var(--pk-track) !important; border-radius: var(--pk-radius) !important; border: 0 !important; box-shadow: none !important; }
+html[data-pack] :is(.fill, .track > i, .track i, .opt .fill) { background: var(--pk-fill) !important; border-radius: var(--pk-radius) !important; }
+html[data-pack] .al-icon { background: rgba(255,255,255,.1) !important; }
+/* poll bars sit behind the option text: keep them see-through so the words stay readable */
+html[data-pack] .opt .fill { background: color-mix(in srgb, var(--pk-acc) 45%, transparent) !important; }
+html[data-pack] .opt.win .fill { background: color-mix(in srgb, var(--pk-acc) 80%, transparent) !important; }
+html[data-pack] .opt .n { background: rgba(0,0,0,.45) !important; color: #fff !important; }
+html[data-pack="ccolor"] .opt .fill { background: rgba(255,255,255,.3) !important; }
+html[data-pack="clight"] .opt .t, html[data-pack="clight"] .opt .p { color: #14161a !important; text-shadow: none !important; }
+
+/* ── Clean Dark ── */
+html[data-pack="cdark"] { --pk-bg: rgba(0,0,0,.72); }
+/* ── Clean Light ── */
+html[data-pack="clight"] { --pk-bg: #fff; --pk-text: #14161a; --pk-name: #14161a; --pk-dim: #555b66; --pk-track: rgba(0,0,0,.1); }
+html[data-pack="clight"] .al-icon { background: #f1f2f4 !important; }
+/* ── Clean Outline: no background, a thin line on the left ── */
+html[data-pack="cline"] { --pk-bg: transparent; --pk-shadow: none; --pk-radius: 0; --pk-left: 3px solid var(--pk-acc); --pk-glow: 0 1px 3px rgba(0,0,0,.9); }
+html[data-pack="cline"] :is(.msg, .card, .al-card, .pin, .vs, .combo) { text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.6) !important; }
+/* ── Clean Color: flat blocks in your color ── */
+html[data-pack="ccolor"] { --pk-bg: var(--pk-acc); --pk-name: #fff; --pk-radius: 0; --pk-dim: rgba(255,255,255,.85); --pk-fill: #fff; --pk-track: rgba(0,0,0,.25); }
+html[data-pack="ccolor"] :is(.al-kind, .tag, .title, .tagline, .clock) { color: rgba(255,255,255,.85) !important; }
+
+/* ── Neon Arcade ── */
+html[data-pack="neon"] { --pk-acc: #2bd2ff; --pk-bg: linear-gradient(160deg, rgba(26,6,51,.92), rgba(5,1,15,.92)); --pk-border: 2px solid #ff3cac;
+  --pk-shadow: 0 0 14px #ff3cac, inset 0 0 10px rgba(255,60,172,.5); --pk-name: #ff3cac; --pk-glow: 0 0 8px #ff3cac; --pk-head: Orbitron, sans-serif;
+  --pk-fill: linear-gradient(90deg, #ff3cac, #2bd2ff); }
+/* ── Tactical HUD ── */
+html[data-pack="tac"] { --pk-acc: #b9ff4a; --pk-bg: rgba(8,14,8,.88); --pk-border: 1px solid rgba(185,255,74,.6); --pk-radius: 0; --pk-name: #b9ff4a;
+  --pk-head: 'Black Ops One', sans-serif; --pk-clip: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  --pk-fill: repeating-linear-gradient(90deg, #b9ff4a 0 8px, transparent 8px 11px); --pk-text: #e6f5d0; }
+/* ── Gold Vault ── */
+html[data-pack="gold"] { --pk-acc: #F7C948; --pk-bg: linear-gradient(180deg, rgba(42,34,16,.95), rgba(6,5,4,.95)); --pk-border: 1px solid #F7C948;
+  --pk-shadow: 0 0 24px rgba(247,201,72,.25); --pk-head: Cinzel, serif; --pk-text: #f5e7c0; --pk-fill: linear-gradient(90deg, #8a6512, #F7C948, #fff1b8); --pk-radius: 4px; }
+/* ── Cozy Café ── */
+html[data-pack="cozy"] { --pk-acc: #ffcf8b; --pk-bg: rgba(74,51,38,.94); --pk-text: #fbefdc; --pk-name: #ffcf8b; --pk-radius: 18px; --pk-head: Caveat, cursive;
+  --pk-shadow: 0 5px 0 rgba(199,154,107,.6); --pk-fill: #ffcf8b; --pk-track: rgba(251,239,220,.18); }
+html[data-pack="cozy"] :is(.msg .name, .al-who, .q, .prize) { font-size: 1.25em !important; }
+/* ── Retro Pixel ── */
+html[data-pack="pix"] { --pk-acc: #ffd23f; --pk-bg: #2d2b63; --pk-radius: 0; --pk-shadow: 4px 4px 0 #000; --pk-name: #7cf0ff; --pk-head: 'Press Start 2P', monospace;
+  --pk-fill: repeating-linear-gradient(90deg, #ff4f9a 0 6px, #ff8fbe 6px 8px); --pk-track: #000; }
+html[data-pack="pix"] :is(.msg .name, .al-who, .q, .prize, .al-kind, .tag, .title, .clock) { font-size: .7em !important; line-height: 1.6 !important; }
+html[data-pack="pix"] .al-who { font-size: 1.4em !important; }
+/* ── Frosted Glass ── */
+html[data-pack="glass"] { --pk-acc: #ffffff; --pk-bg: rgba(255,255,255,.14); --pk-border: 1px solid rgba(255,255,255,.32); --pk-radius: 14px; --pk-name: #fff; --pk-fill: #fff; --pk-track: rgba(255,255,255,.22); }
+html[data-pack="glass"] :is(.msg, .card, .al-card, .pin, .vs, .combo) { backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); }
+/* ── Winter (seasonal) ── */
+html[data-pack="snow"] { --pk-acc: #ff6b7d; --pk-bg: linear-gradient(180deg, rgba(13,42,74,.94), rgba(6,18,31,.94)); --pk-border: 0 solid transparent; --pk-name: #9fd8ff;
+  --pk-head: 'Mountains of Christmas', cursive; --pk-fill: repeating-linear-gradient(45deg, #d7263d 0 8px, #fff 8px 16px); --pk-radius: 10px; }
+html[data-pack="snow"] :is(.msg, .card, .al-card, .pin, .vs, .combo) { border-top: 3px solid #fff !important; }
+html[data-pack="snow"] :is(.msg .name, .al-who, .q, .prize) { font-size: 1.2em !important; }

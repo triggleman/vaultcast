@@ -76,5 +76,6 @@ function render(gw) {
 }
 connect((type, payload) => { if (type === 'addon:giveaway:state') render(payload?.giveaway || null); });
 </script>
+<script type="module" src="/widgets/packs.js"></script>
 </body>
 </html>

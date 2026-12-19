@@ -52,5 +52,6 @@ function tick() {
 setInterval(tick, 500);
 connect((type, p) => { if (type === 'addon:ttplus:state') render(p.locked ? null : p.battle); });
 </script>
+<script type="module" src="/widgets/packs.js"></script>
 </body>
 </html>

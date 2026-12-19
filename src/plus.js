@@ -30,7 +30,7 @@ export const PLUS_FEATURES = [
   { id: 'spotlight', title: 'Show on stream', desc: 'Click any message or gift to pop it up over gameplay.' },
   { id: 'webcam', title: 'Webcam borders', desc: '9 border styles in 4:3 or 16:9: simple colors, glow, neon, tactical, reactive, hype and a name plate.' },
   { id: 'x', title: 'X live chat', desc: 'Add your X live chat to the merged chat.' },
-  { id: 'packs', title: 'Theme packs', desc: 'New chat, alert and widget looks, added every month.', soon: true },
+  { id: 'packs', title: 'Theme packs', desc: '11 one-click looks for chat, alerts, goals, polls and more: 4 clean ones and 7 styled ones, with new seasonal packs.' },
   { id: 'tiktok-overlays', title: 'TikTok overlays', desc: 'Gift combo counter, like battery, battle bar, gift wheel, gift actions, top gifter throne and a vertical 9:16 layout.' }
 ];
 
