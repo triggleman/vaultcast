@@ -194,6 +194,9 @@ body { font: 14px/1.45 'Inter', system-ui, sans-serif; overflow:hidden; }
 .rail button:hover { background:var(--ghost); color:var(--bone); }
 .rail button.on { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); color:var(--bone); }
 .rail button.on .ic { color:var(--gold); opacity:1; }
+.rail button.railplus .ic { color:var(--gold); opacity:1; font-size:20px; }
+.rail button.railplus { color:var(--gold); font-weight:700; }
+.rail button.railplus.active { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); }
 .rail button.on::before { content:''; position:absolute; left:-6px; top:10px; bottom:10px; width:3px; border-radius:3px; background:var(--gold); }
 /* shell + top bar */
 .shell { flex:1; min-width:0; display:flex; flex-direction:column; }
@@ -483,6 +486,7 @@ label { font-size:12px; letter-spacing:0; }
     <button data-go="addons"><span class="ic">⧉</span>Add-ons</button>
   </nav>
   <nav class="railnav railbottom">
+    <button id="railPlus" class="railplus" hidden title="VaultCast+"><span class="ic">★</span>VaultCast+</button>
     <button data-go="settings"><span class="ic">⚙</span>Settings</button>
     <button id="aboutBtn"><span class="ic">ⓘ</span>About</button>
   </nav>
@@ -1272,10 +1276,18 @@ let state = null;
 
 // VaultCast+
 var plusState = null;
+document.addEventListener('DOMContentLoaded', () => {
+  const b = document.getElementById('railPlus'); if (!b) return;
+  b.onclick = () => {
+    go('settings'); document.querySelector('[data-sub="plus"]')?.click();
+    document.querySelector('.rail [data-go="settings"]')?.classList.remove('on'); b.classList.add('active');
+  };
+});
 function renderPlus(st) {
   if (!st || !$('plusNav')) return;
   plusState = st;
   $('plusNav').hidden = !st.ready;
+  if ($('railPlus')) $('railPlus').hidden = !st.ready;
   if ($('plusTools')) { $('plusTools').hidden = !st.ready; $('plusTools').classList.toggle('locked', !st.active); }
   if (!st.ready) return;
   const until = st.until ? new Date(st.until).toLocaleDateString() : '';
@@ -2165,6 +2177,7 @@ const PLAT_COLORS = { twitch:'#9146FF', youtube:'#FF0033', kick:'#53FC18', tikto
 const PAGES = { home:'Home', connections:'Connections', overlay:'Overlay', alerts:'Alerts', widgets:'Widgets', chat:'Chat', addons:'Add-ons', settings:'Settings' };
 
 function go(page, focusId) {
+  document.getElementById('railPlus')?.classList.remove('active');
   if (!PAGES[page]) page = 'home';
   document.querySelectorAll('.page').forEach(p => p.hidden = p.dataset.page !== page);
   document.querySelectorAll('.rail [data-go]').forEach(b => b.classList.toggle('on', b.dataset.go === page));
