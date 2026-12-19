@@ -5,6 +5,7 @@ export default {
   description: 'VaultCast+: one poll counted across every chat. Viewers vote by typing 1, 2, 3…',
   enabledByDefault: true,
   defaults: {
+    style: 'vault',           // vault · clean · light · minimal
     seconds: 60,              // how long a poll stays open
     announce: true,           // post the question and the winner in your chats
     modsCanStart: true,       // mods can type !poll Question | A | B and !endpoll
@@ -25,7 +26,7 @@ export default {
       options: poll.options.map((o, i) => ({ n: i + 1, text: o, votes: [...poll.votes.values()].filter(v => v === i).length })),
       winner: poll.open ? null : poll.winner
     };
-    const publish = () => ctx.setState(has() ? { poll: view(), locked: false } : { poll: null, locked: true });
+    const publish = () => ctx.setState(has() ? { poll: view(), style: s.style || 'vault', locked: false } : { poll: null, locked: true });
 
     function start({ question, options, seconds }) {
       if (!has()) throw new Error('Polls are part of VaultCast+.');
@@ -88,6 +89,7 @@ export default {
     ctx.action('start', start);
     ctx.action('end', end);
     ctx.action('hide', hide);
+    ctx.action('style', ({ style } = {}) => { ctx.saveSettings({ style: ['vault', 'clean', 'light', 'minimal'].includes(style) ? style : 'vault' }); publish(); return { ok: true }; });
     // Fills a running poll with fake votes, to see how it looks
     ctx.action('test', () => {
       if (!poll?.open) start({ question: 'What should we play next?', options: ['Warzone', 'Fortnite', 'Minecraft'], seconds: 60 });

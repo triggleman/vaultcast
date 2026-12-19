@@ -31,6 +31,31 @@
   .opt .p { position:relative; margin-right:calc(12px * var(--scale)); font-weight:800; font-size:calc(17px * var(--scale)); font-variant-numeric:tabular-nums; }
   .foot { margin-top:calc(10px * var(--scale)); font-size:calc(13px * var(--scale)); color:var(--dim); display:flex; justify-content:space-between; }
   .foot b { color:var(--bone); }
+  /* ── Clean Dark: simple dark panel, one accent ── */
+  .s-clean .card { background:rgba(10,10,12,.82); border:0; border-radius:calc(10px * var(--scale)); box-shadow:0 6px 18px rgba(0,0,0,.35); }
+  .s-clean .tag { color:rgba(255,255,255,.6); letter-spacing:.06em; } .s-clean .q { font-family:Inter, sans-serif; font-weight:800; font-size:calc(22px * var(--scale)); }
+  .s-clean .opt { border-radius:calc(8px * var(--scale)); background:rgba(255,255,255,.07); } .s-clean .opt .fill { background:rgba(247,201,72,.35); }
+  .s-clean .opt.win { box-shadow:0 0 0 2px #F7C948; } .s-clean .opt.win .fill { background:rgba(247,201,72,.6); }
+  .s-clean .opt .n { background:transparent; color:rgba(255,255,255,.6); } .s-clean .clock { background:rgba(255,255,255,.1); }
+  /* ── Clean Light: white card, dark text ── */
+  .s-light .card { background:#fff; color:#14161a; border:0; border-radius:calc(10px * var(--scale)); box-shadow:0 8px 22px rgba(0,0,0,.3); }
+  .s-light .tag { color:#6b7280; letter-spacing:.06em; } .s-light .q { font-family:Inter, sans-serif; font-weight:800; font-size:calc(22px * var(--scale)); color:#14161a; }
+  .s-light .opt { background:#f1f2f4; border-radius:calc(8px * var(--scale)); } .s-light .opt .fill { background:#dbe4ff; }
+  .s-light .opt .t, .s-light .opt .p { color:#14161a; text-shadow:none; } .s-light .opt .n { background:transparent; color:#6b7280; }
+  .s-light .opt.win { box-shadow:0 0 0 2px #2563eb; } .s-light .opt.win .fill { background:#bcd0ff; } .s-light .opt.win .t, .s-light .opt.win .p { color:#14161a; text-shadow:none; }
+  .s-light .clock { background:#f1f2f4; color:#14161a; } .s-light .clock.done { background:#2563eb; color:#fff; }
+  .s-light .foot { color:#6b7280; } .s-light .foot b { color:#14161a; }
+  /* ── Minimal: no panel, thin bars, text shadows so it reads on any game ── */
+  .s-minimal .card { background:none; border:0; box-shadow:none; padding-left:0; padding-right:0; text-shadow:0 1px 3px rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.5); }
+  .s-minimal .q { font-family:Inter, sans-serif; font-weight:800; font-size:calc(22px * var(--scale)); }
+  .s-minimal .tag { color:rgba(255,255,255,.75); }
+  .s-minimal .opt { background:none; height:auto; display:grid; grid-template-columns:auto 1fr auto; align-items:center; padding-bottom:calc(8px * var(--scale)); overflow:visible; }
+  .s-minimal .opt .fill { top:auto; bottom:0; height:calc(3px * var(--scale)); background:#fff; border-radius:3px; }
+  .s-minimal .opt .n { background:none; color:#fff; margin-left:0; width:auto; margin-right:calc(8px * var(--scale)); }
+  .s-minimal .opt.win { box-shadow:none; } .s-minimal .opt.win .fill { background:#F7C948; } .s-minimal .opt.win .t, .s-minimal .opt.win .p { color:#F7C948; }
+  .s-minimal .clock { background:none; } .s-minimal .clock.done { background:none; color:#F7C948; }
+  .s-clean .q, .s-light .q, .s-minimal .q { text-transform:none; letter-spacing:0; }
+  .s-clean .tag, .s-light .tag, .s-minimal .tag { font-family:Inter, sans-serif; text-transform:none; letter-spacing:.02em; }
   @keyframes in { from { opacity:0; transform:translateY(-14px) scale(.97); } to { opacity:1; transform:none; } }
   @keyframes out { to { opacity:0; transform:translateY(-10px); } }
 </style>
@@ -40,6 +65,14 @@
 <script type="module">
 import { q, el, connect } from '/widgets/common.js';
 if (q.get('align') === 'bottom') document.body.classList.add('bottom');
+const STYLES = ['vault', 'clean', 'light', 'minimal'];
+let styleNow = null;
+function setStyle(st) {           // ?style= on the link wins; otherwise the style picked in the dashboard
+  const s = STYLES.includes(q.get('style')) ? q.get('style') : STYLES.includes(st) ? st : 'vault';
+  if (s === styleNow) return; styleNow = s;
+  STYLES.forEach(x => document.body.classList.toggle('s-' + x, x === s));
+}
+setStyle();
 const wrap = document.getElementById('wrap');
 let card = null, poll = null, key = null;
 
@@ -89,16 +122,16 @@ function show(state) {
   if (p) update(p);
 }
 if (q.get('demo') === '1') {          // preview: sample poll that runs on its own
-  let t = 0, v = [0, 0, 0];
+  let t = 0, v = [0, 0, 0], ends = Date.now() + 20000;
   const step = () => {
-    t++; if (t > 26) { t = 0; v = [0, 0, 0]; }
+    t++; if (t > 26) { t = 0; v = [0, 0, 0]; ends = Date.now() + 20000; }
     if (t < 20) for (let i = 0; i < 3; i++) v[i] += [3, 2, 1][i] * Math.round(Math.random() * 2);
     const open = t < 20, total = v[0] + v[1] + v[2];
-    show({ poll: { question: 'What should we play next?', open, endsAt: Date.now() + (20 - t) * 1000, total,
+    show({ poll: { question: 'What should we play next?', open, endsAt: ends, total,
       options: ['Warzone', 'Fortnite', 'Minecraft'].map((text, i) => ({ n: i + 1, text, votes: v[i] })), winner: open ? null : 1 } });
   };
   step(); setInterval(step, 1000);
-} else connect((type, payload) => { if (type === 'addon:polls:state') show(payload); });
+} else connect((type, payload) => { if (type === 'addon:polls:state') { setStyle(payload?.style); show(payload); } });
 </script>
 <script type="module" src="/widgets/packs.js"></script>
 </body>

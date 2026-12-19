@@ -860,7 +860,8 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">📊</span><span class="wt-txt"><b>Poll <span class="wt-size">520 × 330</span></b><small>One poll across every chat. Viewers vote by typing 1, 2, 3…</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-poll" readonly><button class="ghost" data-copy="u-poll">Copy</button></div>
-            <div class="wpv" style="aspect-ratio:520/330;max-width:420px"><iframe data-pv="/widgets/poll.html?demo=1&scale=.72" title="Preview"></iframe></div>
+            <div class="wpv" style="aspect-ratio:520/330;max-width:420px"><iframe data-pv="/widgets/poll.html?demo=1&scale=.72" id="pollPv" title="Preview"></iframe></div>
+            <label>Look</label><div class="stylechips" id="pollStyles"></div>
             <label>Question</label><input type="text" id="pollQ" maxlength="120" placeholder="What should we play next?">
             <label>Options (one per line, up to 6)</label><textarea id="pollOpts" rows="4" placeholder="Warzone&#10;Fortnite&#10;Minecraft"></textarea>
             <div class="row"><label style="margin:0">Open for</label><input type="number" id="pollSecs" min="10" max="3600" value="60" style="width:90px"><span class="note" style="margin:0">seconds</span></div>
@@ -2596,7 +2597,17 @@ const plusNow = {
   ht(st) { const t = st?.train; $('htNow').textContent = !t ? 'No hype train right now.' : `${t.ended ? 'Finished' : 'Running'} · level ${t.level} · ${t.points} points` + (t.top.length ? ' · top: ' + t.top.map(x => x.name).join(', ') : ''); },
   cr(st) { const c = st?.credits; $('crNow').textContent = !c ? '' : c.sections.length ? 'This stream so far: ' + c.sections.map(x => `${x.names.length} ${x.title.toLowerCase()}`).join(' · ') : 'Nobody to thank yet this stream.'; }
 };
+function fillPollStyle() {
+  const cur = plusAddon('polls').style || 'vault';
+  chips('pollStyles', { vault: 'Vault', clean: 'Clean Dark', light: 'Clean Light', minimal: 'Minimal' }, cur, async k => {
+    const r = await addonCall('polls', 'style', { style: k }); if (r?.ok) load();
+    const f = $('pollPv'); f.dataset.pv = `/widgets/poll.html?demo=1&scale=.72&style=${k}`; if (f.getAttribute('src')) f.src = f.dataset.pv;
+  });
+  const f = $('pollPv'), want = `/widgets/poll.html?demo=1&scale=.72&style=${cur}`;
+  if (f.dataset.pv !== want) { f.dataset.pv = want; if (f.getAttribute('src')) f.src = want; }
+}
 function fillPlusTools() {
+  try { fillPollStyle(); } catch {}
   const ht = plusAddon('hypetrain'), cr = plusAddon('credits'), sp = plusAddon('spotlight');
   $('htStart').value = ht.startAfter ?? 3; $('htWithin').value = ht.withinMinutes ?? 5; $('htSecs').value = ht.seconds ?? 120; $('htPer').value = ht.pointsPerLevel ?? 20; $('htThank').checked = ht.thank !== false;
   $('crTitle').value = cr.title ?? 'Thanks for watching!'; $('crSub').value = cr.subtitle ?? ''; $('crSpeed').value = cr.speed ?? 60; $('crSpeedV').textContent = $('crSpeed').value;
