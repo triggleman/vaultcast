@@ -8,6 +8,7 @@ export default {
   enabledByDefault: true,
   defaults: {
     batteryLikes: 1000,                 // likes to fill the battery once
+    batteryStyle: 'vault',              // vault · clean · light · minimal
     battle: { team1: 'Team 1', team2: 'Team 2', seconds: 180, chatVotes: true },
     wheel: {
       segments: ['10 push-ups', 'Sing a song', 'Talk in an accent', 'Dance break', 'Spin again', 'Chat picks the game'],
@@ -33,7 +34,7 @@ export default {
 
     const view = () => ({
       locked: !has(),
-      battery: { charge, target: Math.max(10, Number(s.batteryLikes) || 1000) },
+      battery: { charge, target: Math.max(10, Number(s.batteryLikes) || 1000), style: s.batteryStyle || 'vault' },
       battle: battle && { ...battle, team: undefined },
       wheel: { segments: (s.wheel?.segments || []).slice(0, 12), gift: s.wheel?.gift || '' }
     });
@@ -122,7 +123,7 @@ export default {
     ctx.action('spin', () => spin('You'));
     ctx.action('save', patch => {
       const ok = {};
-      for (const k of ['batteryLikes', 'battle', 'wheel', 'actions']) if (patch?.[k] !== undefined) ok[k] = patch[k];
+      for (const k of ['batteryLikes', 'batteryStyle', 'battle', 'wheel', 'actions']) if (patch?.[k] !== undefined) ok[k] = patch[k];
       if (ok.actions) ok.actions = ok.actions.map(a => ({ gift: String(a.gift || '').slice(0, 40), effects: (a.effects || []).filter(e => EFFECTS.includes(e)) })).filter(a => a.gift);
       ctx.saveSettings(ok); publish(); return view();
     });

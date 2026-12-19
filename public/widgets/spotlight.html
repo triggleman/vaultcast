@@ -52,7 +52,11 @@ function show(m) {
   card.append(body);
   setTimeout(() => wrap.append(card), old ? 300 : 0);
 }
-connect((type, payload) => { if (type === 'addon:spotlight:state') show(payload?.shown || null); });
+if (q.get('demo') === '1') {          // preview: sample messages pop up one after another
+  const s = [['twitch', 'Kai_Plays', 'that clutch was insane 🔥'], ['tiktok', 'luna.tv', 'first time here, love the stream!'], ['youtube', 'MrBlaze', 'GG, what a play'], ['kick', 'ZeroCool', 'clip it!!']]; let i = 0;
+  const next = () => { const [platform, name, text] = s[i++ % s.length]; show({ id: 'd' + i, platform, kind: 'chat', user: { name }, text, parts: [{ type: 'text', text }] }); };
+  next(); setInterval(next, 3500);
+} else connect((type, payload) => { if (type === 'addon:spotlight:state') show(payload?.shown || null); });
 </script>
 </body>
 </html>

@@ -366,7 +366,15 @@ function connect() {
   };
   ws.onclose = () => setTimeout(connect, 2000);
 }
-connect();
+if (q.get('demo') === '1') {          // preview: sample chat with a TikTok gifter and their glow
+  const s = [['twitch', 'Kai_Plays', 'lets gooo', null], ['tiktok', 'luna.tv', 'that clutch was insane 🔥', { coins: 1200, tier: 'gold', fx: 'lightning' }],
+    ['youtube', 'MrBlaze', 'GG!', null], ['tiktok', 'nova', 'how long are you on?', { coins: 150, tier: 'purple', fx: 'fire' }], ['kick', 'ZeroCool', 'clip it!!', null]];
+  let i = 0;
+  const next = () => { const [platform, name, text, gifter] = s[i % s.length];
+    render({ id: 'demo' + i++, platform, user: { name, roles: {} }, text, parts: [{ type: 'text', text }], ts: Date.now(), ...(gifter ? { gifter } : {}) });
+    while (feed.children.length > opt.max) feed.firstElementChild.remove(); };
+  for (let k = 0; k < 3; k++) next(); setInterval(next, 1800);
+} else connect();
 </script>
 <script type="module" src="/widgets/packs.js"></script>
 </body>

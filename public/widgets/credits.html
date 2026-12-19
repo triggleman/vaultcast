@@ -55,7 +55,16 @@ function play() {
   anim = roll.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-dist}px)` }],
     { duration: dist / (data.speed || 60) * 1000, easing: 'linear', fill: 'forwards', iterations: loop ? Infinity : 1 });
 }
-connect((type, payload) => {
+if (q.get('demo') === '1') {          // preview: sample credits on a loop
+  data = { title: 'Thanks for watching!', speed: 70, sections: [
+    { title: 'New subs & members', names: [{ name: 'Kai_Plays', platform: 'twitch' }, { name: 'MrBlaze', platform: 'youtube' }] },
+    { title: 'Gifters', names: [{ name: 'luna.tv', platform: 'tiktok' }, { name: 'ZeroCool', platform: 'kick' }] },
+    { title: 'Raiders', names: [{ name: 'GG_Gary', platform: 'twitch' }] },
+    { title: 'Chat', names: ['pixelpete', 'nova', 'Ava Lin', 'RumbleRay', 'sk8rboi'].map((name, i) => ({ name, platform: ['twitch', 'tiktok', 'youtube', 'rumble', 'tiktok'][i] })) }] };
+  const once = () => { build(); anim?.cancel(); const dist = view.clientHeight + roll.offsetHeight;
+    anim = roll.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-dist}px)` }], { duration: dist / data.speed * 1000, easing: 'linear', iterations: Infinity }); };
+  setTimeout(once, 300);
+} else connect((type, payload) => {
   if (type === 'addon:credits:state') { data = payload?.credits || null; if (!data) { anim?.cancel(); roll.textContent = ''; } else if (wantPlay) play(); }
   if (type === 'addon:credits:roll') play();
 });

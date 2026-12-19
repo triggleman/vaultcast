@@ -25,7 +25,8 @@
 <body>
 <div id="rumble"></div><canvas id="c"></canvas><div id="flash"></div><div id="banner"></div>
 <script type="module">
-import { connect } from '/widgets/common.js';
+import { q, connect } from '/widgets/common.js';
+const DEMO = q.get('demo') === '1';
 const $ = id => document.getElementById(id);
 const c = $('c'), g = c.getContext('2d');
 let parts = [], bolts = [], running = false, bannerT = null, ac = null;
@@ -94,11 +95,15 @@ const SOUND = {
 const FX = { confetti, hearts, lightning, flash, rumble };
 
 function play({ effects = [], gift, name }) {
-  for (const e of effects) { FX[e]?.(); try { SOUND[e]?.(); } catch {} }
+  for (const e of effects) { FX[e]?.(); if (!DEMO) try { SOUND[e]?.(); } catch {} }   // previews stay quiet
   const b = $('banner'); b.innerHTML = ''; const n = document.createElement('b'); n.textContent = name || 'Someone';
   b.append(n, ` sent ${gift || 'a gift'}!`); b.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 3500);
 }
-connect((type, p) => { if (type === 'addon:ttplus:fx') play(p); });
+if (DEMO) {                            // preview: each effect in turn (no sound)
+  const s = [['Rose', ['hearts']], ['Lion', ['lightning', 'flash']], ['Universe', ['confetti']], ['Donut', ['rumble']]]; let i = 0;
+  const next = () => { const [gift, effects] = s[i++ % s.length]; play({ gift, effects, name: 'luna.tv' }); };
+  next(); setInterval(next, 3200);
+} else connect((type, p) => { if (type === 'addon:ttplus:fx') play(p); });
 </script>
 </body>
 </html>

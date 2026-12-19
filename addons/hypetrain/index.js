@@ -10,7 +10,8 @@ export default {
     withinMinutes: 5,         // …within this many minutes
     seconds: 120,             // time left on the clock after each contribution
     pointsPerLevel: 20,       // fuel needed for each level ($1 ≈ 1 point)
-    thank: true               // thank the top 3 in chat when it ends
+    thank: true,              // thank the top 3 in chat when it ends
+    style: 'vault'            // vault · clean · light · minimal
   },
 
   setup(ctx) {
@@ -49,7 +50,7 @@ export default {
         last, ended: !!train.ended
       };
     };
-    const publish = () => ctx.setState(has() ? { train: view(), locked: false } : { train: null, locked: true });
+    const publish = () => ctx.setState(has() ? { train: view(), style: s.style || 'vault', locked: false } : { train: null, locked: true });
 
     function finish() {
       if (!train || train.ended) return;
@@ -103,6 +104,7 @@ export default {
     ctx.hub.on('tiktok', onTikTok);
 
     ctx.action('end', () => { clearTimeout(endT); finish(); });
+    ctx.action('style', ({ style } = {}) => { ctx.saveSettings({ style: ['vault', 'clean', 'light', 'minimal'].includes(style) ? style : 'vault' }); publish(); return { ok: true }; });
     ctx.action('test', () => {
       if (!has()) throw new Error('The hype train is part of VaultCast+.');
       const fake = [['Kai_Plays', 'twitch', 5], ['luna.tv', 'tiktok', 12], ['MrBlaze', 'youtube', 10], ['Kai_Plays', 'twitch', 5], ['ZeroCool', 'kick', 8], ['luna.tv', 'tiktok', 6]];

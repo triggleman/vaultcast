@@ -25,7 +25,7 @@
 <body>
 <div id="wrap"></div>
 <script type="module">
-import { el, connect } from '/widgets/common.js';
+import { q, el, connect } from '/widgets/common.js';
 const wrap = document.getElementById('wrap');
 let box = null, b = null;
 function render(battle) {
@@ -50,7 +50,17 @@ function tick() {
   t.classList.remove('win'); t.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} · type 1 or 2`;
 }
 setInterval(tick, 500);
-connect((type, p) => { if (type === 'addon:ttplus:state') render(p.locked ? null : p.battle); });
+if (q.get('demo') === '1') {          // preview: a battle that runs, ends and starts again
+  let b = null;
+  const reset = () => { b = { team1: 'Warzone', team2: 'Fortnite', score1: 0, score2: 0, endsAt: Date.now() + 20000, open: true, winner: null }; };
+  reset();
+  setInterval(() => {
+    if (b.open) { b.score1 += Math.round(Math.random() * 40); b.score2 += Math.round(Math.random() * 40);
+      if (Date.now() > b.endsAt) { b.open = false; b.winner = b.score1 >= b.score2 ? 1 : 2; b.endsAt = Date.now() + 5000; } }
+    else if (Date.now() > b.endsAt) reset();
+    render({ ...b });
+  }, 800);
+} else connect((type, p) => { if (type === 'addon:ttplus:state') render(p.locked ? null : p.battle); });
 </script>
 <script type="module" src="/widgets/packs.js"></script>
 </body>

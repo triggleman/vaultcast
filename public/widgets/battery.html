@@ -16,6 +16,13 @@
   .lbl { position:absolute; inset:0; display:grid; place-items:center; font:900 calc(28px * var(--scale)) 'Archivo Black', Inter, sans-serif; color:#fff; text-shadow:0 2px 6px #000; }
   .cap { text-align:center; font:700 calc(15px * var(--scale)) Inter, sans-serif; color:#fff; text-shadow:0 2px 4px #000; margin-top:calc(6px * var(--scale)); }
   canvas { position:absolute; inset:0; pointer-events:none; }
+  /* ── Looks ── */
+  .s-clean .b { border-color:rgba(255,255,255,.85); background:rgba(10,10,12,.8); box-shadow:none; } .s-clean .b i { background:#F7C948; } .s-clean .nub { background:rgba(255,255,255,.85); }
+  .s-clean .lbl { font-family:Inter, sans-serif; text-shadow:0 1px 3px rgba(0,0,0,.8); }
+  .s-light .b { border-color:#fff; background:#fff; box-shadow:0 6px 18px rgba(0,0,0,.3); } .s-light .b i { background:#2563eb; } .s-light .lbl { font-family:Inter, sans-serif; color:#14161a; text-shadow:none; }
+  .s-light .b i[style*="width: 5"], .s-light .b i[style*="width: 6"], .s-light .b i[style*="width: 7"], .s-light .b i[style*="width: 8"], .s-light .b i[style*="width: 9"], .s-light .b i[style*="width: 100"] { }
+  .s-minimal .b { border-width:calc(3px * var(--scale)); background:none; box-shadow:none; } .s-minimal .b i { background:#fff; } .s-minimal .nub { width:calc(8px * var(--scale)); }
+  .s-minimal .lbl { font-family:Inter, sans-serif; mix-blend-mode:difference; text-shadow:none; }
   @keyframes glow { 50% { filter:brightness(1.8); } }
   .locked #wrap { display:none; }
 </style>
@@ -24,7 +31,11 @@
 <div id="wrap"><div><div class="bat"><div class="b" id="b"><i id="fill"></i><div class="lbl" id="lbl">0%</div></div><div class="nub"></div></div><div class="cap" id="cap"></div></div></div>
 <canvas id="cf"></canvas>
 <script type="module">
-import { connect } from '/widgets/common.js';
+import { q, connect } from '/widgets/common.js';
+const LOOKS = ['vault', 'clean', 'light', 'minimal'];
+function look(st) { const s = LOOKS.includes(q.get('style')) ? q.get('style') : LOOKS.includes(st) ? st : 'vault'; LOOKS.forEach(x => document.body.classList.toggle('s-' + x, x === s)); }
+look();
+
 const $ = id => document.getElementById(id);
 function confetti() {
   const c = $('cf'); c.width = innerWidth; c.height = innerHeight; const g = c.getContext('2d');
@@ -42,7 +53,7 @@ if (new URLSearchParams(location.search).get('demo') === '1') {   // preview: fi
   }, 160);
 } else connect((type, p) => {
   if (type === 'addon:ttplus:state') {
-    document.body.classList.toggle('locked', !!p.locked);
+    document.body.classList.toggle('locked', !!p.locked); look(p.battery?.style);
     const pct = Math.min(100, Math.round(p.battery.charge / p.battery.target * 100));
     $('fill').style.width = pct + '%'; $('lbl').textContent = pct + '%';
     $('cap').textContent = `${p.battery.charge.toLocaleString()} / ${p.battery.target.toLocaleString()} likes`;

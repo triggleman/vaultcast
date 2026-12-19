@@ -26,7 +26,7 @@
 <body>
 <div id="wrap"></div>
 <script type="module">
-import { el, connect } from '/widgets/common.js';
+import { q, el, connect } from '/widgets/common.js';
 const wrap = document.getElementById('wrap');
 const live = new Map();     // name|gift -> { node, timer }
 function show(c) {
@@ -44,7 +44,10 @@ function show(c) {
   clearTimeout(e.timer);
   e.timer = setTimeout(() => { live.delete(key); e.node.classList.add('out'); e.node.addEventListener('animationend', () => e.node.remove(), { once: true }); }, c.done ? 3500 : 6000);
 }
-connect((type, payload) => { if (type === 'addon:ttplus:combo') show(payload); });
+if (q.get('demo') === '1') {          // preview: a Rose streak counting up, then a Lion
+  let n = 0, g = 0; const gifts = [['luna.tv', 'Rose', 25], ['MrBlaze', 'Lion', 3], ['nova', 'Donut', 12]];
+  setInterval(() => { const [name, gift, max] = gifts[g % gifts.length]; n++; show({ name, gift, count: n, done: n >= max }); if (n >= max) { n = 0; g++; } }, 220);
+} else connect((type, payload) => { if (type === 'addon:ttplus:combo') show(payload); });
 </script>
 <script type="module" src="/widgets/packs.js"></script>
 </body>

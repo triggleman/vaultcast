@@ -56,7 +56,11 @@ function show(state) {
   card.append(tag, who, renderParts(p.parts, p.text));
   setTimeout(() => wrap.append(card), old ? 300 : 0);
 }
-connect((type, payload) => { if (type === 'addon:pinned:state') show(payload); });
+if (q.get('demo') === '1') {          // preview: a few sample pins, one after another
+  const s = [['twitch', 'Kai_Plays', 'that clutch was insane 🔥'], ['tiktok', 'luna.tv', 'first time here, love the stream!'], ['youtube', 'MrBlaze', 'GG, what a play'], ['kick', 'ZeroCool', 'clip it!!']]; let i = 0;
+  const next = () => { const [platform, name, text] = s[i++ % s.length]; show({ pinned: { id: 'd' + i, platform, user: { name }, text, parts: [{ type: 'text', text }] }, by: 'you' }); };
+  next(); setInterval(next, 4000);
+} else connect((type, payload) => { if (type === 'addon:pinned:state') show(payload); });
 </script>
 <script type="module" src="/widgets/packs.js"></script>
 </body>

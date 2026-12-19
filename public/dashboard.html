@@ -760,6 +760,7 @@ label { font-size:12px; letter-spacing:0; }
           <div class="wt-body" hidden>
           
         <div class="url"><input type="text" id="u-pinned" readonly><button class="ghost" data-copy="u-pinned">Copy</button></div>
+        <div class="wpv" style="aspect-ratio:600/200;max-width:480px"><iframe data-pv="/widgets/pinned.html?demo=1&amp;scale=.7" title="Preview"></iframe></div>
         <div style="margin-top:10px" id="pinnedNow">Nothing pinned.</div>
         <div class="row" style="margin-top:0">
           <input type="text" id="pinText" placeholder="Pin your own message…" style="flex:1">
@@ -874,9 +875,14 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎁</span><span class="wt-txt"><b>Giveaway <span class="wt-size">520 × 260</span></b><small>Viewers type a word to enter from any platform. VaultCast picks a random winner.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-giveaway" readonly><button class="ghost" data-copy="u-giveaway">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:520/340;max-width:440px"><iframe data-pv="/widgets/giveaway.html?demo=1&amp;scale=.72" id="gwPv" title="Preview"></iframe></div>
+            <label>How the winner is drawn</label><div class="stylechips" id="gwDraws"></div>
+            <label>Look</label><div class="stylechips" id="gwLooks"></div>
             <div class="grid2"><div><label>Prize</label><input type="text" id="gwPrize" maxlength="80" placeholder="Steam gift card"></div>
               <div><label>Word to enter</label><input type="text" id="gwKey" maxlength="20" value="!join"></div></div>
-            <label>Who can enter</label><select id="gwWho" style="width:auto"><option value="everyone">Everyone</option><option value="subs">Subs, members, VIPs and mods</option></select>
+            <label>Who can enter from chat</label><select id="gwWho" style="width:auto"><option value="everyone">Everyone</option><option value="subs">Subs only (subs, members, VIPs and mods)</option></select>
+            <label>Add names yourself (one per line or separated by commas, no limit)</label><textarea id="gwNames" rows="3" placeholder="Rex&#10;Mia&#10;Jordan"></textarea>
+            <div class="row"><button class="ghost" id="gwAdd">Add names</button><button class="ghost" id="gwClearNames">Remove added names</button><span class="note" id="gwAdded" style="margin:0"></span></div>
             <div class="row"><button id="gwStart">Start giveaway</button><button class="ghost" id="gwClose">Close entries</button><button id="gwDraw">Pick a winner</button><button class="ghost" id="gwHide">Hide</button><button class="ghost" id="gwTest">Test</button></div>
             <div class="note" id="gwNow"></div>
             <p class="note">Pick a winner again to reroll: someone who already won isn't picked twice.</p>
@@ -886,7 +892,8 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🚂</span><span class="wt-txt"><b>Hype train <span class="wt-size">560 × 160</span></b><small>Subs, gifts, bits, tips and TikTok gifts from every platform fuel one train.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-hypetrain" readonly><button class="ghost" data-copy="u-hypetrain">Copy</button></div>
-            <div class="wpv" style="aspect-ratio:560/160;max-width:480px"><iframe data-pv="/widgets/hypetrain.html?demo=1&scale=.8" title="Preview"></iframe></div>
+            <div class="wpv" style="aspect-ratio:560/160;max-width:480px"><iframe data-pv="/widgets/hypetrain.html?demo=1&scale=.8" id="htPv" title="Preview"></iframe></div>
+            <label>Look</label><div class="stylechips" id="htLooks"></div>
             <div class="grid2">
               <div><label>Starts after this many supporters</label><input type="number" id="htStart" min="1" max="50"></div>
               <div><label>…within (minutes)</label><input type="number" id="htWithin" min="1" max="60"></div>
@@ -902,6 +909,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎬</span><span class="wt-txt"><b>End credits <span class="wt-size">1920 × 1080</span></b><small>Scrolling thank-you to this stream's chatters, subs, gifters, raiders and tippers.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-credits" readonly><button class="ghost" data-copy="u-credits">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:16/9;max-width:440px"><iframe data-pv="/widgets/credits.html?demo=1&amp;bg=1&amp;scale=.5" title="Preview"></iframe></div>
             <p class="note" style="margin-top:4px">Put it in your ending scene and tick <b>Refresh browser when scene becomes active</b> in OBS, so the credits roll each time you switch to it. Add <code>?bg=1</code> for a dark background.</p>
             <div class="grid2"><div><label>Title</label><input type="text" id="crTitle" maxlength="60"></div>
               <div><label>Second line (optional)</label><input type="text" id="crSub" maxlength="80" placeholder="See you next stream!"></div></div>
@@ -933,6 +941,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">⭐</span><span class="wt-txt"><b>Show on stream <span class="wt-size">1000 × 260</span></b><small>Click ⭐ on any chat message or gift to pop it up over your gameplay.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-spotlight" readonly><button class="ghost" data-copy="u-spotlight">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:1000/260;max-width:520px"><iframe data-pv="/widgets/spotlight.html?demo=1&amp;scale=.6" title="Preview"></iframe></div>
             <div class="row"><label style="margin:0">Stays up for</label><input type="number" id="spSecs" min="0" max="300" style="width:90px"><span class="note" style="margin:0">seconds (0 = until you hide it)</span><button class="ghost sm" id="spSave">Save</button><span class="note" id="spSaved" style="margin:0"></span></div>
             <div class="row"><button class="ghost" id="spTest">Test</button><button class="ghost" id="spHide">Hide</button></div>
             <p class="note">Click ⭐ on a message in the chat window (Chat → open chat), or ⭐ next to a message in Recent chat under the Pinned widget.</p>
@@ -942,6 +951,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🌹</span><span class="wt-txt"><b>Gift combo counter <span class="wt-size">600 × 400</span></b><small>Counts TikTok gift streaks live: "Rose x25", popping with every gift.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-combo" readonly><button class="ghost" data-copy="u-combo">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:600/300;max-width:440px"><iframe data-pv="/widgets/combo.html?demo=1&amp;scale=.75" title="Preview"></iframe></div>
             <div class="row"><button class="ghost" id="ttpComboTest">Test</button></div>
           </div>
         </div>
@@ -949,7 +959,8 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🔋</span><span class="wt-txt"><b>Like battery <span class="wt-size">400 × 220</span></b><small>Likes charge the battery. When it’s full: confetti, then it starts again.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-battery" readonly><button class="ghost" data-copy="u-battery">Copy</button></div>
-            <div class="wpv" style="aspect-ratio:400/220;max-width:360px"><iframe data-pv="/widgets/battery.html?demo=1" title="Preview"></iframe></div>
+            <div class="wpv" style="aspect-ratio:400/220;max-width:360px"><iframe data-pv="/widgets/battery.html?demo=1" id="battPv" title="Preview"></iframe></div>
+            <label>Look</label><div class="stylechips" id="battLooks"></div>
             <div class="row"><label style="margin:0">Likes to fill it</label><input type="number" id="ttpBatt" min="10" step="10" style="width:120px"><button class="ghost" id="ttpBattTest">Test</button><span class="note" id="ttpBattSaved" style="margin:0"></span></div>
           </div>
         </div>
@@ -957,6 +968,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">⚔️</span><span class="wt-txt"><b>Battle bar <span class="wt-size">800 × 160</span></b><small>Team 1 vs Team 2. Chat typing 1 or 2 (any platform) and TikTok gifts push the bar.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-battle" readonly><button class="ghost" data-copy="u-battle">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:800/170;max-width:520px"><iframe data-pv="/widgets/battle.html?demo=1&amp;scale=.75" title="Preview"></iframe></div>
             <div class="grid2"><div><label>Team 1</label><input type="text" id="ttpT1" maxlength="30"></div><div><label>Team 2</label><input type="text" id="ttpT2" maxlength="30"></div></div>
             <div class="row"><label style="margin:0">Lasts</label><input type="number" id="ttpSecs" min="15" max="3600" style="width:100px"><span class="note" style="margin:0">seconds</span></div>
             <div class="row"><button id="ttpBattle">Start battle</button><button class="ghost" id="ttpEndBattle">End now</button><button class="ghost" id="ttpBattleTest">Test</button></div>
@@ -978,6 +990,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">💥</span><span class="wt-txt"><b>Gift actions <span class="wt-size">1920 × 1080</span></b><small>Pick what each gift does: flash, lightning, confetti, hearts, rumble and sounds.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-giftfx" readonly><button class="ghost" data-copy="u-giftfx">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:16/9;max-width:440px"><iframe data-pv="/widgets/giftfx.html?demo=1" title="Preview"></iframe></div>
             <label>One gift per line: <code>Gift name = effect, effect</code></label><textarea id="ttpActs" rows="5" spellcheck="false"></textarea>
             <p class="note">Effects: flash, lightning, confetti, hearts, rumble · Sounds: boing, whoosh, airhorn, coins. In OBS, tick <b>Control audio via OBS</b> to hear the sounds on stream.</p>
             <div class="row"><button id="ttpActsSave">Save</button><button class="ghost" id="ttpFxTest">Test</button><span class="note" id="ttpActsSaved" style="margin:0"></span></div>
@@ -999,6 +1012,7 @@ label { font-size:12px; letter-spacing:0; }
         <div class="wtile" data-w="ttextras">
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">⚡</span><span class="wt-txt"><b>TikTok chat extras</b><small>“X joined” lines, gifter effects in chat, and resetting the counts.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
+          <div class="wpv" style="aspect-ratio:16/9;max-width:440px"><iframe data-pv="/overlay.html?demo=1&amp;scale=.6&amp;fade=0&amp;max=5" title="Preview"></iframe></div>
           <div class="row" style="flex-wrap:wrap;gap:16px;margin-top:-4px">
           <label class="toggle"><input type="checkbox" id="ttJoins"> Show "X joined" in chat</label>
           <label class="toggle"><input type="checkbox" id="ttJoinsOverlay"> Also on the OBS chat overlay</label>
@@ -2178,7 +2192,7 @@ async function load() {
   if ($('usagePing')) { $('usagePing').checked = state.config.usagePing !== false;
     $('usagePing').onchange = e => api('/api/usage-ping', { on: e.target.checked }); }
   renderPlus(state.plus);
-  try { fillPlusTools(); fillWebcam(); fillTtPlus(); fillPacks(); } catch {}
+  try { fillPlusTools(); fillWebcam(); fillTtPlus(); fillPacks(); fillLooks(); } catch {}
   renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers(); fillWidgetSettings();
 }
 
@@ -2701,6 +2715,27 @@ function fillPacks() {
 }
 $('packAcc').addEventListener('change', async () => { const r = await addonCall('packs', 'set', { accent: $('packAcc').value }); if (r?.ok) load(); });
 $('packTest').onclick = () => { for (let i = 0; i < 3; i++) setTimeout(() => api('/api/test', {}), i * 400); };
+// Looks and draw styles (VaultCast+): pick one, the preview and OBS follow
+const LOOK_NAMES = { vault: 'Vault', clean: 'Clean Dark', light: 'Clean Light', minimal: 'Minimal' };
+const setPv = (id, src) => { const f = $(id); if (!f || f.dataset.pv === src) return; f.dataset.pv = src; if (f.getAttribute('src')) f.src = src; };
+function fillLooks() {
+  const ht = plusAddon('hypetrain').style || 'vault', tt = plusAddon('ttplus').batteryStyle || 'vault', gw = plusAddon('giveaway'), gl = gw.style || 'vault', gd = gw.draw || 'wheel';
+  chips('htLooks', LOOK_NAMES, ht, async k => { setPv('htPv', `/widgets/hypetrain.html?demo=1&scale=.8&style=${k}`); const r = await addonCall('hypetrain', 'style', { style: k }); if (r?.ok) load(); });
+  setPv('htPv', `/widgets/hypetrain.html?demo=1&scale=.8&style=${ht}`);
+  chips('battLooks', LOOK_NAMES, tt, async k => { setPv('battPv', `/widgets/battery.html?demo=1&style=${k}`); const r = await addonCall('ttplus', 'save', { batteryStyle: k }); if (r?.ok) load(); });
+  setPv('battPv', `/widgets/battery.html?demo=1&style=${tt}`);
+  const gwSrc = (d, l) => `/widgets/giveaway.html?demo=1&scale=.72&draw=${d}&style=${l}`;
+  chips('gwDraws', { wheel: '🎡 Wheel', slots: '🎰 Slot reel', shuffle: '🔀 Name shuffle', reveal: '✨ Reveal' }, gd, async k => { setPv('gwPv', gwSrc(k, gl)); const r = await addonCall('giveaway', 'settings', { draw: k }); if (r?.ok) load(); });
+  chips('gwLooks', LOOK_NAMES, gl, async k => { setPv('gwPv', gwSrc(gd, k)); const r = await addonCall('giveaway', 'settings', { style: k }); if (r?.ok) load(); });
+  setPv('gwPv', gwSrc(gd, gl));
+  if (document.activeElement !== $('gwWho')) $('gwWho').value = gw.who || 'everyone';
+}
+$('gwWho').addEventListener('change', () => addonCall('giveaway', 'settings', { who: $('gwWho').value }));
+$('gwAdd').onclick = async () => {
+  const r = await addonCall('giveaway', 'add', { names: $('gwNames').value });
+  if (r?.ok) { $('gwNames').value = ''; $('gwAdded').textContent = `Added ${r.result.added} · ${r.result.count} entries in all`; setTimeout(() => $('gwAdded').textContent = '', 4000); }
+};
+$('gwClearNames').onclick = async () => { if (!confirm('Remove the names you added? People who entered from chat stay in.')) return; const r = await addonCall('giveaway', 'clearmanual'); if (r?.ok) $('gwAdded').textContent = `${r.result.count} entries left`; };
 // ── Widgets page: blocks that open when you click them (one open at a time) ──
 function openTile(t, quiet) {
   const open = !t.classList.contains('open');
