@@ -346,15 +346,22 @@ label { font-size:12px; letter-spacing:0; }
 .goalprev iframe { width:100%; height:100%; border:0; }
 .goalprev.ttboards { height:270px; display:grid; grid-template-columns:1fr 1fr; }
 .tttotals { margin-left:auto; font-size:13px; color:var(--dim); }
-/* Widgets page: cards stack in columns with no gaps (packWidgets puts each card in the shorter column) */
-.wpack { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; align-items:start; }
-.wpack[data-cols="2"] { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
-.wpack > .card + .card { margin-top:0; }
-.wcol { min-width:0; }
+/* Widgets page: blocks that open when clicked */
+.wgrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:12px; align-items:stretch; }
+.wtile { background:var(--panel); border:1px solid var(--line); border-radius:14px; transition:border-color .2s, box-shadow .2s; min-width:0; }
+.wtile:hover { border-color:color-mix(in srgb, var(--gold) 40%, var(--line)); }
+.wtile.open .wt-head { height:auto; }
+.wtile.open { grid-column:1 / -1; border-color:color-mix(in srgb, var(--gold) 60%, var(--line)); box-shadow:0 10px 30px #0006; }
+.wt-head { all:unset; box-sizing:border-box; width:100%; height:100%; cursor:pointer; display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:14px; }
+.wt-head:focus-visible { outline:2px solid var(--gold); outline-offset:2px; }
+.wt-ico { font-size:22px; width:40px; height:40px; flex:none; display:grid; place-items:center; border-radius:10px; background:var(--ghost); }
+.wt-txt { flex:1; min-width:0; } .wt-txt b { display:block; font-size:15px; color:var(--bone); }
+.wt-txt small { display:block; margin-top:2px; font-size:12.5px; color:var(--dim); line-height:1.35; }
+.wt-size { display:inline-block; margin-left:6px; vertical-align:2px; font-size:10.5px; font-weight:700; letter-spacing:.03em; color:var(--dim); border:1px solid var(--line); border-radius:999px; padding:1px 7px; white-space:nowrap; }
+.wt-chev { flex:none; color:var(--dim); transition:transform .2s; } .wtile.open .wt-chev { transform:rotate(180deg); color:var(--gold); }
+.wt-body { padding:4px 18px 18px; border-top:1px solid var(--line); }
 .wsec { display:flex; align-items:center; gap:10px; margin:30px 0 12px; }
 .wsec img { width:22px; height:22px; } .wsec b { font-size:20px; } .wsec span { color:var(--dim); font-size:13px; }
-.ttbar { padding:12px 18px; }
-.ttbar .row { margin:0 !important; }
 .goalprev.thermo { height:330px; } .goalprev.thermo iframe { width:140px; height:400px; transform:scale(.8); transform-origin:top left; margin-left:calc(50% - 56px); }
 .colorrow { display:flex; gap:8px; align-items:center; } .colorrow input[type=color] { width:46px; height:36px; padding:2px; border:1px solid var(--line); border-radius:8px; background:var(--input); cursor:pointer; }
 .dashmenu { position:relative; }
@@ -639,11 +646,13 @@ label { font-size:12px; letter-spacing:0; }
   </section>
 
   <section class="page" data-page="widgets" hidden>
-    <div class="phead"><h1>Widgets</h1><span>Goal, pinned message, events, viewers, now playing and TikTok LIVE.</span></div>
+    <div class="phead"><h1>Widgets</h1><span>Click a widget to set it up. Each one is a link you add to OBS as a Browser source.</span></div>
     <div class="pbody">
-      <div class="wpack">
-        <div class="card">
-          <h2>Goal <small>bar, ring, counter or text</small></h2>
+      <div class="wgrid">
+        <div class="wtile" data-w="goal">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎯</span><span class="wt-txt"><b>Goal <span class="wt-size">size varies</span></b><small>Progress toward a sub, follower or tip goal: bars, rings, counters and more.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+          
         <div class="url"><input type="text" id="u-goal" readonly><button class="ghost" data-copy="u-goal">Copy</button></div>
         <div class="goallook">
           <label>Style</label>
@@ -679,8 +688,11 @@ label { font-size:12px; letter-spacing:0; }
           <button class="ghost" id="g-apply">Set</button><button class="ghost" id="g-reset">Reset</button></div>
         </div>
         </div>
-        <div class="card">
-          <h2>Pinned message <small>OBS size 600 × 200</small></h2>
+        </div>
+        <div class="wtile" data-w="pinned">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">📌</span><span class="wt-txt"><b>Pinned message <span class="wt-size">600 × 200</span></b><small>Pin a chat message, or your own text, on screen.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+          
         <div class="url"><input type="text" id="u-pinned" readonly><button class="ghost" data-copy="u-pinned">Copy</button></div>
         <div style="margin-top:10px" id="pinnedNow">Nothing pinned.</div>
         <div class="row" style="margin-top:0">
@@ -691,8 +703,11 @@ label { font-size:12px; letter-spacing:0; }
         <div id="recent"></div>
         <p class="note">Mods can also type <code>!pin username</code> to pin that person's last message, or <code>!unpin</code>, on any platform.</p>
         </div>
-        <div class="card">
-          <h2>Event list <small>recent follows, subs, gifts, raids and tips · OBS size 500 × 320</small></h2>
+        </div>
+        <div class="wtile" data-w="events">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">📋</span><span class="wt-txt"><b>Event list <span class="wt-size">500 × 320</span></b><small>Recent follows, subs, gifts, raids and tips.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+          
           <div class="url"><input type="text" id="u-events" readonly><button class="ghost" data-copy="u-events">Copy</button></div>
           <label>Show these kinds</label>
           <div class="typechips" id="evTypes"></div>
@@ -712,8 +727,11 @@ label { font-size:12px; letter-spacing:0; }
           <div class="row"><button class="ghost" id="evTest">Add a test event</button><button class="ghost" id="evClear">Clear list</button></div>
           <div class="evlist" id="evList"></div>
         </div>
-        <div class="card">
-          <h2>Viewer count <small>each platform, live · OBS size 700 × 60</small></h2>
+        </div>
+        <div class="wtile" data-w="viewers">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">👀</span><span class="wt-txt"><b>Viewer count <span class="wt-size">700 × 60</span></b><small>Live viewers on each platform, in the order you like.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+          
           <div class="url"><input type="text" id="u-viewers" readonly><button class="ghost" data-copy="u-viewers">Copy</button></div>
           <label>Style</label>
           <div class="stylechips" id="vwStyles"></div>
@@ -724,8 +742,11 @@ label { font-size:12px; letter-spacing:0; }
           <div class="vwnow" id="vwNow"></div>
           <p class="note">Twitch and Kick only share viewer numbers with your logged-in account (Connections). YouTube, TikTok and Rumble work without logging in.</p>
         </div>
-        <div class="card">
-          <h2>Now playing <small>the song you're playing on Spotify · OBS size 520 × 110</small></h2>
+        </div>
+        <div class="wtile" data-w="np">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎵</span><span class="wt-txt"><b>Now playing <span class="wt-size">520 × 110</span></b><small>The song you’re playing, with album art and an animated time bar.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+          
           <p class="note" style="margin-top:-6px">Keep the Spotify app open on this computer and it shows up here. No login needed.</p>
           <div class="npnow" id="npNow">Checking Spotify…</div>
           <div class="url" style="margin-top:12px"><input type="text" id="u-np" readonly><button class="ghost" data-copy="u-np">Copy</button></div>
@@ -740,10 +761,14 @@ label { font-size:12px; letter-spacing:0; }
             <label class="toggle"><input type="checkbox" id="npPaused"> Keep showing when paused</label>
           </div>
         </div>
+        </div>
       </div>
       <div id="ttCard">
-        <div class="wsec"><img src="/icons/tiktok.png" alt=""><b>TikTok LIVE</b><span>joins, top gifters, top likes, goals and hearts</span></div>
-        <div class="card ttbar">
+        <div class="wsec"><img src="/icons/tiktok.png" alt=""><b>TikTok LIVE</b><span>joins, gifter effects, leaderboards, goals and hearts</span></div>
+        <div class="wgrid">
+        <div class="wtile" data-w="ttextras">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">⚡</span><span class="wt-txt"><b>TikTok chat extras</b><small>“X joined” lines, gifter effects in chat, and resetting the counts.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
           <div class="row" style="flex-wrap:wrap;gap:16px;margin-top:-4px">
           <label class="toggle"><input type="checkbox" id="ttJoins"> Show "X joined" in chat</label>
           <label class="toggle"><input type="checkbox" id="ttJoinsOverlay"> Also on the OBS chat overlay</label>
@@ -756,9 +781,11 @@ label { font-size:12px; letter-spacing:0; }
           <button class="ghost sm" id="ttResetNow">Reset counts now</button>
         </div>
         </div>
-        <div class="wpack">
-        <div class="card">
-          <h2>Top gifters &amp; top likes <small>OBS size 400 × 340</small></h2>
+        </div>
+        <div class="wtile" data-w="ttboards">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🪙</span><span class="wt-txt"><b>Top gifters &amp; top likes <span class="wt-size">400 × 340</span></b><small>Leaderboards for who sent the most coins and likes this LIVE.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+          
             <label style="margin-top:0">Top gifters (most coins)</label>
             <div class="url"><input type="text" id="u-ttg" readonly><button class="ghost" data-copy="u-ttg">Copy</button></div>
             <label>Top likes</label>
@@ -771,9 +798,12 @@ label { font-size:12px; letter-spacing:0; }
               <label class="toggle"><input type="checkbox" id="ttBoardTitle"> Title</label>
             </div>
         </div>
-        <div class="card">
-          <h2>Floating hearts <small>OBS size 400 × 700</small></h2>
-            <p class="note" style="margin-top:-6px">Hearts float up as people tap likes. Put it in a corner of your scene.</p>
+        </div>
+        <div class="wtile" data-w="tthearts">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">❤️</span><span class="wt-txt"><b>Floating hearts <span class="wt-size">400 × 700</span></b><small>Hearts float up the screen as people tap likes.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+          
+            <p class="note" style="margin-top:-6px">Put it in a corner of your scene.</p>
             <div class="url"><input type="text" id="u-tth" readonly><button class="ghost" data-copy="u-tth">Copy</button></div>
             <div class="goalprev" style="height:230px"><iframe id="ttPrevH" title="Hearts preview"></iframe></div>
             <div class="row" style="margin-top:10px">
@@ -781,8 +811,11 @@ label { font-size:12px; letter-spacing:0; }
               <button class="ghost sm" id="ttHeartTest">Test in OBS</button>
             </div>
         </div>
-        <div class="card">
-          <h2>Like goal <small>counts likes</small></h2>
+        </div>
+        <div class="wtile" data-w="ttlike">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">👍</span><span class="wt-txt"><b>Like goal <span class="wt-size">size varies</span></b><small>A goal bar for likes, in any goal style.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+          
             <div class="url"><input type="text" id="u-ttlg" readonly><button class="ghost" data-copy="u-ttlg">Copy</button></div>
             <div class="grid2" style="margin-top:6px"><div><label>Title</label><input type="text" id="ttLikeTitle" maxlength="40"></div>
               <div><label>Goal (likes)</label><input type="number" id="ttLikeTarget" min="1"></div></div>
@@ -794,8 +827,11 @@ label { font-size:12px; letter-spacing:0; }
               <label style="margin:0">When hit, raise by</label><input type="number" id="ttLikeNext" min="0" style="width:100px" placeholder="0 = off">
             </div>
         </div>
-        <div class="card">
-          <h2>Gift goal <small>counts coins or one gift</small></h2>
+        </div>
+        <div class="wtile" data-w="ttgift">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎁</span><span class="wt-txt"><b>Gift goal <span class="wt-size">size varies</span></b><small>A goal bar for coins, or for one gift like Roses.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+          
             <div class="url"><input type="text" id="u-ttgg" readonly><button class="ghost" data-copy="u-ttgg">Copy</button></div>
             <div class="grid2" style="margin-top:6px"><div><label>Title</label><input type="text" id="ttGiftTitle" maxlength="40"></div>
               <div><label>Goal</label><input type="number" id="ttGiftTarget" min="1"></div></div>
@@ -809,6 +845,7 @@ label { font-size:12px; letter-spacing:0; }
               <label style="margin:0">Color</label><div class="colorrow"><input type="color" id="ttGiftColor" value="#F7C948"><button class="ghost sm" id="ttGiftColorReset">Default</button></div>
               <label style="margin:0">When hit, raise by</label><input type="number" id="ttGiftNext" min="0" style="width:100px" placeholder="0 = off">
             </div>
+        </div>
         </div>
         </div>
         <p class="note">Counts come from your TikTok LIVE while VaultCast is connected to it (Connections → TikTok). Coins are TikTok coins: 1 coin ≈ $0.005 to you.</p>
@@ -1800,8 +1837,7 @@ function go(page, focusId) {
   if (page === 'alerts') setTimeout(() => typeof fitAlertPreview === 'function' && fitAlertPreview(), 30);
   if (page === 'home') setTimeout(drawChart, 30);
   if (page === 'chat') loadChatFrame();
-  if (page === 'widgets') setTimeout(() => { widgetsPacked = true; packWidgets(); }, 30);
-  if (focusId) setTimeout(() => { const el = $(focusId); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); el?.focus?.(); }, 60);
+  if (focusId) setTimeout(() => { const el = $(focusId); const t = el?.closest('.wtile'); if (t && !t.classList.contains('open')) openTile(t, true); el?.scrollIntoView({ behavior: 'smooth', block: 'start' }); el?.focus?.(); }, 60);
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
 window.addEventListener('hashchange', () => go(location.hash.slice(1)));
@@ -2143,6 +2179,17 @@ document.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => {
 });
 function loadChatFrame() { if (!$('chatFrame').src) $('chatFrame').src = '/chat.html?embed=1'; }
 const addonByName = n => state?.addons?.find(a => a.name === n);
+// ── Widgets page: blocks that open when you click them (one open at a time) ──
+function openTile(t, quiet) {
+  const open = !t.classList.contains('open');
+  document.querySelectorAll('.wtile.open').forEach(o => { o.classList.remove('open'); o.querySelector('.wt-body').hidden = true; o.querySelector('.wt-head').setAttribute('aria-expanded', 'false'); });
+  if (!open) { try { localStorage.removeItem('vc-wtile'); } catch {} return; }
+  t.classList.add('open'); t.querySelector('.wt-body').hidden = false; t.querySelector('.wt-head').setAttribute('aria-expanded', 'true');
+  try { localStorage.setItem('vc-wtile', t.dataset.w); } catch {}
+  if (!quiet) requestAnimationFrame(() => t.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+}
+document.querySelectorAll('.wt-head').forEach(h => h.onclick = () => openTile(h.closest('.wtile')));
+try { const last = localStorage.getItem('vc-wtile'); const t = last && document.querySelector(`.wtile[data-w="${last}"]`); if (t) openTile(t, true); } catch {}
 async function saveAddon(name, settings, flag) {
   await api('/api/addons', { [name]: { enabled: true, settings } });
   $(flag).textContent = 'Saved ✓'; setTimeout(() => $(flag).textContent = '', 1600); await load();
@@ -2358,31 +2405,12 @@ $('ttGiftMode').onchange = () => {
 };
 $('ttGiftName').onchange = () => ttSave({ giftGift: $('ttGiftName').value.trim() });
 
-// Widgets page: put each card in whichever column is shorter, so there are no gaps under short cards.
-// Runs when you open the page or the window changes width, never while you're clicking around.
-function packWidgets() {
-  for (const box of document.querySelectorAll('.wpack')) {
-    if (!box.offsetParent) continue;
-    box._cards ||= [...box.querySelectorAll(':scope > .card')];
-    const n = box.clientWidth >= 940 ? 2 : 1;
-    const cols = Array.from({ length: n }, () => Object.assign(document.createElement('div'), { className: 'wcol' }));
-    box.dataset.cols = n; box.replaceChildren(...cols);
-    const h = cols.map(() => 0);
-    for (const card of box._cards) { const i = h.indexOf(Math.min(...h)); cols[i].append(card); h[i] += card.offsetHeight + 18; }
-    box._n = n;
-  }
-}
-let packT;
-addEventListener('resize', () => { clearTimeout(packT); packT = setTimeout(() => {
-  const box = document.querySelector('.wpack'); if (box?.offsetParent && box._n !== (box.clientWidth >= 940 ? 2 : 1)) packWidgets(); }, 200); });
-var widgetsPacked = false;
 function fillWidgetSettings() {
   const e = addonByName('events'); if (e) { evShow = e.settings.show || {}; evStyle = e.settings.style || 'list'; }
   const v = addonByName('viewers');
   if (v) { const o = (v.settings.order || []).filter(p => VW_ALL.includes(p)); vw = { order: [...new Set([...o, ...VW_ALL])], hidden: v.settings.hidden || [], style: v.settings.style || 'row', showOffline: !!v.settings.showOffline }; }
   $('vwOff').checked = vw.showOffline;
   renderEvStyles(); renderEvTypes(); renderVwStyles(); renderVwOrder(); refreshWidgetURLs(); fillTikTok();
-  if (!widgetsPacked && !document.querySelector('[data-page="widgets"]').hidden) { widgetsPacked = true; requestAnimationFrame(packWidgets); }
 }
 function eventRows(box, events, limit) {
   box.textContent = '';
@@ -2522,6 +2550,9 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.16.0', date: 'December 19, 2026', title: 'Tidier Widgets page', sub: 'Every widget is a block. Click one to open it.', items: [
+    ['▦', 'Blocks', 'Each widget shows its name, what it does and its OBS size. Click it to open its settings.'],
+    ['↕', 'One at a time', 'Opening a widget closes the last one, and VaultCast remembers which one you had open.'] ] },
   { v: '1.15.0', date: 'December 19, 2026', title: 'Text to speech', sub: 'Chat, read out loud. Free, with your computer\'s own voices.', items: [
     ['🔊', 'Who gets read', 'For each platform: everyone, subs & members, or mods & VIPs. On TikTok: everyone, subscribers, followers or gifters.'],
     ['🎙', 'Pick a voice', 'Choose the voice, speed and volume, and play it in OBS (its own volume slider) or on this computer.'],
