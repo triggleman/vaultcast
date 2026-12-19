@@ -173,6 +173,8 @@
   .alertprev iframe { position:absolute; left:0; top:0; width:800px; height:450px; border:0; transform-origin:0 0; }
   .stat { font: 800 28px/1 'Big Shoulders Display', sans-serif; color: var(--gold); }
   .stats { display:flex; gap: 22px; flex-wrap: wrap; } .stats div span { display:block; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing:.08em; }
+.pwpv { position:relative; margin:10px 0; aspect-ratio:16/9; max-width:480px; background:radial-gradient(circle at 70% 30%,#33465a,#141c26 55%,#07090c); }
+.pwpv iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; }
 </style>
 
 <style>
@@ -755,6 +757,20 @@ label { font-size:12px; letter-spacing:0; }
           <div class="vwnow" id="vwNow"></div>
           <p class="note">Twitch and Kick only share viewer numbers with your logged-in account (Connections). YouTube, TikTok and Rumble work without logging in.</p>
         </div>
+        </div>
+        <div class="wtile" data-w="powered">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">👑</span><span class="wt-txt"><b>Powered by VaultCast <span class="wt-size">1920 × 1080</span></b><small>Show your viewers where your chat comes from, and help VaultCast grow.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-powered" readonly><button class="ghost" data-copy="u-powered">Copy</button></div>
+            <div class="pwpv"><iframe id="pwPreview" title="Powered by VaultCast preview"></iframe></div>
+            <div class="grid2">
+              <div><label>Style</label><select id="pwStyle"><option value="badge">Badge (always on)</option><option value="pop">Pop-up (slides in every few minutes)</option><option value="bar">Bar (lower third)</option></select></div>
+              <div><label>Corner</label><select id="pwCorner"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select></div>
+              <div id="pwEveryBox"><label>Pop up every (minutes)</label><input type="number" id="pwEvery" min="1" max="120" value="10"></div>
+              <div><label>Link text</label><input type="text" id="pwLink" maxlength="80" placeholder="Free download: github.com/triggleman/vaultcast"></div>
+            </div>
+            <p class="note">Thank you for showing it! Every viewer who sees it might become a new VaultCast streamer.</p>
+          </div>
         </div>
         <div class="wtile" data-w="np">
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎵</span><span class="wt-txt"><b>Now playing <span class="wt-size">520 × 110</span></b><small>The song you’re playing, with album art and an animated time bar.</small></span><span class="wt-chev">▾</span></button>
@@ -2580,6 +2596,26 @@ function npURL(preview) {
   if ($('npPaused').checked) p.set('paused', 'show');
   return (preview ? '' : location.origin) + '/widgets/nowplaying.html' + (p.toString() ? '?' + p : '');
 }
+// Powered by VaultCast (free)
+function pwURL(preview) {
+  const p = new URLSearchParams();
+  if ($('pwStyle').value !== 'badge') p.set('style', $('pwStyle').value);
+  if ($('pwCorner').value !== 'br') p.set('corner', $('pwCorner').value);
+  if ($('pwStyle').value === 'pop') { p.set('every', preview ? '0.25' : $('pwEvery').value || 10); if (preview) p.set('show', 8); }
+  if ($('pwLink').value.trim()) p.set('link', $('pwLink').value.trim());
+  if (preview) p.set('scale', '.5');
+  const qs = p.toString(); return `${location.origin}/widgets/powered.html${qs ? '?' + qs : ''}`;
+}
+function refreshPw() {
+  $('pwEveryBox').hidden = $('pwStyle').value !== 'pop';
+  $('u-powered').value = pwURL(false);
+  const pv = pwURL(true); if ($('pwPreview').src !== pv) $('pwPreview').src = pv;
+  try { localStorage.setItem('vc-powered', JSON.stringify({ s: $('pwStyle').value, c: $('pwCorner').value, e: $('pwEvery').value, l: $('pwLink').value })); } catch {}
+}
+try { const v = JSON.parse(localStorage.getItem('vc-powered') || 'null'); if (v) { $('pwStyle').value = v.s; $('pwCorner').value = v.c; $('pwEvery').value = v.e; $('pwLink').value = v.l; } } catch {}
+['pwStyle', 'pwCorner', 'pwEvery'].forEach(id => $(id).addEventListener('change', refreshPw));
+$('pwLink').addEventListener('input', refreshPw);
+refreshPw();
 function refreshNp() { $('u-np').value = npURL(false); $('npPreview').src = npURL(true); }
 function renderNpBars() { chips('npBars', { wave: 'Wave', glow: 'Glow', shine: 'Shine', flow: 'Flow', pulse: 'Pulse', plain: 'Plain' }, npBar, k => { npBar = k; renderNpBars(); refreshNp(); }); }
 function renderNpStyles() { chips('npStyles', { card: 'Card', pill: 'Pill', text: 'Text', vinyl: 'Vinyl', minimal: 'Minimal' }, npStyle, k => { npStyle = k; renderNpStyles(); refreshNp(); }); }
