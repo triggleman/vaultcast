@@ -240,7 +240,6 @@ if (helpBtn) {
   const item = (icon, text, fn) => { const b = h('button', {}, icon + '  ' + text); b.onclick = () => { helpPop.hidden = true; fn(); }; return b; };
   helpPop.append(...[item('🚀', 'Setup guide', () => openSetup(0)), item('🧭', 'Take the tour', () => startTour(0)),
     item('✨', "What's new", () => $('tbNotes')?.click()),
-    navigator.userAgent.includes('Electron') ? item('🧪', 'Try it as a new user', () => $('obFresh')?.click()) : null,
     item('🐞', 'Report a problem', () => window.open('https://github.com/triggleman/vaultcast/issues/new', '_blank'))].filter(Boolean));
   helpBtn.onclick = e => { e.stopPropagation(); helpPop.hidden = !helpPop.hidden; };
   document.addEventListener('click', e => { if (!e.target.closest('#helpPop, #helpBtn')) helpPop.hidden = true; });
