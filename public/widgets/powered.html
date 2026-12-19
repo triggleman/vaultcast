@@ -7,12 +7,14 @@
 <link rel="stylesheet" href="/widgets/vault.css">
 <!-- A "Powered by VaultCast" tag for your stream. Free for everyone. Made by ToadFx.
      ?style=clean (simple text, no background) | badge (always on) | pop (slides in every few minutes) | bar (lower third)
-     ?corner=br|bl|tr|tl   ?every=10 (minutes, pop)   ?show=15 (seconds, pop)   ?link=your text   ?scale=1.2 -->
+     ?spin=20 (the crown twirls every 20 seconds, 0 = off)   ?corner=br|bl|tr|tl   ?every=10 (minutes, pop)   ?show=15 (seconds, pop)   ?link=your text   ?scale=1.2 -->
 <style>
   #w { position:absolute; display:flex; align-items:center; gap:calc(10px * var(--scale)); color:#fff; font-family:Inter, sans-serif; }
   .br #w { right:calc(14px * var(--scale)); bottom:calc(14px * var(--scale)); } .bl #w { left:calc(14px * var(--scale)); bottom:calc(14px * var(--scale)); }
   .tr #w { right:calc(14px * var(--scale)); top:calc(14px * var(--scale)); }    .tl #w { left:calc(14px * var(--scale)); top:calc(14px * var(--scale)); }
   .logo { width:calc(30px * var(--scale)); height:calc(30px * var(--scale)); object-fit:contain; flex:none; filter:drop-shadow(0 2px 6px rgba(247,201,72,.45)); }
+  .logo.twirl { animation:twirl var(--spin, 20s) ease-in-out infinite; }
+  @keyframes twirl { 0%, 90% { transform:perspective(200px) rotateY(0); } 100% { transform:perspective(200px) rotateY(720deg); } }
   .w1 { font-size:calc(12px * var(--scale)); color:rgba(255,255,255,.7); letter-spacing:.04em; }
   .w2 { font:900 calc(18px * var(--scale)) 'Big Shoulders Display', Inter, sans-serif; letter-spacing:.06em; line-height:1; }
   .w2 b { color:#F7C948; }
@@ -56,6 +58,8 @@ const link = (q.get('link') || 'Free download: github.com/triggleman/vaultcast')
 document.body.classList.add('s-' + style, corner, 'shine');
 const w = document.getElementById('w');
 const logo = el('img', 'logo'); logo.src = '/icons/logo.png'; logo.alt = ''; logo.onerror = () => logo.remove();
+const spin = q.has('spin') ? Number(q.get('spin')) : 20;
+if (spin > 0) { logo.classList.add('twirl'); logo.style.setProperty('--spin', Math.max(5, spin) + 's'); }
 const words = el('div');
 const w2 = el('div', 'w2'); w2.append('VAULT', el('b', null, 'CAST'));
 if (style === 'clean') { const c = el('span', 'cl', 'Powered by '); c.append(el('b', null, 'VaultCast')); words.append(c); }
