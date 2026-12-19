@@ -25,17 +25,18 @@ export const DEFAULT_CONFIG = {
     kick: { clientId: '', clientSecret: '' }
   },
   platforms: {
-    twitch: { enabled: true, channel: '' },
-    youtube: { enabled: true, handle: '', channelId: '', liveId: '', retrySeconds: 60 },
+    // New installs start with no platforms added: the setup guide and Connections add the ones you use
+    twitch: { enabled: false, channel: '' },
+    youtube: { enabled: false, handle: '', channelId: '', liveId: '', retrySeconds: 60 },
     kick: {
-      enabled: true,
+      enabled: false,
       channel: '',
       chatroomId: '',
       pusherKey: '34bf7a0ff419a2a775b9',
       pusherCluster: 'us2'
     },
-    tiktok: { enabled: true, username: '', retrySeconds: 60, showLikes: false, apiKey: '' },
-    rumble: { enabled: true }
+    tiktok: { enabled: false, username: '', retrySeconds: 60, showLikes: false, apiKey: '' },
+    rumble: { enabled: false }
   },
   addons: {}
 };

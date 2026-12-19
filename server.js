@@ -60,7 +60,10 @@ async function startConnector(name) {
 hub.on('config-learned', ({ platform, ...vals }) => { Object.assign(config.platforms[platform], vals); saveConfig(config); });
 const startConnectors = () => Promise.all(Object.keys(CONNECTORS).map(startConnector));
 
-accounts.onChange((userId, platform) => {
+accounts.onChange(async (userId, platform) => {
+  // Logging in to a platform adds it to your platforms
+  const pc = config.platforms[platform];
+  if (pc && !pc.enabled && await accounts.get(USER, platform).catch(() => null)) { pc.enabled = true; saveConfig(config); }
   if (CONNECTORS[platform]) startConnector(platform);
   hub.broadcast('accounts', {});
 });
@@ -395,6 +398,15 @@ hub.on('status', () => wss.clients.forEach(ws => send(ws, 'status', hub.status))
 // ---------- go ----------
 await addons.load();
 saveConfig(config);
+// Once, for installs from before "add a platform": platforms that were on but never set up are taken off your list
+if (!config.platformsChosen) {
+  for (const [p, c] of Object.entries(config.platforms)) {
+    if (!c.enabled) continue;
+    const set = { twitch: c.channel, kick: c.channel || c.chatroomId, youtube: c.handle || c.channelId || c.liveId, tiktok: c.username, rumble: false }[p];
+    if (!set && !(await accounts.get(USER, p).catch(() => null))) c.enabled = false;
+  }
+  config.platformsChosen = true; saveConfig(config);
+}
 await startConnectors();
 startViewerPolling({ hub, accounts, userId: USER, config });
 nowPlaying.start();

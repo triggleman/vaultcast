@@ -78,10 +78,11 @@ function render() {
   }
 
   if (kind === 'connect') {
-    card.append(h('h2', { textContent: 'Connect your platforms' }),
-      h('p', { className: 'ob-sub', textContent: 'Connect the ones you stream on. You can always add more later in Connections.' }));
-    for (const p of ['twitch', 'youtube', 'kick', 'tiktok', 'rumble']) card.append(platRow(p));
-    card.append(h('p', { className: 'ob-note', textContent: 'Logging in opens your browser. Approve VaultCast there, then come back here.' }));
+    card.append(h('h2', { textContent: 'Where do you stream?' }),
+      h('p', { className: 'ob-sub', textContent: 'Log in to Twitch, Kick, or both. It takes one click each.' }));
+    for (const p of ['twitch', 'kick']) card.append(platRow(p));
+    card.append(h('p', { className: 'ob-note', textContent: 'Logging in opens your browser. Approve VaultCast there, then come back here.' }),
+      h('p', { className: 'ob-note', textContent: '📺 Also on YouTube, TikTok or Rumble? Add them any time in Connections, with the + buttons.' }));
     foot.append(back, skip, h('span', { className: 'sp' }), next());
   }
 

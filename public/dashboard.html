@@ -30,7 +30,25 @@
   section { background: var(--panel); border: 1px solid var(--line); padding: 18px 20px 20px;
     clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); margin-bottom: 22px; }
   h2 { margin: 0 0 14px; font: 800 20px/1 'Big Shoulders Display', sans-serif; letter-spacing:.08em; text-transform: uppercase; color: var(--gold); }
-  .platforms { display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .platforms { display:block; }
+  .addchip { all: unset; cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--gold); padding: 4px 10px; }
+  .pgh { margin: 6px 0 10px !important; } .pgh:not(:first-child) { margin-top: 26px !important; }
+  .pgrid { display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+  .pempty { color: var(--dim); font-size: 13px; padding: 14px; border: 1px dashed var(--line); border-radius: 14px; }
+  .ptile { padding: 0 !important; border-radius: 14px; overflow: hidden; }
+  .ptile.open { grid-column: 1 / -1; }
+  .pt-head { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+  .pt-head:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .pt-head > img { width: 30px; height: 30px; object-fit: contain; flex: none; }
+  .pt-txt { flex: 1; min-width: 0; } .pt-txt b { display: block; font-size: 15px; }
+  .pt-txt small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pt-chev { color: var(--dim); transition: transform .2s; } .ptile.open .pt-chev { transform: rotate(180deg); color: var(--gold); }
+  .pt-add { flex: none; font-weight: 800; font-size: 13px; color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line)); border-radius: 999px; padding: 5px 12px; }
+  .ptile.addable { box-shadow: none !important; border-style: dashed; opacity: .85; } .ptile.addable:hover { opacity: 1; border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
+  .ptile.addable .pt-head > img { filter: grayscale(.4); }
+  .ptile.added:hover { border-color: color-mix(in srgb, var(--gold) 35%, var(--line)); }
+  .pt-body { padding: 4px 18px 16px; border-top: 1px solid var(--line); }
+  .pt-foot { margin-top: 14px !important; padding-top: 12px; border-top: 1px solid var(--line); }
   .pcard { border:1px solid var(--line); border-top: 3px solid var(--pc); padding: 12px 14px; background: var(--card); }
   .pcard .top { display:flex; align-items:center; justify-content:space-between; margin-bottom: 8px; }
   .pname img, .acc .who .pi { width: 22px; height: 22px; object-fit: contain; vertical-align: -5px; margin-right: 8px; }
@@ -526,16 +544,11 @@ label { font-size:12px; letter-spacing:0; }
   </section>
 
   <section class="page" data-page="connections" hidden>
-    <div class="phead"><h1>Connections</h1><span>Link your accounts and pick which chats to read.</span></div>
+    <div class="phead"><h1>Connections</h1><span>The platforms you stream on. Add more any time.</span></div>
     <div class="pbody">
 <div id="connections">
-      <p class="note" style="margin-top:-4px">Each platform has two parts: <b>Reading chat</b> (top-right status, just needs your channel name) and <b>Logging in</b>
-        (optional, lets VaultCast send chat as you, use !commands and pin from chat).</p>
       <div class="platforms" id="platforms"></div>
-      <div class="row"><button id="savePlatforms">Save &amp; reconnect</button><span id="saved">Saved ✓</span></div>
-      <p class="note">YouTube and TikTok only connect while you're live; they check again on their own every minute.
-        Kick: if the status says "lookup blocked", open <a id="kickLink" target="_blank">kick.com/api/v2/channels/…</a> in your browser,
-        find <code>"chatroom":{"id":</code> and paste that number into Chatroom ID.</p>
+      <div class="row" style="display:none"><button id="savePlatforms">Save &amp; reconnect</button><span id="saved">Saved ✓</span></div>
     </div>
     </div>
   </section>
@@ -1254,57 +1267,108 @@ function ytChannelBlock(cfg) {
   return wrap;
 }
 
+// ── Connections: your platforms as blocks (click to open), and + blocks to add the rest ──
+var openPlat = (() => { try { return localStorage.getItem('vc-ptile') || null; } catch { return null; } })();
+const PLAT_BLURB = { twitch: 'Twitch chat, alerts and viewers.', kick: 'Kick chat, alerts and viewers.', youtube: 'YouTube chat, Super Chats and viewers.',
+  tiktok: 'TikTok LIVE chat, gifts, likes and follows.', rumble: 'Rumble chat and rants.' };
+const STATE_WORDS = { connected: 'Connected', connecting: 'Connecting…', offline: 'Offline', error: 'Problem', disabled: 'Needs setup', waiting: 'Waiting for LIVE' };
+function setOpenPlat(key) { openPlat = key; try { key ? localStorage.setItem('vc-ptile', key) : localStorage.removeItem('vc-ptile'); } catch {} }
+function platSummary(key) {
+  const cfg = state.config.platforms[key] || {}, a = state.accounts[key], st = state.status[key] || {};
+  const who = a?.connected ? (a.profile?.name || a.profile?.login) : null;
+  const ch = key === 'youtube' ? (cfg.title || cfg.handle) : key === 'tiktok' ? (cfg.username && '@' + cfg.username) : cfg.channel;
+  return [who ? `Logged in as ${who}` : ch ? ch : '', st.state === 'error' || st.state === 'disabled' ? (st.detail || '') : ''].filter(Boolean).join(' · ') || PLAT_BLURB[key];
+}
+async function addPlatform(key) {
+  setOpenPlat(key);
+  await api('/api/platforms', { [key]: { enabled: true } });
+  await load();
+  requestAnimationFrame(() => document.querySelector(`.pcard[data-platform="${key}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+}
+async function removePlatform(key) {
+  const label = PLATFORMS[key].label;
+  if (!confirm(`Remove ${label} from VaultCast?\n\nVaultCast stops reading ${label} chat. Your settings are kept, so you can add it back any time.`)) return;
+  if (openPlat === key) setOpenPlat(null);
+  await api('/api/platforms', { [key]: { enabled: false } });
+  load();
+}
 function renderPlatforms() {
-  const box = $('platforms'); box.textContent = '';
+  const box = $('platforms');
+  if (box.contains(document.activeElement) && document.activeElement.matches('input, textarea, select')) {   // don't redraw under someone's typing
+    updateStatus(state.status); return;
+  }
+  box.textContent = '';
   const target = $('chatTarget'); target.length = 1;
+  const added = Object.keys(PLATFORMS).filter(k => state.config.platforms[k]?.enabled);
+  const rest = Object.keys(PLATFORMS).filter(k => !added.includes(k));
+  const group = (title, sub) => { const h = document.createElement('div'); h.className = 'wsec pgh'; h.innerHTML = '<b></b><span></span>'; h.querySelector('b').textContent = title; h.querySelector('span').textContent = sub; box.append(h); const g = document.createElement('div'); g.className = 'pgrid'; box.append(g); return g; };
+  const mine = group('Your platforms', added.length ? 'Click one to see its settings.' : 'None yet. Add the ones you stream on below.');
+  if (!added.length) { const e = document.createElement('div'); e.className = 'pempty'; e.textContent = 'Nothing added yet 👇'; mine.append(e); }
+  const more = rest.length ? group('Add a platform', 'Stream somewhere else too? Add it here.') : null;
+
   for (const [key, def] of Object.entries(PLATFORMS)) {
     const cfg = state.config.platforms[key];
     const st = state.status[key] || { state: 'disabled' };
+    const isAdded = added.includes(key), isOpen = isAdded && openPlat === key;
     const card = document.createElement('div');
-    card.className = 'pcard'; card.style.setProperty('--pc', `var(--${key})`); card.dataset.platform = key;
-    card.innerHTML = `<div class="top"><span class="pname"></span><span class="state ${st.state}" title="Reading chat"><i class="dot"></i><span></span></span></div>
-      <div class="detail"></div>`;
-    const pi = document.createElement('img'); pi.src = `/icons/${key}.png`; pi.alt = ''; pi.onerror = () => pi.remove();
-    card.querySelector('.pname').append(pi, def.label);
-    card.querySelector('.state span').textContent = st.state;
-    card.querySelector('.detail').textContent = st.detail || '';
-    const dl = dashLinks().find(([p]) => p === key);
-    if (dl) {
-      const a = document.createElement('a'); a.className = 'dashlnk'; a.href = dl[2]; a.target = '_blank'; a.rel = 'noopener';
-      a.textContent = `Open ${dl[1]} ↗`; card.append(a);
-    }
-    if (key === 'youtube') card.append(ytChannelBlock(cfg));
-    card.append(accountRow(key, card));
-    if (showSetup[key] && SETUP[key]) card.append(setupPanel(key));
+    card.className = 'pcard ptile' + (isAdded ? ' added' : ' addable') + (isOpen ? ' open' : '');
+    card.style.setProperty('--pc', `var(--${key})`); card.dataset.platform = key;
+    const head = document.createElement('button'); head.type = 'button'; head.className = 'pt-head';
+    head.innerHTML = `<img alt=""><span class="pt-txt"><b class="pname"></b><small></small></span>` +
+      (isAdded ? `<span class="state ${st.state}" title="Reading chat"><i class="dot"></i><span></span></span><span class="pt-chev">▾</span>` : `<span class="pt-add">+ Add</span>`);
+    head.querySelector('img').src = `/icons/${key}.png`;
+    head.querySelector('.pname').textContent = def.label;
+    head.querySelector('small').textContent = isAdded ? platSummary(key) : PLAT_BLURB[key];
+    if (isAdded) head.querySelector('.state span').textContent = STATE_WORDS[st.state] || st.state;
+    head.onclick = () => {
+      if (!isAdded) return addPlatform(key);
+      setOpenPlat(openPlat === key ? null : key); renderPlatforms();
+    };
+    card.append(head);
     const a = state.accounts[key];
-    if (a?.connected && a.canSend) { const o = document.createElement('option'); o.value = key; o.textContent = def.label; target.append(o); }
-
-    const en = document.createElement('label'); en.className = 'toggle';
-    const ei = document.createElement('input'); ei.type = 'checkbox'; ei.dataset.k = 'enabled'; ei.checked = !!cfg.enabled;
-    en.append(ei, ' Read this chat'); card.append(en);
-    for (const [k, label] of def.fields) {
-      const l = document.createElement('label'); l.textContent = label;
-      const i = document.createElement('input'); i.type = 'text'; i.dataset.k = k; i.value = cfg[k] ?? '';
-      card.append(l, i);
+    if (a?.connected && a.canSend && isAdded) { const o = document.createElement('option'); o.value = key; o.textContent = def.label; target.append(o); }
+    if (isOpen) {
+      const body = document.createElement('div'); body.className = 'pt-body';
+      const detail = document.createElement('div'); detail.className = 'detail'; detail.textContent = st.detail || ''; body.append(detail);
+      const dl = dashLinks().find(([p]) => p === key);
+      if (dl) { const l = document.createElement('a'); l.className = 'dashlnk'; l.href = dl[2]; l.target = '_blank'; l.rel = 'noopener'; l.textContent = `Open ${dl[1]} ↗`; body.append(l); }
+      if (key === 'youtube') body.append(ytChannelBlock(cfg));
+      body.append(accountRow(key, card));
+      if (showSetup[key] && SETUP[key]) body.append(setupPanel(key));
+      for (const [k, label] of def.fields) {
+        const l = document.createElement('label'); l.textContent = label;
+        const i = document.createElement('input'); i.type = 'text'; i.dataset.k = k; i.value = cfg[k] ?? '';
+        body.append(l, i);
+      }
+      if (def.note) { const n = document.createElement('p'); n.className = 'note'; n.textContent = def.note; body.append(n); }
+      for (const [k, label] of def.toggles || []) {
+        const l = document.createElement('label'); l.className = 'toggle'; l.style.marginTop = '8px';
+        const i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = !!cfg[k];
+        l.append(i, ' ' + label); body.append(l);
+      }
+      if (key === 'kick') { const n = document.createElement('p'); n.className = 'note';
+        n.innerHTML = `If it says "lookup blocked", open <a target="_blank" rel="noopener"></a> in your browser, find <code>"chatroom":{"id":</code> and paste that number into Chatroom ID.`;
+        const l = n.querySelector('a'); l.href = `https://kick.com/api/v2/channels/${cfg.channel || ''}`; l.textContent = `kick.com/api/v2/channels/${cfg.channel || '…'}`; body.append(n); }
+      if (key === 'youtube' || key === 'tiktok') { const n = document.createElement('p'); n.className = 'note'; n.textContent = `${def.label} only connects while you're live. VaultCast checks again by itself every minute.`; body.append(n); }
+      const foot = document.createElement('div'); foot.className = 'row pt-foot';
+      const save = document.createElement('button'); save.textContent = 'Save & reconnect'; save.onclick = () => $('savePlatforms').click();
+      const sp = document.createElement('span'); sp.style.flex = '1';
+      const rm = document.createElement('button'); rm.className = 'ghost'; rm.textContent = `Remove ${def.label}`; rm.onclick = () => removePlatform(key);
+      foot.append(save, sp, rm); body.append(foot);
+      card.append(body);
     }
-    if (def.note) { const n = document.createElement('p'); n.className = 'note'; n.textContent = def.note; card.append(n); }
-    for (const [k, label] of def.toggles || []) {
-      const l = document.createElement('label'); l.className = 'toggle'; l.style.marginTop = '8px';
-      const i = document.createElement('input'); i.type = 'checkbox'; i.dataset.k = k; i.checked = !!cfg[k];
-      l.append(i, ' ' + label); card.append(l);
-    }
-    box.append(card);
+    (isAdded ? mine : more).append(card);
   }
-  $('kickLink').href = `https://kick.com/api/v2/channels/${state.config.platforms.kick.channel || ''}`;
-  $('kickLink').textContent = `kick.com/api/v2/channels/${state.config.platforms.kick.channel || '…'}`;
 }
 
 function updateStatus(status) {
   for (const [key, st] of Object.entries(status)) {
     const card = document.querySelector(`.pcard[data-platform="${key}"]`); if (!card) continue;
-    const s = card.querySelector('.state'); s.className = `state ${st.state}`;
-    s.querySelector('span').textContent = st.state;
-    card.querySelector('.detail').textContent = st.detail || '';
+    const s = card.querySelector('.state'); if (!s) continue;           // not added: nothing to show
+    s.className = `state ${st.state}`;
+    s.querySelector('span').textContent = STATE_WORDS[st.state] || st.state;
+    const d = card.querySelector('.detail'); if (d) d.textContent = st.detail || '';
+    const sm = card.querySelector('.pt-txt small'); if (sm) sm.textContent = platSummary(key);
   }
 }
 
@@ -1879,7 +1943,12 @@ renderThemeGrid();
 // Top bar chips
 function renderChips() {
   const box = $('topChips'); box.textContent = '';
-  for (const p of Object.keys(PLATFORMS)) {
+  const mine = Object.keys(PLATFORMS).filter(p => state?.config?.platforms?.[p]?.enabled);   // only the platforms you added
+  if (!mine.length && state) {
+    const c = document.createElement('button'); c.className = 'chip addchip'; c.textContent = '+ Add a platform'; c.onclick = () => go('connections');
+    box.append(c);
+  }
+  for (const p of mine) {
     const st = state?.status?.[p]?.state || 'disabled';
     const c = document.createElement('div'); c.className = 'chip ' + st; c.title = `${PLATFORMS[p].label}: ${st}`;
     const img = document.createElement('img'); img.src = `/icons/${p}.png`; img.alt = '';
@@ -2550,6 +2619,10 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.17.0', date: 'December 19, 2026', title: 'Add only the platforms you use', sub: 'Stream on just Twitch or Kick? Now it looks that way.', items: [
+    ['＋', 'Add a platform', 'Connections shows your platforms as blocks. Add others with +, and remove any you stop using.'],
+    ['▾', 'Click to open', 'Each platform opens to show its login and settings, like the Widgets page.'],
+    ['🚀', 'Simpler setup', 'The setup guide starts with Twitch and Kick. Pick one or both and add more later.'] ] },
   { v: '1.16.0', date: 'December 19, 2026', title: 'Tidier Widgets page', sub: 'Every widget is a block. Click one to open it.', items: [
     ['▦', 'Blocks', 'Each widget shows its name, what it does and its OBS size. Click it to open its settings.'],
     ['↕', 'One at a time', 'Opening a widget closes the last one, and VaultCast remembers which one you had open.'] ] },
