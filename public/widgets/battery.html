@@ -32,7 +32,15 @@ function confetti() {
   const bits = Array.from({ length: 140 }, () => ({ x: innerWidth / 2, y: innerHeight / 2, vx: (Math.random() - .5) * 16, vy: -Math.random() * 14 - 3, c: cols[Math.floor(Math.random() * 4)], a: Math.random() * 6 }));
   let t = 0; (function f() { g.clearRect(0, 0, c.width, c.height); for (const b of bits) { b.x += b.vx; b.y += b.vy; b.vy += .4; b.a += .2; g.save(); g.translate(b.x, b.y); g.rotate(b.a); g.fillStyle = b.c; g.fillRect(-4, -7, 8, 14); g.restore(); } if (++t < 110) requestAnimationFrame(f); else g.clearRect(0, 0, c.width, c.height); })();
 }
-connect((type, p) => {
+if (new URLSearchParams(location.search).get('demo') === '1') {   // preview: fills up, bursts, starts again
+  let c = 0;
+  setInterval(() => {
+    c += 40; const full = c >= 1000;
+    $('fill').style.width = Math.min(100, c / 10) + '%'; $('lbl').textContent = full ? 'FULL!' : Math.round(c / 10) + '%';
+    $('cap').textContent = `${Math.min(c, 1000).toLocaleString()} / 1,000 likes`;
+    if (full) { confetti(); c = -200; }
+  }, 160);
+} else connect((type, p) => {
   if (type === 'addon:ttplus:state') {
     document.body.classList.toggle('locked', !!p.locked);
     const pct = Math.min(100, Math.round(p.battery.charge / p.battery.target * 100));

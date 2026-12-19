@@ -173,6 +173,8 @@
   .alertprev iframe { position:absolute; left:0; top:0; width:800px; height:450px; border:0; transform-origin:0 0; }
   .stat { font: 800 28px/1 'Big Shoulders Display', sans-serif; color: var(--gold); }
   .stats { display:flex; gap: 22px; flex-wrap: wrap; } .stats div span { display:block; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing:.08em; }
+.wpv { position:relative; margin:10px 0; background:radial-gradient(circle at 70% 30%,#33465a,#141c26 55%,#07090c); border-radius:8px; overflow:hidden; }
+.wpv iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; }
 .pwpv { position:relative; margin:10px 0; aspect-ratio:16/9; max-width:480px; background:radial-gradient(circle at 70% 30%,#33465a,#141c26 55%,#07090c); }
 .pwpv iframe { position:absolute; inset:0; width:100%; height:100%; border:0; background:transparent; }
 </style>
@@ -194,8 +196,9 @@ body { font: 14px/1.45 'Inter', system-ui, sans-serif; overflow:hidden; }
 .rail button:hover { background:var(--ghost); color:var(--bone); }
 .rail button.on { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); color:var(--bone); }
 .rail button.on .ic { color:var(--gold); opacity:1; }
-.rail button.railplus .ic { color:var(--gold); opacity:1; font-size:20px; }
-.rail button.railplus { color:var(--gold); font-weight:700; }
+.rail button.railplus .ic { opacity:1; }
+.plusmk { display:grid; place-items:center; width:20px; height:20px; border-radius:6px; font-style:normal; font-weight:900; font-size:16px; line-height:1;
+  color:#141008; background:linear-gradient(135deg, #ffe58a, #F7C948 55%, #c9971c); box-shadow:0 0 0 1px rgba(247,201,72,.35), 0 2px 8px rgba(247,201,72,.25); }
 .rail button.railplus.active { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); }
 .rail button.on::before { content:''; position:absolute; left:-6px; top:10px; bottom:10px; width:3px; border-radius:3px; background:var(--gold); }
 /* shell + top bar */
@@ -340,6 +343,16 @@ label { font-size:12px; letter-spacing:0; }
 .plusgrid div { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; font-size:13px; }
 .plusgrid b { display:block; margin-bottom:3px; font-size:14px; }
 .plusgrid i { font-style:normal; font-size:11px; color:var(--gold); margin-left:6px; }
+.pricecard { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top:14px; padding:16px 18px; border-radius:12px;
+  border:1px solid rgba(247,201,72,.45); background:linear-gradient(120deg, rgba(247,201,72,.12), var(--panel) 55%); }
+.pc-price b { font:900 34px/1 'Big Shoulders Display', Inter, sans-serif; color:var(--gold); letter-spacing:.02em; }
+.pc-price span { margin-left:6px; color:var(--bone); font-weight:600; }
+.pc-sub { color:var(--dim); font-size:13px; margin-top:4px; }
+.pricecard .btnlink { padding:12px 22px; font-size:15px; }
+.perkpv { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; }
+.perkpv figure { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.perkpv .wpv { margin:0; border-radius:0; }
+.perkpv figcaption { padding:8px 12px 10px; font-size:13px; color:var(--dim); } .perkpv figcaption b { display:block; color:var(--bone); font-size:14px; }
 .btnlink.gold { background:var(--gold); color:#111; font-weight:700; }
 .btnlink.gold.off { opacity:.5; pointer-events:none; }
 .aboutcard { display:flex; gap:18px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; }
@@ -486,7 +499,7 @@ label { font-size:12px; letter-spacing:0; }
     <button data-go="addons"><span class="ic">⧉</span>Add-ons</button>
   </nav>
   <nav class="railnav railbottom">
-    <button id="railPlus" class="railplus" hidden title="VaultCast+"><span class="ic">★</span>VaultCast+</button>
+    <button id="railPlus" class="railplus" hidden title="VaultCast+"><span class="ic"><i class="plusmk">+</i></span>Plus</button>
     <button data-go="settings"><span class="ic">⚙</span>Settings</button>
     <button id="aboutBtn"><span class="ic">ⓘ</span>About</button>
   </nav>
@@ -830,6 +843,7 @@ label { font-size:12px; letter-spacing:0; }
         <div class="wtile" data-w="packs">
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎨</span><span class="wt-txt"><b>Theme pack <span class="wt-size" id="packNow">none</span></b><small>One click restyles your chat overlay, alerts, goals, pinned, polls, hype train and giveaways.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
+            <div class="wpv" style="aspect-ratio:16/9;max-width:520px"><iframe id="packPv" title="Theme pack preview"></iframe></div>
             <div class="packgrid" id="packGrid"></div>
             <div class="row" id="packAccRow"><label style="margin:0">Your color (clean packs)</label><input type="color" id="packAcc" style="width:70px;height:36px;padding:2px"><button class="ghost" id="packTest">Send test messages</button></div>
             <p class="note">Nothing to add in OBS: your existing chat overlay and widgets change by themselves. Your own uploaded alert boxes keep their look. Add <code>?pack=none</code> to a widget link to keep just that one as it is.</p>
@@ -839,6 +853,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">📊</span><span class="wt-txt"><b>Poll <span class="wt-size">520 × 330</span></b><small>One poll across every chat. Viewers vote by typing 1, 2, 3…</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-poll" readonly><button class="ghost" data-copy="u-poll">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:520/330;max-width:420px"><iframe data-pv="/widgets/poll.html?demo=1&scale=.72" title="Preview"></iframe></div>
             <label>Question</label><input type="text" id="pollQ" maxlength="120" placeholder="What should we play next?">
             <label>Options (one per line, up to 6)</label><textarea id="pollOpts" rows="4" placeholder="Warzone&#10;Fortnite&#10;Minecraft"></textarea>
             <div class="row"><label style="margin:0">Open for</label><input type="number" id="pollSecs" min="10" max="3600" value="60" style="width:90px"><span class="note" style="margin:0">seconds</span></div>
@@ -863,6 +878,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🚂</span><span class="wt-txt"><b>Hype train <span class="wt-size">560 × 160</span></b><small>Subs, gifts, bits, tips and TikTok gifts from every platform fuel one train.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-hypetrain" readonly><button class="ghost" data-copy="u-hypetrain">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:560/160;max-width:480px"><iframe data-pv="/widgets/hypetrain.html?demo=1&scale=.8" title="Preview"></iframe></div>
             <div class="grid2">
               <div><label>Starts after this many supporters</label><input type="number" id="htStart" min="1" max="50"></div>
               <div><label>…within (minutes)</label><input type="number" id="htWithin" min="1" max="60"></div>
@@ -925,6 +941,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🔋</span><span class="wt-txt"><b>Like battery <span class="wt-size">400 × 220</span></b><small>Likes charge the battery. When it’s full: confetti, then it starts again.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-battery" readonly><button class="ghost" data-copy="u-battery">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:400/220;max-width:360px"><iframe data-pv="/widgets/battery.html?demo=1" title="Preview"></iframe></div>
             <div class="row"><label style="margin:0">Likes to fill it</label><input type="number" id="ttpBatt" min="10" step="10" style="width:120px"><button class="ghost" id="ttpBattTest">Test</button><span class="note" id="ttpBattSaved" style="margin:0"></span></div>
           </div>
         </div>
@@ -942,6 +959,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎡</span><span class="wt-txt"><b>Gift wheel <span class="wt-size">600 × 600</span></b><small>A chosen gift spins the wheel. It lands on one of your challenges and posts it in chat.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-wheel" readonly><button class="ghost" data-copy="u-wheel">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:1/1;max-width:300px"><iframe data-pv="/widgets/wheel.html?demo=1&scale=.62" title="Preview"></iframe></div>
             <label>Slices (one per line, up to 12)</label><textarea id="ttpSlices" rows="5"></textarea>
             <div class="grid2"><div><label>Gift that spins it</label><input type="text" id="ttpWGift" placeholder="Rose"></div><div><label>…or any gift worth at least (coins, 0 = off)</label><input type="number" id="ttpWMin" min="0"></div></div>
             <div class="row"><button id="ttpWSave">Save</button><button class="ghost" id="ttpSpin">Spin now</button><span class="note" id="ttpWSaved" style="margin:0"></span></div>
@@ -961,6 +979,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">📱</span><span class="wt-txt"><b>Vertical 9:16 layout <span class="wt-size">1080 × 1920</span></b><small>For TikTok LIVE Studio: like goal and top gifter at the top, a gift ticker, chat at the bottom.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-vertical" readonly><button class="ghost" data-copy="u-vertical">Copy</button></div>
+            <div class="wpv" style="aspect-ratio:9/16;max-width:220px"><iframe data-pv="/widgets/vertical.html?demo=1" title="Preview"></iframe></div>
             <p class="note">Add <code>?platforms=tiktok</code> to show only TikTok chat. The like goal and top gifter come from the TikTok LIVE widgets below.</p>
           </div>
         </div>
@@ -1201,7 +1220,10 @@ label { font-size:12px; letter-spacing:0; }
             </div>
             <div id="plusMsg" class="plusmsg" hidden></div>
             <div id="plusBuyBox">
-              <div class="row" style="margin:14px 0 6px;gap:8px"><a class="btnlink gold" id="plusBuy" target="_blank">Get VaultCast+</a></div>
+              <div class="pricecard">
+                <div class="pc-l"><div class="pc-price"><b>$2.99</b><span>/ month</span></div><div class="pc-sub">Cancel anytime · works on up to 3 computers · VaultCast itself stays free</div></div>
+                <a class="btnlink gold" id="plusBuy" target="_blank">Get VaultCast+</a>
+              </div>
               <h3 style="margin:18px 0 6px">Already have a key?</h3>
               <div class="row" style="margin:0;gap:8px"><input type="text" id="plusKey" placeholder="Paste your VaultCast+ key" spellcheck="false" style="flex:1"><button id="plusActivate">Activate</button></div>
               <div class="note" id="plusErr" style="color:var(--red,#e5534b);margin-top:6px"></div>
@@ -1210,7 +1232,16 @@ label { font-size:12px; letter-spacing:0; }
               <div class="setrow"><div><b>This computer</b><div class="note" style="margin:2px 0 0" id="plusKeyLine"></div></div>
                 <div class="row" style="margin:0;gap:8px"><button class="ghost sm" id="plusRecheck">Check again</button><button class="ghost sm" id="plusOff">Remove from this computer</button></div></div>
             </div>
-            <h3 style="margin:20px 0 8px">What's included</h3>
+            <h3 style="margin:22px 0 8px">See it in action</h3>
+            <div class="perkpv">
+              <figure><div class="wpv" style="aspect-ratio:16/9"><iframe data-pv="/widgets/pack-preview.html?pack=neon&amp;zoom=.6" title="Theme packs"></iframe></div><figcaption><b>Theme packs</b> 11 one-click looks</figcaption></figure>
+              <figure><div class="wpv" style="aspect-ratio:16/9"><iframe data-pv="/widgets/poll.html?demo=1&amp;scale=.62" title="Polls"></iframe></div><figcaption><b>Polls</b> one vote across every chat</figcaption></figure>
+              <figure><div class="wpv" style="aspect-ratio:16/9"><iframe data-pv="/widgets/hypetrain.html?demo=1&amp;scale=.62" title="Hype train"></iframe></div><figcaption><b>Hype train</b> every platform fuels it</figcaption></figure>
+              <figure><div class="wpv" style="aspect-ratio:16/9"><iframe data-pv="/widgets/wheel.html?demo=1&amp;scale=.4" title="Gift wheel"></iframe></div><figcaption><b>Gift wheel</b> gifts spin for challenges</figcaption></figure>
+              <figure><div class="wpv" style="aspect-ratio:16/9"><iframe data-pv="/widgets/battery.html?demo=1&amp;scale=.7" title="Like battery"></iframe></div><figcaption><b>Like battery</b> likes charge it up</figcaption></figure>
+              <figure><div class="wpv" style="aspect-ratio:16/9"><iframe data-pv="/widgets/pack-preview.html?pack=gold&amp;zoom=.6" title="Gold Vault"></iframe></div><figcaption><b>Gold Vault</b> the signature look</figcaption></figure>
+            </div>
+            <h3 style="margin:22px 0 8px">What's included</h3>
             <div class="plusgrid" id="plusFeatures"></div>
           </div>
           <div data-subpage="about" hidden>
@@ -1276,10 +1307,12 @@ let state = null;
 
 // VaultCast+
 var plusState = null;
+function startPlusPreviews() { document.querySelectorAll('[data-subpage="plus"] iframe[data-pv]').forEach(f => { if (!f.getAttribute('src')) f.src = f.dataset.pv; }); }
+document.addEventListener('click', e => { if (e.target.closest?.('[data-sub="plus"]')) startPlusPreviews(); });
 document.addEventListener('DOMContentLoaded', () => {
   const b = document.getElementById('railPlus'); if (!b) return;
   b.onclick = () => {
-    go('settings'); document.querySelector('[data-sub="plus"]')?.click();
+    go('settings'); document.querySelector('[data-sub="plus"]')?.click(); startPlusPreviews();
     document.querySelector('.rail [data-go="settings"]')?.classList.remove('on'); b.classList.add('active');
   };
 });
@@ -2612,6 +2645,10 @@ $('ttpFxTest').onclick = () => addonCall('ttplus', 'testfx');
 const PACK_LIST = [['', 'None', '#2a2a2e', '#555'], ['cdark', 'Clean Dark', '#000', '#F7C948'], ['clight', 'Clean Light', '#fff', '#F7C948'], ['cline', 'Clean Outline', '#1c2430', '#F7C948'],
   ['ccolor', 'Clean Color', '#2563eb', '#fff'], ['neon', 'Neon Arcade', '#1a0633', '#ff3cac'], ['tac', 'Tactical HUD', '#0c110b', '#b9ff4a'], ['gold', 'Gold Vault', '#060504', '#F7C948'],
   ['cozy', 'Cozy Café', '#4a3326', '#ffcf8b'], ['pix', 'Retro Pixel', '#2d2b63', '#ff4f9a'], ['glass', 'Frosted Glass', '#5b7cfa', '#f472b6'], ['snow', 'Winter', '#0d2a4a', '#d7263d']];
+function packPv(id) {
+  const src = `/widgets/pack-preview.html?pack=${encodeURIComponent(id)}&accent=${encodeURIComponent($('packAcc').value)}`;
+  if ($('packPv').getAttribute('src') !== src) $('packPv').src = src;
+}
 function fillPacks() {
   const st = plusAddon('packs'), cur = st.pack || '';
   const g = $('packGrid'); g.textContent = '';
@@ -2620,11 +2657,14 @@ function fillPacks() {
     const sw = document.createElement('span'); sw.className = 'sw'; sw.style.background = bg;
     const i1 = document.createElement('i'), i2 = document.createElement('i'); i1.style.background = acc; i2.style.background = acc; i2.style.opacity = .5; sw.append(i1, i2);
     const t = document.createElement('b'); t.textContent = name; b.append(sw, t);
-    b.onclick = async () => { const r = await addonCall('packs', 'set', { pack: id }); if (r?.ok) load(); };
+    b.onclick = async () => { packPv(id); const r = await addonCall('packs', 'set', { pack: id }); if (r?.ok) load(); };
+    b.onmouseenter = () => packPv(id); b.onmouseleave = () => packPv(plusAddon('packs').pack || '');
     g.append(b);
   }
   $('packNow').textContent = (PACK_LIST.find(p => p[0] === cur) || PACK_LIST[0])[1];
   $('packAccRow').hidden = !['cdark', 'clight', 'cline', 'ccolor'].includes(cur);
+  if (document.activeElement !== $('packAcc')) $('packAcc').value = st.accent || '#F7C948';
+  packPv(cur);
   if (document.activeElement !== $('packAcc')) $('packAcc').value = st.accent || '#F7C948';
 }
 $('packAcc').addEventListener('change', async () => { const r = await addonCall('packs', 'set', { accent: $('packAcc').value }); if (r?.ok) load(); });
@@ -2634,6 +2674,7 @@ function openTile(t, quiet) {
   const open = !t.classList.contains('open');
   document.querySelectorAll('.wtile.open').forEach(o => { o.classList.remove('open'); o.querySelector('.wt-body').hidden = true; o.querySelector('.wt-head').setAttribute('aria-expanded', 'false'); });
   if (!open) { try { localStorage.removeItem('vc-wtile'); } catch {} return; }
+  t.querySelectorAll('iframe[data-pv]').forEach(f => { if (!f.getAttribute('src')) f.src = f.dataset.pv; });
   t.classList.add('open'); t.querySelector('.wt-body').hidden = false; t.querySelector('.wt-head').setAttribute('aria-expanded', 'true');
   try { localStorage.setItem('vc-wtile', t.dataset.w); } catch {}
   if (!quiet) requestAnimationFrame(() => t.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));

@@ -91,7 +91,19 @@ function show(state) {
   train = t;
   if (t) update(t);
 }
-connect((type, payload) => { if (type === 'addon:hypetrain:state') show(payload); });
+if (q.get('demo') === '1') {          // preview: a sample train that levels up, ends and starts again
+  const fans = [['Kai_Plays', 'twitch'], ['luna.tv', 'tiktok'], ['MrBlaze', 'youtube'], ['ZeroCool', 'kick']];
+  let pts = 0, t = 0; const by = {};
+  const step = () => {
+    t++;
+    if (t > 22) { t = 0; pts = 0; for (const k in by) delete by[k]; }
+    const ended = t > 16;
+    if (!ended) { const [n, p] = fans[Math.floor(Math.random() * fans.length)], add = 3 + Math.round(Math.random() * 6); pts += add; by[n] = { name: n, platform: p, points: (by[n]?.points || 0) + add }; }
+    show({ train: { active: !ended, ended, level: 1 + Math.floor(pts / 20), progress: (pts % 20) / 20, points: pts, endsAt: Date.now() + (ended ? 0 : 90000 - t * 1000), seconds: 120,
+      top: Object.values(by).sort((a, b) => b.points - a.points).slice(0, 3), last: ended ? null : { name: Object.keys(by).pop(), points: 5 } } });
+  };
+  step(); setInterval(step, 1100);
+} else connect((type, payload) => { if (type === 'addon:hypetrain:state') show(payload); });
 </script>
 <script type="module" src="/widgets/packs.js"></script>
 </body>

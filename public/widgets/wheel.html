@@ -25,7 +25,7 @@
 import { q, connect } from '/widgets/common.js';
 const $ = id => document.getElementById(id);
 const COLS = ['#fe2c55', '#25f4ee', '#F7C948', '#9146FF', '#53FC18', '#ff8a00', '#ff5dbb', '#2bd2ff', '#ffd23f', '#7cf0ff', '#ff6b8a', '#b9ff4a'];
-const always = q.get('always') === '1';
+const always = q.get('always') === '1' || q.get('demo') === '1';
 let segs = [], rot = 0, hideT = null, lastId = 0;
 function draw() {
   const c = $('w'), g = c.getContext('2d'), n = segs.length || 1, r = 370, cx = 380, cy = 380;
@@ -53,7 +53,13 @@ function spin(p) {
   setTimeout(() => { $('res').textContent = segs[p.index]; $('res').classList.add('on'); }, 5600);
   if (!always) hideT = setTimeout(() => $('box').classList.add('hide'), 11000);
 }
-connect((type, p) => {
+if (q.get('demo') === '1') {
+  segs = ['10 push-ups', 'Sing a song', 'Talk in an accent', 'Dance break', 'Spin again', 'Chat picks the game']; draw();
+  $('box').classList.remove('hide');
+  let n = 0; const go = () => spin({ id: ++n, index: Math.floor(Math.random() * segs.length), segments: segs, by: 'luna.tv' });
+  setTimeout(go, 600); setInterval(go, 9000);
+  connect((type, p) => { if (type === 'addon:ttplus:state' && p.wheel?.segments?.length > 1) { segs = p.wheel.segments; draw(); } });
+} else connect((type, p) => {
   if (type === 'addon:ttplus:state' && !p.locked) { segs = p.wheel.segments; draw(); if (always) $('box').classList.remove('hide'); }
   if (type === 'addon:ttplus:spin') spin(p);
 });

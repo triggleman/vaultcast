@@ -47,7 +47,17 @@ function hearts(n) {
     h.addEventListener('animationend', () => h.remove());
   }, i * 180);
 }
-connect((type, p) => {
+if (q.get('demo') === '1') {          // preview: sample goal, gifts and chat
+  document.body.classList.remove('locked');
+  let likes = 6200; const chat = [['tiktok', 'luna.tv', 'that clutch was insane 🔥'], ['twitch', 'Kai_Plays', 'first time here 👋'], ['tiktok', 'nova', 'how long are you on?'], ['youtube', 'MrBlaze', 'GG!'], ['kick', 'ZeroCool', 'lets gooo']];
+  let i = 0;
+  $('kn').textContent = 'luna.tv · 🪙 12,800'; $('tk').textContent = '🎁 luna.tv sent Rose x25   ·   🦁 MrBlaze sent Lion   ·   🍩 nova sent Donut x3';
+  setInterval(() => {
+    likes = likes >= 10000 ? 6200 : likes + 180; $('gn').textContent = `${likes.toLocaleString()} / 10,000`; $('gb').style.width = likes / 100 + '%';
+    const [pl, n, t] = chat[i++ % chat.length]; const m = el('div', 'm'); m.append(icon(pl, 'p'), el('b', null, n), t);
+    $('chat').append(m); while ($('chat').children.length > 6) $('chat').firstElementChild.remove(); hearts(3);
+  }, 1400);
+} else connect((type, p) => {
   if (type === 'plus') document.body.classList.toggle('locked', !p?.active);
   if (type === 'addon:tiktok:state') {
     const g = p.likeGoal; if (g) { $('gt').textContent = '❤️ ' + (g.title || 'Like goal'); $('gn').textContent = `${Number(g.current).toLocaleString()} / ${Number(g.target).toLocaleString()}`;
