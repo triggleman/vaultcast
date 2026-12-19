@@ -79,14 +79,6 @@
   .pill { font-size: 11px; letter-spacing:.08em; text-transform: uppercase; padding: 2px 6px; background:var(--ghost); color: var(--dim); }
   .pill.on { background: var(--ok-bg); color: var(--ok); }
   .pcard { display:flex; flex-direction:column; }
-  .dcstatus { font-size: 13px; padding: 8px 12px; border-radius: 9px; background: var(--ghost); color: var(--dim); margin-bottom: 4px; }
-  .dcstatus.ok { color: var(--ok); } .dcstatus.live { color: #ff6b6b; background: color-mix(in srgb, #ff4d4f 12%, transparent); }
-  .dchelp { margin-top: 8px; font-size: 13px; } .dchelp summary { cursor: pointer; color: var(--gold); } .dchelp ol { margin: 8px 0; padding-left: 20px; line-height: 1.7; }
-  .dcsub { border: 1px solid var(--line); border-radius: 12px; padding: 14px; } .dcsub h3 { margin: 0 0 8px; font-size: 15px; }
-  .dcplats { display: grid; gap: 6px; }
-  .dcrow { display: grid; grid-template-columns: auto 92px minmax(0,1fr) 128px; gap: 8px; align-items: center; }
-  .dcrow .pn { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; } .dcrow img { width: 16px; height: 16px; }
-  .dcrow input[type=text] { padding: 7px 9px; font-size: 12.5px; } .dcrow.off { opacity: .45; } .dcrow input.bad { border-color: #ff6b6b; }
   .ytblock { margin: 6px 0 4px; } .ytblock > label { margin-top: 0; }
   .ytres { display: grid; gap: 6px; margin-top: 8px; } .ytres:empty { display: none; }
   .ytch { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
@@ -534,47 +526,6 @@ label { font-size:12px; letter-spacing:0; }
       <p class="note">YouTube and TikTok only connect while you're live; they check again on their own every minute.
         Kick: if the status says "lookup blocked", open <a id="kickLink" target="_blank">kick.com/api/v2/channels/…</a> in your browser,
         find <code>"chatroom":{"id":</code> and paste that number into Chatroom ID.</p>
-      <div class="card" id="dcCard" style="margin-top:18px">
-        <h2><img src="/icons/discord.png" alt="" style="width:22px;height:22px;vertical-align:-4px;margin-right:6px">Discord <small>go-live announcements and stream recaps</small></h2>
-        <div id="dcStatus" class="dcstatus"></div>
-        <label>Main channel webhook link <span class="note" style="margin:0">(the recap, and any platform without its own channel below)</span></label>
-        <div class="url"><input type="text" id="dcHook" placeholder="https://discord.com/api/webhooks/…" autocomplete="off" spellcheck="false"><button id="dcSave">Save</button></div>
-        <details class="dchelp"><summary>How do I get this link?</summary>
-          <ol><li>In Discord, hover the channel you want posts in and click the ⚙️ (<b>Edit Channel</b>).</li>
-            <li>Go to <b>Integrations</b>, then <b>Webhooks</b>, then <b>New Webhook</b>.</li>
-            <li>Optional: name it <b>VaultCast</b> and give it a picture.</li>
-            <li>Click <b>Copy Webhook URL</b> and paste it above.</li></ol>
-          <p class="note" style="margin:0">You need the <b>Manage Webhooks</b> permission on that server. Keep the link private: anyone who has it can post in that channel.</p>
-        </details>
-        <div class="cols" style="margin-top:14px">
-          <div class="dcsub">
-            <h3>📣 Go-live announcement</h3>
-            <label class="toggle"><input type="checkbox" id="dcGolive"> Post when I go live</label>
-            <label>Message <span class="note" style="margin:0">({name} = your name)</span></label>
-            <input type="text" id="dcText" maxlength="200">
-            <div class="grid2" style="margin-top:4px">
-              <div><label>Your name</label><input type="text" id="dcName" maxlength="60" placeholder="Your channel name"></div>
-              <div><label>Ping</label><select id="dcPing"><option value="none">No ping</option><option value="everyone">@everyone</option><option value="here">@here</option><option value="role">A role…</option></select></div>
-            </div>
-            <div id="dcRoleRow" hidden><label>Role ID</label><input type="text" id="dcRole" placeholder="e.g. 112233445566778899">
-              <p class="note" style="margin:4px 0 0">Discord: User Settings → Advanced → turn on <b>Developer Mode</b>. Then Server Settings → Roles, right-click the role → <b>Copy Role ID</b>.</p></div>
-            <label>Channel for each platform <span class="note" style="margin:0">(optional)</span></label>
-            <p class="note" style="margin:0 0 6px">Got a channel per platform, like #twitch and #youtube? Paste each one's webhook link. Leave a box empty to use the main channel. Untick a platform to never announce it.</p>
-            <div class="dcplats" id="dcPlats"></div>
-            <label class="toggle" style="margin-top:8px"><input type="checkbox" id="dcMark"> Change it to "was live" when I finish</label>
-            <div class="row"><button class="ghost sm" id="dcTest">Send a test post</button></div>
-          </div>
-          <div class="dcsub">
-            <h3>📊 Stream recap</h3>
-            <label class="toggle"><input type="checkbox" id="dcRecap"> Post a recap when I finish</label>
-            <p class="note">How long you streamed, peak viewers, chat messages, new followers and subs, bits, Super Chats, TikTok coins, raids, top chatters and top supporters.</p>
-            <label>The stream counts as over when every platform has been offline for</label>
-            <div class="row" style="margin-top:0"><input type="number" id="dcEnd" min="1" max="60" style="width:90px"><span class="note" style="margin:0">minutes</span></div>
-            <div class="row"><button class="ghost sm" id="dcTestRecap">Send a test recap</button><button class="ghost sm" id="dcEndNow" hidden>End stream now</button></div>
-          </div>
-        </div>
-        <p class="note">VaultCast knows you're live from each platform: Twitch and Kick need you logged in (Connections above), YouTube needs your channel, TikTok your username.</p>
-      </div>
     </div>
     </div>
   </section>
@@ -1742,7 +1693,7 @@ function renderStats(stats) {
 
 async function load() {
   state = await api('/api/state');
-  renderPlatforms(); fillDiscord(); renderAddons(); renderStats(state.stats); fillGoalForm(); fillAlertTheme(); await refreshSoundFiles(); renderSounds();
+  renderPlatforms(); renderAddons(); renderStats(state.stats); fillGoalForm(); fillAlertTheme(); await refreshSoundFiles(); renderSounds();
   if (state.viewers) viewersNow = state.viewers;
   renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers(); fillWidgetSettings();
 }
@@ -2149,81 +2100,6 @@ const EV_TYPES = { follow: 'Follows', sub: 'Subs', member: 'Members', giftsub: '
 const VW_ALL = ['twitch', 'youtube', 'kick', 'tiktok', 'rumble'];
 let vw = { order: [...VW_ALL], hidden: [], style: 'row', showOffline: false };
 const agoTxt = ts => { const s = Math.max(0, (Date.now() - ts) / 1000); return s < 60 ? 'now' : s < 3600 ? Math.floor(s / 60) + 'm' : s < 86400 ? Math.floor(s / 3600) + 'h' : Math.floor(s / 86400) + 'd'; };
-// ── Discord: go-live announcements and stream recaps (webhook) ──
-const DC_HOOK = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
-const dcSave = patch => saveAddonQuiet('discord', patch);
-function fillDiscord() {
-  const a = addonByName('discord'); if (!a) { $('dcCard').hidden = true; return; }
-  $('dcCard').hidden = false; const d = a.settings;
-  const put = (id, v, prop = 'value') => { if (document.activeElement !== $(id)) $(id)[prop] = v; };
-  put('dcHook', d.webhook || ''); put('dcGolive', d.golive !== false, 'checked'); put('dcText', d.goliveText || '');
-  put('dcName', d.name || ''); put('dcPing', d.ping || 'none'); put('dcRole', d.roleId || ''); put('dcMark', d.markEnded !== false, 'checked');
-  put('dcRecap', d.recap !== false, 'checked'); put('dcEnd', d.endAfter || 5);
-  $('dcRoleRow').hidden = (d.ping || 'none') !== 'role';
-  const box = $('dcPlats');
-  if (box.contains(document.activeElement)) return dcStatus();      // don't redraw under someone's typing
-  box.textContent = '';
-  for (const [p, label] of Object.entries({ twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble' })) {
-    const row = document.createElement('div'); row.className = 'dcrow';
-    const c = document.createElement('input'); c.type = 'checkbox'; c.checked = d.platforms?.[p] !== false; c.title = 'Announce ' + label;
-    const nm = document.createElement('span'); nm.className = 'pn';
-    const img = document.createElement('img'); img.src = `/icons/${p}.png`; img.alt = ''; nm.append(img, label);
-    const hookIn = document.createElement('input'); hookIn.type = 'text'; hookIn.placeholder = 'Main channel'; hookIn.value = d.hooks?.[p] || ''; hookIn.spellcheck = false;
-    const roleIn = document.createElement('input'); roleIn.type = 'text'; roleIn.placeholder = 'Role ID to ping'; roleIn.value = d.roles?.[p] || ''; roleIn.className = 'role';
-    roleIn.title = 'Optional: ping this role in this platform\'s post instead of the ping above';
-    const enable = () => { hookIn.disabled = roleIn.disabled = !c.checked; row.classList.toggle('off', !c.checked); };
-    c.onchange = () => { enable(); dcSave({ platforms: { ...(d.platforms || {}), [p]: c.checked } }); };
-    hookIn.onchange = () => {
-      const v = hookIn.value.trim();
-      if (v && !DC_HOOK.test(v)) { hookIn.classList.add('bad'); return banner(`That ${label} link isn't a Discord webhook link.`); }
-      hookIn.classList.remove('bad'); dcSave({ hooks: { ...(d.hooks || {}), [p]: v } }).then(dcStatus);
-    };
-    roleIn.onchange = () => dcSave({ roles: { ...(d.roles || {}), [p]: roleIn.value.replace(/\D/g, '') } });
-    enable(); row.append(c, nm, hookIn, roleIn); box.append(row);
-  }
-  dcStatus();
-}
-async function dcStatus() {
-  const a = addonByName('discord'); if (!a) return;
-  const el = $('dcStatus');
-  const own = Object.values(a.settings.hooks || {}).filter(h => DC_HOOK.test(h || '')).length;
-  if (!DC_HOOK.test(a.settings.webhook || '') && !own) { el.className = 'dcstatus'; el.textContent = 'Not set up yet: paste a webhook link below.'; $('dcEndNow').hidden = true; return; }
-  const r = await api('/api/addon/discord/status', {}).catch(() => null), st = r?.result;
-  const N = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble' };
-  if (st?.live) {
-    el.className = 'dcstatus live';
-    el.textContent = `🔴 Live on ${st.platforms.map(p => N[p]).join(', ')} since ${new Date(st.started).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. The recap posts when you finish.`;
-  } else {
-    el.className = 'dcstatus ok';
-    el.textContent = '✓ Ready. VaultCast posts when you go live' + (own ? ` (${own} platform channel${own > 1 ? 's' : ''}${DC_HOOK.test(a.settings.webhook || '') ? ' + main channel' : ''})` : '') + (st?.last ? ` · Last stream: ${new Date(st.last.started).toLocaleDateString([], { month: 'short', day: 'numeric' })}` : '') + '.';
-  }
-  $('dcEndNow').hidden = !st?.live;
-}
-$('dcSave').onclick = async () => {
-  const v = $('dcHook').value.trim();
-  if (v && !DC_HOOK.test(v)) return banner('That doesn\'t look like a Discord webhook link. It starts with https://discord.com/api/webhooks/');
-  await dcSave({ webhook: v }); banner(v ? '✔ Discord webhook saved. Try "Send a test post".' : 'Discord webhook removed.'); dcStatus();
-};
-$('dcHook').addEventListener('keydown', e => { if (e.key === 'Enter') $('dcSave').click(); });
-$('dcGolive').onchange = () => dcSave({ golive: $('dcGolive').checked });
-$('dcText').onchange = () => dcSave({ goliveText: $('dcText').value.trim() || '{name} is live! Come hang out 👇' });
-$('dcName').onchange = () => dcSave({ name: $('dcName').value.trim() });
-$('dcPing').onchange = () => { $('dcRoleRow').hidden = $('dcPing').value !== 'role'; dcSave({ ping: $('dcPing').value }); };
-$('dcRole').onchange = () => dcSave({ roleId: $('dcRole').value.trim().replace(/\D/g, '') });
-$('dcMark').onchange = () => dcSave({ markEnded: $('dcMark').checked });
-$('dcRecap').onchange = () => dcSave({ recap: $('dcRecap').checked });
-$('dcEnd').onchange = () => dcSave({ endAfter: Math.min(60, Math.max(1, Number($('dcEnd').value) || 5)) });
-const dcRun = async (btn, action, okText) => {
-  const t = btn.textContent; btn.disabled = true; btn.textContent = 'Sending…';
-  const r = await api('/api/addon/discord/' + action, {}).catch(e => ({ ok: false, error: e.message }));
-  btn.disabled = false; btn.textContent = t;
-  banner(r?.ok ? okText : '✖ ' + (r?.error || 'Something went wrong'));
-};
-$('dcTest').onclick = () => dcRun($('dcTest'), 'test', '✔ Test posts sent. Check your Discord channels.');
-$('dcTestRecap').onclick = () => dcRun($('dcTestRecap'), 'testRecap', '✔ Test recap sent. Check your Discord channel.');
-$('dcEndNow').onclick = async () => { if (confirm('Mark the stream as over now and post the recap?')) { await dcRun($('dcEndNow'), 'end', '✔ Stream ended. Recap posted.'); dcStatus(); } };
-setInterval(() => { if (!$('dcCard').hidden && !document.querySelector('[data-page="connections"]').hidden) dcStatus(); }, 30_000);
-
 async function saveAddonQuiet(name, patch) {
   const a = addonByName(name); if (!a) return alert('Turn on that add-on first (Add-ons page).');
   Object.assign(a.settings, patch);
@@ -2527,14 +2403,6 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
-  { v: '1.14.0', date: 'December 18, 2026', title: 'A Discord channel per platform', sub: 'Twitch to #twitch, YouTube to #youtube.', items: [
-    ['📣', 'Channel per platform', 'Give each platform its own webhook. Its go-live post lands there, in that platform\'s color.'],
-    ['🔔', 'Role per platform', 'Ping a different role for each platform, like a Twitch notifications role.'],
-    ['📊', 'Main channel', 'Gets the recap, plus any platform you leave blank.'] ] },
-  { v: '1.13.0', date: 'December 18, 2026', title: 'Discord', sub: 'Tell your server when you go live, and how it went.', items: [
-    ['📣', 'Go-live announcements', 'One post with a link to every platform you\'re live on, your title, game and a preview. Ping @everyone, @here or a role.'],
-    ['✏️', 'Stays up to date', 'Go live somewhere else and the post adds it. When you finish, it changes to "was live" with how long you streamed.'],
-    ['📊', 'Stream recap', 'Peak viewers, chat messages, new followers and subs, bits, Super Chats, TikTok coins, top chatters and top supporters.'] ] },
   { v: '1.11.0', date: 'December 18, 2026', title: 'YouTube without logging in', sub: 'Just type your channel name.', items: [
     ['▶', 'Find your channel', 'Type your YouTube name, @handle or any link, pick your channel and VaultCast reads its chat. No login needed.'],
     ['🔑', 'Login is optional', 'Log in only if you want to send chat and moderate on YouTube from VaultCast.'],
