@@ -14,6 +14,7 @@ import { NowPlaying } from './src/nowplaying.js';
 import { AlertBoxes, MAX_MEDIA } from './src/alertboxes.js';
 import { findChannel } from './src/ytlookup.js';
 import { TTS_DIR } from './src/tts.js';
+import { startUsagePing } from './src/usage.js';
 import { FileStore } from './src/accounts/store.js';
 import twitch from './src/connectors/twitch.js';
 import youtube from './src/connectors/youtube.js';
@@ -140,6 +141,7 @@ app.post('/api/youtube/use', async (req, res) => {
   await startConnectors();
   res.json({ ok: true });
 });
+app.post('/api/usage-ping', (req, res) => { config.usagePing = !!req.body?.on; saveConfig(config); res.json({ ok: true }); });
 app.post('/api/platforms', async (req, res) => {
   for (const [name, values] of Object.entries(req.body || {})) {
     if (config.platforms[name]) Object.assign(config.platforms[name], values);
@@ -410,6 +412,7 @@ if (!config.platformsChosen) {
 await startConnectors();
 startViewerPolling({ hub, accounts, userId: USER, config });
 nowPlaying.start();
+startUsagePing({ config, version: APP_VERSION });
 
 export const ready = new Promise((resolve, reject) => {
   server.on('error', e => {

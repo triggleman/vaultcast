@@ -30,6 +30,7 @@ In Netlify → **Site configuration → Environment variables**, add:
 | `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | from your Twitch app |
 | `KICK_CLIENT_ID` / `KICK_CLIENT_SECRET` | from your Kick app |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | from your Google Web client |
+| `STATS_KEY` | any long random string. It's the password for your user count page: `https://vaultcast-auth.netlify.app/stats?key=<STATS_KEY>` |
 
 Then **Deploys → Trigger deploy**. Open `https://vaultcast-auth.netlify.app/config`. Every platform you set up should say `true`. That's it: every copy of VaultCast now shows one-click login for those platforms.
 
@@ -45,5 +46,7 @@ To open it to everyone, click **Publish app** on the OAuth consent screen and su
 - `GET /start/:platform?port=&state=` sends the user to the platform's authorize page
 - `GET /callback/:platform` is where the platform returns. It swaps the code for tokens and sends them to `http://localhost:<port>/auth/<platform>/receive#…`
 - `POST /refresh/:platform` takes `{ refresh_token }` and returns fresh tokens
+- `POST /ping` gets the anonymous daily "a copy is open" count from the app (random id, version, OS)
+- `GET /stats?key=` shows how many people use VaultCast (add `&format=json` for raw numbers)
 
 People who'd rather not use this can still paste their own developer keys in VaultCast (each card → **use my own app keys**). Set `"authServer": "off"` in config.json to turn the login server off completely.

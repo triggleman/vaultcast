@@ -999,6 +999,7 @@ label { font-size:12px; letter-spacing:0; }
             <div class="setrow"><div><b>Help</b><div class="note" style="margin:2px 0 0">New here, or want a refresher? Run the setup guide again or take a tour of the app.</div></div><div class="row" style="margin:0"><button class="ghost sm" id="obSetup">Setup guide</button><button class="ghost sm" id="obTour">Take the tour</button></div></div>
             <div class="setrow"><div><b>Updates</b><div class="note" style="margin:2px 0 0" id="updStatus">VaultCast checks GitHub every time it opens.</div><div class="setprog" id="updSetProg" hidden><i></i></div></div>
               <div style="display:flex;gap:8px"><button class="ghost" id="updCheck">Check now</button><a class="btnlink" href="https://github.com/triggleman/vaultcast/releases/latest" target="_blank">Releases</a></div></div>
+            <div class="setrow"><div><b>Anonymous usage count</b><div class="note" style="margin:2px 0 0">Once a day, VaultCast tells ToadFx "a copy is open" plus its version and computer type, so he knows how many people use it. No names, channels, chat or logins are ever sent.</div></div><label class="toggle"><input type="checkbox" id="usagePing"> On</label></div>
             <div class="setrow"><div><b>Your data folder</b><div class="note" style="margin:2px 0 0">Settings, logins and uploaded sounds stay on this computer.</div></div></div>
           </div>
           <div data-subpage="about" hidden>
@@ -1845,6 +1846,8 @@ async function load() {
   state = await api('/api/state');
   renderPlatforms(); renderAddons(); fillTTS(); renderStats(state.stats); fillGoalForm(); fillAlertTheme(); await refreshSoundFiles(); renderSounds();
   if (state.viewers) viewersNow = state.viewers;
+  if ($('usagePing')) { $('usagePing').checked = state.config.usagePing !== false;
+    $('usagePing').onchange = e => api('/api/usage-ping', { on: e.target.checked }); }
   renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers(); fillWidgetSettings();
 }
 
@@ -2619,6 +2622,10 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.18.0', date: 'December 19, 2026', title: 'Help VaultCast grow', sub: 'An anonymous count of how many people use VaultCast.', items: [
+    'Once a day, VaultCast tells ToadFx that a copy is open, plus its version and computer type. That\'s all: no names, channels, chat or logins.',
+    'It helps decide what to build next. Turn it off anytime in Settings → General.'
+  ]},
   { v: '1.17.0', date: 'December 19, 2026', title: 'Add only the platforms you use', sub: 'Stream on just Twitch or Kick? Now it looks that way.', items: [
     ['＋', 'Add a platform', 'Connections shows your platforms as blocks. Add others with +, and remove any you stop using.'],
     ['▾', 'Click to open', 'Each platform opens to show its login and settings, like the Widgets page.'],
