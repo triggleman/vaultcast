@@ -326,6 +326,17 @@ label { font-size:12px; letter-spacing:0; }
 .tcard .tn { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; font-weight:600; color:var(--bone); background:var(--panel); }
 .tcard .tn em { font-style:normal; font-size:11px; font-weight:700; color:var(--ok); background:var(--ok-bg); padding:2px 8px; border-radius:10px; }
 .setrow { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 0; border-bottom:1px solid var(--line2); }
+.plushero { display:flex; justify-content:space-between; align-items:center; gap:12px; background:linear-gradient(135deg, rgba(247,201,72,.14), var(--panel)); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+.plusmark { color:var(--gold); margin-left:2px; }
+.pluschip { font-size:12px; font-weight:700; padding:4px 10px; border-radius:99px; background:var(--line); color:var(--bone); white-space:nowrap; }
+.pluschip.on { background:var(--gold); color:#111; }
+.plusmsg { margin-top:10px; padding:10px 12px; border-radius:10px; background:rgba(229,83,75,.12); border:1px solid rgba(229,83,75,.35); font-size:13px; }
+.plusgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px; }
+.plusgrid div { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px; font-size:13px; }
+.plusgrid b { display:block; margin-bottom:3px; font-size:14px; }
+.plusgrid i { font-style:normal; font-size:11px; color:var(--gold); margin-left:6px; }
+.btnlink.gold { background:var(--gold); color:#111; font-weight:700; }
+.btnlink.gold.off { opacity:.5; pointer-events:none; }
 .aboutcard { display:flex; gap:18px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; }
 .aboutcard img { width:90px; }
 /* about popover */
@@ -985,6 +996,7 @@ label { font-size:12px; letter-spacing:0; }
           <div class="subh">Preferences</div>
           <button class="on" data-sub="appearance">◐ Appearance</button>
           <button data-sub="general">⚙ General</button>
+          <button data-sub="plus" id="plusNav" hidden>★ VaultCast+</button>
           <button data-sub="about">ⓘ About</button>
         </nav>
         <div>
@@ -1001,6 +1013,26 @@ label { font-size:12px; letter-spacing:0; }
               <div style="display:flex;gap:8px"><button class="ghost" id="updCheck">Check now</button><a class="btnlink" href="https://github.com/triggleman/vaultcast/releases/latest" target="_blank">Releases</a></div></div>
             <div class="setrow"><div><b>Anonymous usage count</b><div class="note" style="margin:2px 0 0">Once a day, VaultCast tells ToadFx "a copy is open" plus its version and computer type, so he knows how many people use it. No names, channels, chat or logins are ever sent.</div></div><label class="toggle"><input type="checkbox" id="usagePing"> On</label></div>
             <div class="setrow"><div><b>Your data folder</b><div class="note" style="margin:2px 0 0">Settings, logins and uploaded sounds stay on this computer.</div></div></div>
+          </div>
+          <div data-subpage="plus" hidden>
+            <div class="plushero">
+              <div><div class="heroname" style="font-size:26px">VAULT<b>CAST</b><span class="plusmark">+</span></div>
+              <div class="note" id="plusLine" style="margin:4px 0 0"></div></div>
+              <span class="pluschip" id="plusChip"></span>
+            </div>
+            <div id="plusMsg" class="plusmsg" hidden></div>
+            <div id="plusBuyBox">
+              <div class="row" style="margin:14px 0 6px;gap:8px"><a class="btnlink gold" id="plusBuy" target="_blank">Get VaultCast+</a></div>
+              <h3 style="margin:18px 0 6px">Already have a key?</h3>
+              <div class="row" style="margin:0;gap:8px"><input id="plusKey" placeholder="Paste your VaultCast+ key" spellcheck="false" style="flex:1"><button id="plusActivate">Activate</button></div>
+              <div class="note" id="plusErr" style="color:var(--red,#e5534b);margin-top:6px"></div>
+            </div>
+            <div id="plusOnBox" hidden>
+              <div class="setrow"><div><b>This computer</b><div class="note" style="margin:2px 0 0" id="plusKeyLine"></div></div>
+                <div class="row" style="margin:0;gap:8px"><button class="ghost sm" id="plusRecheck">Check again</button><button class="ghost sm" id="plusOff">Remove from this computer</button></div></div>
+            </div>
+            <h3 style="margin:20px 0 8px">What's included</h3>
+            <div class="plusgrid" id="plusFeatures"></div>
           </div>
           <div data-subpage="about" hidden>
             <div class="aboutcard">
@@ -1061,6 +1093,47 @@ for (const [t, c] of Object.entries(APP_THEMES)) {
 $('appTheme').onchange = () => setAppTheme($('appTheme').value);
 setAppTheme(document.documentElement.dataset.theme);
 let state = null;
+
+// VaultCast+
+var plusState = null;
+function renderPlus(st) {
+  if (!st || !$('plusNav')) return;
+  plusState = st;
+  $('plusNav').hidden = !st.ready;
+  if (!st.ready) return;
+  const until = st.until ? new Date(st.until).toLocaleDateString() : '';
+  $('plusChip').textContent = st.active ? (st.plan === 'comp' ? 'Active · free key' : 'Active') : 'Not active';
+  $('plusChip').classList.toggle('on', st.active);
+  $('plusLine').textContent = st.active ? 'Thanks for supporting VaultCast! Everything below is unlocked.' : 'Extra looks, overlays and platforms. VaultCast itself stays free.';
+  $('plusMsg').hidden = !st.message; $('plusMsg').textContent = st.message || '';
+  $('plusBuyBox').hidden = st.active; $('plusOnBox').hidden = !st.active;
+  $('plusBuy').href = st.checkout || '#'; $('plusBuy').classList.toggle('off', !st.checkout);
+  $('plusKeyLine').textContent = st.keyEnd ? `Key ending in ${st.keyEnd} · checked automatically, good until at least ${until}` : '';
+  const g = $('plusFeatures'); g.textContent = '';
+  for (const f of st.features || []) {
+    const d = document.createElement('div'); const b = document.createElement('b'); b.textContent = f.title;
+    if (f.soon) { const i = document.createElement('i'); i.textContent = 'COMING SOON'; b.append(i); }
+    d.append(b, document.createTextNode(f.desc)); g.append(d);
+  }
+}
+async function plusPost(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const d = await r.json(); if (!r.ok) throw new Error(d.error || 'Something went wrong.'); return d;
+}
+document.addEventListener('DOMContentLoaded', () => {
+  if (!$('plusActivate')) return;
+  $('plusActivate').onclick = async () => {
+    const b = $('plusActivate'); $('plusErr').textContent = ''; b.disabled = true; b.textContent = 'Checking…';
+    try { renderPlus(await plusPost('/api/plus/activate', { key: $('plusKey').value })); $('plusKey').value = ''; }
+    catch (e) { $('plusErr').textContent = e.message; }
+    b.disabled = false; b.textContent = 'Activate';
+  };
+  $('plusRecheck').onclick = async () => renderPlus(await plusPost('/api/plus/refresh'));
+  $('plusOff').onclick = async () => {
+    if (!confirm('Remove VaultCast+ from this computer? You can activate it again with your key, here or on another computer.')) return;
+    renderPlus(await plusPost('/api/plus/deactivate'));
+  };
+});
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
@@ -1848,6 +1921,7 @@ async function load() {
   if (state.viewers) viewersNow = state.viewers;
   if ($('usagePing')) { $('usagePing').checked = state.config.usagePing !== false;
     $('usagePing').onchange = e => api('/api/usage-ping', { on: e.target.checked }); }
+  renderPlus(state.plus);
   renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers(); fillWidgetSettings();
 }
 
@@ -1861,6 +1935,7 @@ function live() {
     if (type === 'viewers') showViewers(payload);
     if (type === 'nowplaying') { if (!payload?.art) api('/api/spotify').then(i => { spInfo = i; showNowPlaying(payload); }); else showNowPlaying(payload); }
     if (type === 'app:update') showUpdate(payload);
+    if (type === 'plus') renderPlus(payload);
     if (type === 'status' || type === 'alerts:outputs') setTimeout(renderHome, 0);
     if (type === 'alerts:outputs') alertOutputs = payload.count || 0;
     if (type === 'alerts:outputs') $('obsSoundNote').textContent = payload.count ? `🔊 ${payload.count === 1 ? 'Your OBS alert box is' : payload.count + ' alert boxes are'} open, so the sound plays there and the preview stays quiet (no double sound).` : '';

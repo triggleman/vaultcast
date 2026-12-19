@@ -1,3 +1,4 @@
+import { plus } from './plus.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -117,6 +118,7 @@ export class AddonManager {
       log: (...a) => console.log(`[${name}]`, ...a),
       /** VaultCast's settings (read-only use: platform channels and handles). */
       config: this.config,
+      plus,
       hub
     };
   }

@@ -15,6 +15,7 @@ import { AlertBoxes, MAX_MEDIA } from './src/alertboxes.js';
 import { findChannel } from './src/ytlookup.js';
 import { TTS_DIR } from './src/tts.js';
 import { startUsagePing } from './src/usage.js';
+import { plus } from './src/plus.js';
 import { FileStore } from './src/accounts/store.js';
 import twitch from './src/connectors/twitch.js';
 import youtube from './src/connectors/youtube.js';
@@ -119,7 +120,7 @@ const APP_VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 
 app.get('/api/state', async (req, res) => res.json({
   version: APP_VERSION, update: appBridge.update, viewers: hub.viewers,
   config: { ...config, apps: undefined },
-  status: hub.status, stats: hub.stats,
+  status: hub.status, stats: hub.stats, plus: plus.status(),
   accounts: (await accounts.checkBroker(), await accounts.summary(USER)),
   addons: addons.loaded.map(({ name, title, description, enabled, settings, error }) =>
     ({ name, title, description, enabled, settings, error }))
@@ -141,6 +142,12 @@ app.post('/api/youtube/use', async (req, res) => {
   await startConnectors();
   res.json({ ok: true });
 });
+// VaultCast+
+const plusApi = fn => async (req, res) => { try { res.json(await fn(req)); } catch (e) { res.status(400).json({ error: e.message }); } };
+app.get('/api/plus', (req, res) => res.json(plus.status()));
+app.post('/api/plus/activate', plusApi(req => plus.activate(req.body?.key)));
+app.post('/api/plus/refresh', plusApi(() => plus.refresh()));
+app.post('/api/plus/deactivate', plusApi(() => plus.deactivate()));
 app.post('/api/usage-ping', (req, res) => { config.usagePing = !!req.body?.on; saveConfig(config); res.json({ ok: true }); });
 app.post('/api/platforms', async (req, res) => {
   for (const [name, values] of Object.entries(req.body || {})) {
@@ -413,6 +420,8 @@ await startConnectors();
 startViewerPolling({ hub, accounts, userId: USER, config });
 nowPlaying.start();
 startUsagePing({ config, version: APP_VERSION });
+plus.onChange(st => hub.broadcast('plus', st));
+plus.start();
 
 export const ready = new Promise((resolve, reject) => {
   server.on('error', e => {

@@ -9,7 +9,7 @@ import { DATA_DIR, IS_APP, BUILTIN_AUTH_SERVER } from './config.js';
 
 const DAY = 24 * 60 * 60 * 1000;
 
-function installId() {
+export function installId() {
   const file = path.join(DATA_DIR, 'install-id');
   try {
     const id = fs.readFileSync(file, 'utf8').trim();

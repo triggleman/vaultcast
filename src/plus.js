@@ -1,0 +1,114 @@
+// VaultCast+ on this computer.
+//
+// Holds the key the streamer typed and the signed "pass" from the VaultCast server. The pass is checked
+// with PUBLIC_KEY below, so editing plus.json by hand doesn't unlock anything. Passes last 7 days and
+// are renewed twice a day, so VaultCast+ keeps working through a week without internet.
+//
+// Until PUBLIC_KEY is filled in (at launch), VaultCast+ is switched off and hidden in the app.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { DATA_DIR, BUILTIN_AUTH_SERVER } from './config.js';
+import { installId } from './usage.js';
+
+// Filled in at launch from https://vaultcast-auth.netlify.app/plus/pubkey
+const PUBLIC_KEY = process.env.VAULTCAST_PLUS_PUBKEY || '';
+// Polar checkout link, filled in at launch
+export const CHECKOUT_URL = process.env.VAULTCAST_PLUS_CHECKOUT || '';
+const SERVER = () => process.env.VAULTCAST_PLUS_SERVER || BUILTIN_AUTH_SERVER;
+const FILE = path.join(DATA_DIR, 'plus.json');
+const REFRESH_EVERY = 12 * 60 * 60 * 1000;
+
+// What VaultCast+ includes. "soon" items show on the VaultCast+ page as coming next.
+// To lock a feature: add it here, then check plus.has('<id>') where the feature runs.
+export const PLUS_FEATURES = [
+  { id: 'x', title: 'X (Twitter) live chat', desc: 'Add X to your merged chat.', soon: true },
+  { id: 'packs', title: 'Theme packs', desc: 'New chat, alert and widget looks, added every month.', soon: true },
+  { id: 'borders', title: 'Webcam borders', desc: 'Animated frames for your camera.', soon: true },
+  { id: 'tiktok-overlays', title: 'TikTok overlays', desc: 'Extra overlays made for TikTok LIVE.', soon: true }
+];
+
+class Plus {
+  constructor() {
+    this.data = this.read();
+    this.listeners = new Set();
+    this.timer = null;
+  }
+  read() { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } }
+  write() { try { fs.writeFileSync(FILE, JSON.stringify(this.data, null, 2)); } catch {} }
+  get ready() { return !!PUBLIC_KEY; }
+
+  // Checks the pass: right signature, made for this computer, not expired
+  check(pass = this.data.pass) {
+    if (!PUBLIC_KEY || !pass) return null;
+    try {
+      const [payload, sig] = String(pass).split('.');
+      const ok = crypto.verify(null, Buffer.from(payload), crypto.createPublicKey(PUBLIC_KEY), Buffer.from(sig, 'base64url'));
+      if (!ok) return null;
+      const body = JSON.parse(Buffer.from(payload, 'base64url').toString());
+      if (body.device !== installId()) return null;
+      if (body.exp * 1000 < Date.now()) return null;
+      return body;
+    } catch { return null; }
+  }
+  has(feature) { return !!this.check(); }
+  status() {
+    const p = this.check();
+    return {
+      ready: this.ready, active: !!p, plan: p?.plan || null, until: p ? p.exp * 1000 : null,
+      hasKey: !!this.data.key, keyEnd: this.data.key ? this.data.key.slice(-4) : null,
+      message: this.data.message || null, checkout: CHECKOUT_URL, features: PLUS_FEATURES
+    };
+  }
+  onChange(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
+  changed() { const s = this.status(); for (const fn of this.listeners) try { fn(s); } catch {} }
+
+  async call(action, body) {
+    const r = await fetch(`${SERVER()}/plus/${action}`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...body, device: installId() }), signal: AbortSignal.timeout(15000)
+    });
+    const data = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data };
+  }
+
+  async activate(key) {
+    if (!this.ready) throw new Error('VaultCast+ isn\'t available yet.');
+    key = String(key || '').trim();
+    if (!key) throw new Error('Paste your VaultCast+ key first.');
+    let r;
+    try { r = await this.call('activate', { key }); }
+    catch { throw new Error('Couldn\'t reach the VaultCast server. Check your internet and try again.'); }
+    if (!r.ok || !this.check(r.data.pass)) throw new Error(r.data.error || 'That key didn\'t work.');
+    this.data = { key, activation: r.data.activation, pass: r.data.pass, message: null, checked: Date.now() };
+    this.write(); this.changed();
+    return this.status();
+  }
+
+  async refresh() {
+    if (!this.ready || !this.data.key) return this.status();
+    try {
+      const r = await this.call('refresh', { key: this.data.key, activation: this.data.activation });
+      if (r.ok && this.check(r.data.pass)) { this.data.pass = r.data.pass; this.data.message = null; }
+      else if (r.data.ended) { delete this.data.pass; this.data.message = r.data.error; }
+      // Server trouble or no internet: keep the current pass until it runs out
+      this.data.checked = Date.now(); this.write(); this.changed();
+    } catch {}
+    return this.status();
+  }
+
+  async deactivate() {
+    const { key, activation } = this.data;
+    if (key) await this.call('deactivate', { key, activation }).catch(() => {});
+    this.data = {}; this.write(); this.changed();
+    return this.status();
+  }
+
+  start() {
+    if (!this.ready) return;
+    this.refresh();
+    this.timer = setInterval(() => this.refresh(), REFRESH_EVERY);
+  }
+}
+
+export const plus = new Plus();
