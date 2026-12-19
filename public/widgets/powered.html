@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="/widgets/vault.css">
 <!-- A "Powered by VaultCast" tag for your stream. Free for everyone. Made by ToadFx.
-     ?style=badge (always on) | pop (slides in every few minutes) | bar (lower third)
+     ?style=clean (simple text, no background) | badge (always on) | pop (slides in every few minutes) | bar (lower third)
      ?corner=br|bl|tr|tl   ?every=10 (minutes, pop)   ?show=15 (seconds, pop)   ?link=your text   ?scale=1.2 -->
 <style>
   #w { position:absolute; display:flex; align-items:center; gap:calc(10px * var(--scale)); color:#fff; font-family:Inter, sans-serif; }
@@ -18,6 +18,11 @@
   .w2 b { color:#F7C948; }
   .lnk { font:700 calc(13px * var(--scale)) Inter, sans-serif; color:#F7C948; }
 
+  /* clean: just the words and the crown, no background */
+  .s-clean #w { gap:calc(8px * var(--scale)); opacity:.92; text-shadow:0 1px 3px rgba(0,0,0,.85), 0 0 10px rgba(0,0,0,.45); }
+  .s-clean .logo { width:calc(26px * var(--scale)); height:calc(26px * var(--scale)); filter:drop-shadow(0 1px 3px rgba(0,0,0,.7)); }
+  .s-clean .cl { font:500 calc(18px * var(--scale)) Inter, sans-serif; } .s-clean .cl b { font-weight:800; }
+  .s-clean.shine .w2 b { animation:none; }
   /* badge: small and always there */
   .s-badge #w { background:rgba(10,10,12,.8); border:1px solid rgba(247,201,72,.35); border-radius:99px; padding:calc(5px * var(--scale)) calc(14px * var(--scale)) calc(5px * var(--scale)) calc(6px * var(--scale)); }
   .s-badge .lnk { display:none; }
@@ -45,7 +50,7 @@
 <div id="w"></div>
 <script type="module">
 import { q, el } from '/widgets/common.js';
-const style = ['badge', 'pop', 'bar'].includes(q.get('style')) ? q.get('style') : 'badge';
+const style = ['clean', 'badge', 'pop', 'bar'].includes(q.get('style')) ? q.get('style') : 'badge';
 const corner = ['br', 'bl', 'tr', 'tl'].includes(q.get('corner')) ? q.get('corner') : 'br';
 const link = (q.get('link') || 'Free download: github.com/triggleman/vaultcast').slice(0, 80);
 document.body.classList.add('s-' + style, corner, 'shine');
@@ -53,7 +58,8 @@ const w = document.getElementById('w');
 const logo = el('img', 'logo'); logo.src = '/icons/logo.png'; logo.alt = ''; logo.onerror = () => logo.remove();
 const words = el('div');
 const w2 = el('div', 'w2'); w2.append('VAULT', el('b', null, 'CAST'));
-if (style === 'badge') words.append(el('div', 'w1', 'Powered by'), w2);
+if (style === 'clean') { const c = el('span', 'cl', 'Powered by '); c.append(el('b', null, 'VaultCast')); words.append(c); }
+else if (style === 'badge') words.append(el('div', 'w1', 'Powered by'), w2);
 else if (style === 'pop') words.append(el('div', 'w1', 'Chat from every platform, merged by'), w2, el('div', 'lnk', link));
 else words.append(el('div', 'w1', 'This stream\'s chat is powered by'), w2);
 w.append(logo, words);
