@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Show on Stream</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  /* ?scale=1.2  ?align=top|center|bottom (default bottom) */
+  #wrap { position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; padding:calc(14px * var(--scale)); }
+  body.top #wrap { align-items:flex-start; } body.center #wrap { align-items:center; }
+  .card { --pc:247,201,72; position:relative; max-width:100%; display:flex; gap:calc(14px * var(--scale)); align-items:flex-start;
+    padding:calc(14px * var(--scale)) calc(22px * var(--scale)) calc(16px * var(--scale)) calc(16px * var(--scale));
+    background:linear-gradient(120deg, rgba(var(--pc),.22), rgba(12,11,10,.95) 45%);
+    border:1px solid rgba(var(--pc),.6); border-radius:calc(16px * var(--scale));
+    box-shadow:0 14px 40px rgba(0,0,0,.55), 0 0 30px rgba(var(--pc),.25);
+    animation:in .6s cubic-bezier(.2,.9,.25,1.25) both; }
+  .card.out { animation:out .4s ease-in both; }
+  .av { width:calc(52px * var(--scale)); height:calc(52px * var(--scale)); border-radius:50%; object-fit:cover; border:2px solid rgba(var(--pc),.9); flex:none; background:#222; }
+  .who { display:flex; align-items:center; gap:8px; }
+  .who img { width:calc(20px * var(--scale)); height:calc(20px * var(--scale)); }
+  .name { font-size:calc(22px * var(--scale)); font-weight:800; line-height:1; }
+  .ev { font-size:calc(13px * var(--scale)); color:rgb(var(--pc)); font-weight:700; letter-spacing:.06em; }
+  .msgtext { display:block; margin-top:calc(6px * var(--scale)); font-size:calc(26px * var(--scale)); font-weight:700; line-height:1.3; overflow-wrap:anywhere; max-width:calc(820px * var(--scale)); }
+  .bar { position:absolute; left:0; bottom:0; height:3px; background:rgb(var(--pc)); border-radius:0 0 0 16px; transform-origin:left; }
+  @keyframes in { from { opacity:0; transform:translateY(30px) scale(.9); } to { opacity:1; transform:none; } }
+  @keyframes out { to { opacity:0; transform:translateY(20px) scale(.96); } }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<script type="module">
+import { q, el, icon, renderParts, connect, PC_RGB } from '/widgets/common.js';
+const align = q.get('align'); if (align === 'top' || align === 'center') document.body.classList.add(align);
+const wrap = document.getElementById('wrap');
+let cur = null;
+
+function show(m) {
+  if ((m?.id || null) === cur) return;
+  cur = m?.id || null;
+  const old = wrap.firstElementChild;
+  if (old) { old.classList.add('out'); old.addEventListener('animationend', () => old.remove(), { once: true }); }
+  if (!m) return;
+  const card = el('div', 'card');
+  card.style.setProperty('--pc', PC_RGB[m.platform] || PC_RGB.system);
+  if (m.user?.avatar) { const a = el('img', 'av'); a.src = m.user.avatar; a.onerror = () => a.remove(); card.append(a); }
+  const body = el('div');
+  const who = el('div', 'who'); who.append(icon(m.platform, ''), el('span', 'name display', m.user?.name || ''));
+  body.append(who);
+  if (m.kind === 'event' && m.event?.label) body.append(el('div', 'ev display', m.event.label));
+  if (m.text) body.append(renderParts(m.parts, m.text));
+  card.append(body);
+  setTimeout(() => wrap.append(card), old ? 300 : 0);
+}
+connect((type, payload) => { if (type === 'addon:spotlight:state') show(payload?.shown || null); });
+</script>
+</body>
+</html>

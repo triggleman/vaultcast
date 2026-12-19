@@ -390,6 +390,12 @@ label { font-size:12px; letter-spacing:0; }
 .wt-chev { flex:none; color:var(--dim); transition:transform .2s; } .wtile.open .wt-chev { transform:rotate(180deg); color:var(--gold); }
 .wt-body { padding:4px 18px 18px; border-top:1px solid var(--line); }
 .wsec { display:flex; align-items:center; gap:10px; margin:30px 0 12px; }
+.plusstar { color:var(--gold); font-size:20px; }
+.plustools .plock { display:none; align-items:center; gap:10px; flex-wrap:wrap; margin:-4px 0 12px; padding:10px 14px; border-radius:10px; background:rgba(247,201,72,.08); border:1px solid rgba(247,201,72,.3); font-size:13px; }
+.plustools.locked .plock { display:flex; }
+.plustools.locked .wt-head { opacity:.6; }
+.plustools.locked .wt-txt b::after { content:'★ PLUS'; margin-left:8px; font-size:10px; padding:2px 6px; border-radius:6px; background:var(--gold); color:#111; vertical-align:middle; }
+.plustools.locked .wt-body > * { pointer-events:none; opacity:.45; }
 .wsec img { width:22px; height:22px; } .wsec b { font-size:20px; } .wsec span { color:var(--dim); font-size:13px; }
 .goalprev.thermo { height:330px; } .goalprev.thermo iframe { width:140px; height:400px; transform:scale(.8); transform-origin:top left; margin-left:calc(50% - 56px); }
 .colorrow { display:flex; gap:8px; align-items:center; } .colorrow input[type=color] { width:46px; height:36px; padding:2px; border:1px solid var(--line); border-radius:8px; background:var(--input); cursor:pointer; }
@@ -787,6 +793,72 @@ label { font-size:12px; letter-spacing:0; }
         </div>
         </div>
       </div>
+      <div id="plusTools" class="plustools" hidden>
+        <div class="wsec"><span class="plusstar">★</span><b>VaultCast+ tools</b><span>polls, giveaways, hype train, end credits and show on stream</span></div>
+        <div class="plock"><b>These are part of VaultCast+.</b> Polls, giveaways, a hype train, end credits and show on stream, across every platform. <button class="ghost sm" id="plusLockGo">See VaultCast+</button></div>
+        <div class="wgrid">
+        <div class="wtile" data-w="polls">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">📊</span><span class="wt-txt"><b>Poll <span class="wt-size">520 × 330</span></b><small>One poll across every chat. Viewers vote by typing 1, 2, 3…</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-poll" readonly><button class="ghost" data-copy="u-poll">Copy</button></div>
+            <label>Question</label><input type="text" id="pollQ" maxlength="120" placeholder="What should we play next?">
+            <label>Options (one per line, up to 6)</label><textarea id="pollOpts" rows="4" placeholder="Warzone&#10;Fortnite&#10;Minecraft"></textarea>
+            <div class="row"><label style="margin:0">Open for</label><input type="number" id="pollSecs" min="10" max="3600" value="60" style="width:90px"><span class="note" style="margin:0">seconds</span></div>
+            <div class="row"><button id="pollStart">Start poll</button><button class="ghost" id="pollEnd">End now</button><button class="ghost" id="pollHide">Hide</button><button class="ghost" id="pollTest">Test</button></div>
+            <div class="note" id="pollNow"></div>
+            <p class="note">Mods can also type <code>!poll Question | Option 1 | Option 2</code> and <code>!endpoll</code> in any chat.</p>
+          </div>
+        </div>
+        <div class="wtile" data-w="giveaway">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎁</span><span class="wt-txt"><b>Giveaway <span class="wt-size">520 × 260</span></b><small>Viewers type a word to enter from any platform. VaultCast picks a random winner.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-giveaway" readonly><button class="ghost" data-copy="u-giveaway">Copy</button></div>
+            <div class="grid2"><div><label>Prize</label><input type="text" id="gwPrize" maxlength="80" placeholder="Steam gift card"></div>
+              <div><label>Word to enter</label><input type="text" id="gwKey" maxlength="20" value="!join"></div></div>
+            <label>Who can enter</label><select id="gwWho" style="width:auto"><option value="everyone">Everyone</option><option value="subs">Subs, members, VIPs and mods</option></select>
+            <div class="row"><button id="gwStart">Start giveaway</button><button class="ghost" id="gwClose">Close entries</button><button id="gwDraw">Pick a winner</button><button class="ghost" id="gwHide">Hide</button><button class="ghost" id="gwTest">Test</button></div>
+            <div class="note" id="gwNow"></div>
+            <p class="note">Pick a winner again to reroll: someone who already won isn't picked twice.</p>
+          </div>
+        </div>
+        <div class="wtile" data-w="hypetrain">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🚂</span><span class="wt-txt"><b>Hype train <span class="wt-size">560 × 160</span></b><small>Subs, gifts, bits, tips and TikTok gifts from every platform fuel one train.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-hypetrain" readonly><button class="ghost" data-copy="u-hypetrain">Copy</button></div>
+            <div class="grid2">
+              <div><label>Starts after this many supporters</label><input type="number" id="htStart" min="1" max="50"></div>
+              <div><label>…within (minutes)</label><input type="number" id="htWithin" min="1" max="60"></div>
+              <div><label>Clock after each contribution (seconds)</label><input type="number" id="htSecs" min="30" max="900"></div>
+              <div><label>Points per level ($1 ≈ 1 point)</label><input type="number" id="htPer" min="1" max="1000"></div>
+            </div>
+            <label class="toggle" style="margin-top:8px"><input type="checkbox" id="htThank"> Thank the top 3 in chat when it ends</label>
+            <div class="row"><button id="htSave">Save</button><button class="ghost" id="htTest">Test</button><button class="ghost" id="htEnd">End now</button><span class="note" id="htSaved" style="margin:0"></span></div>
+            <div class="note" id="htNow"></div>
+          </div>
+        </div>
+        <div class="wtile" data-w="credits">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">🎬</span><span class="wt-txt"><b>End credits <span class="wt-size">1920 × 1080</span></b><small>Scrolling thank-you to this stream's chatters, subs, gifters, raiders and tippers.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-credits" readonly><button class="ghost" data-copy="u-credits">Copy</button></div>
+            <p class="note" style="margin-top:4px">Put it in your ending scene and tick <b>Refresh browser when scene becomes active</b> in OBS, so the credits roll each time you switch to it. Add <code>?bg=1</code> for a dark background.</p>
+            <div class="grid2"><div><label>Title</label><input type="text" id="crTitle" maxlength="60"></div>
+              <div><label>Second line (optional)</label><input type="text" id="crSub" maxlength="80" placeholder="See you next stream!"></div></div>
+            <div class="row"><label style="margin:0">Speed</label><input type="range" id="crSpeed" min="20" max="160" step="5" style="flex:1"><span class="note" id="crSpeedV" style="margin:0;width:50px"></span></div>
+            <div class="row"><button id="crSave">Save</button><button id="crRoll">Roll credits now</button><button class="ghost" id="crTest">Test</button><button class="ghost" id="crReset">Start fresh</button><span class="note" id="crSaved" style="margin:0"></span></div>
+            <div class="note" id="crNow"></div>
+          </div>
+        </div>
+        <div class="wtile" data-w="spotlight">
+          <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">⭐</span><span class="wt-txt"><b>Show on stream <span class="wt-size">1000 × 260</span></b><small>Click ⭐ on any chat message or gift to pop it up over your gameplay.</small></span><span class="wt-chev">▾</span></button>
+          <div class="wt-body" hidden>
+            <div class="url"><input type="text" id="u-spotlight" readonly><button class="ghost" data-copy="u-spotlight">Copy</button></div>
+            <div class="row"><label style="margin:0">Stays up for</label><input type="number" id="spSecs" min="0" max="300" style="width:90px"><span class="note" style="margin:0">seconds (0 = until you hide it)</span><button class="ghost sm" id="spSave">Save</button><span class="note" id="spSaved" style="margin:0"></span></div>
+            <div class="row"><button class="ghost" id="spTest">Test</button><button class="ghost" id="spHide">Hide</button></div>
+            <p class="note">Click ⭐ on a message in the chat window (Chat → open chat), or ⭐ next to a message in Recent chat under the Pinned widget.</p>
+          </div>
+        </div>
+        </div>
+      </div>
       <div id="ttCard">
         <div class="wsec"><img src="/icons/tiktok.png" alt=""><b>TikTok LIVE</b><span>joins, gifter effects, leaderboards, goals and hearts</span></div>
         <div class="wgrid">
@@ -1100,6 +1172,7 @@ function renderPlus(st) {
   if (!st || !$('plusNav')) return;
   plusState = st;
   $('plusNav').hidden = !st.ready;
+  if ($('plusTools')) { $('plusTools').hidden = !st.ready; $('plusTools').classList.toggle('locked', !st.active); }
   if (!st.ready) return;
   const until = st.until ? new Date(st.until).toLocaleDateString() : '';
   $('plusChip').textContent = st.active ? (st.plan === 'comp' ? 'Active · free key' : 'Active') : 'Not active';
@@ -1527,6 +1600,7 @@ $('copy').onclick = () => { navigator.clipboard.writeText($('o-url').value); $('
 // ---------- widgets ----------
 const W = path => `${location.origin}/widgets/${path}.html`;
 $('u-alerts').value = W('alerts'); $('u-goal').value = W('goal'); $('u-pinned').value = W('pinned');
+$('u-poll').value = W('poll'); $('u-giveaway').value = W('giveaway'); $('u-hypetrain').value = W('hypetrain'); $('u-credits').value = W('credits'); $('u-spotlight').value = W('spotlight');
 document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => {
   navigator.clipboard.writeText($(b.dataset.copy).value); b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1200);
 });
@@ -1901,7 +1975,10 @@ function addRecent(m) {
   const b = document.createElement('b'); b.textContent = m.user.name; t.append(b, m.text);
   const pin = document.createElement('button'); pin.className = 'ghost'; pin.textContent = 'Pin';
   pin.onclick = () => addonCall('pinned', 'pin', { id: m.id });
-  row.append(ic, t, pin);
+  const star = document.createElement('button'); star.className = 'ghost'; star.textContent = '⭐'; star.title = 'Show on stream (VaultCast+)';
+  star.hidden = !plusState?.ready;
+  star.onclick = () => addonCall('spotlight', 'show', { id: m.id });
+  row.append(ic, t, star, pin);
   $('recent').prepend(row);
   while ($('recent').children.length > 40) $('recent').lastChild.remove();
 }
@@ -1922,6 +1999,7 @@ async function load() {
   if ($('usagePing')) { $('usagePing').checked = state.config.usagePing !== false;
     $('usagePing').onchange = e => api('/api/usage-ping', { on: e.target.checked }); }
   renderPlus(state.plus);
+  try { fillPlusTools(); } catch {}
   renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers(); fillWidgetSettings();
 }
 
@@ -1943,6 +2021,10 @@ function live() {
     ttsMessage(type, payload);
     if (type === 'addon:tiktok:state') showTikTokTotals(payload);
     if (type === 'addon:pinned:state') showPinned(payload);
+    if (type === 'addon:polls:state') plusNow.poll(payload);
+    if (type === 'addon:giveaway:state') plusNow.gw(payload);
+    if (type === 'addon:hypetrain:state') plusNow.ht(payload);
+    if (type === 'addon:credits:state') plusNow.cr(payload);
     if (type === 'message') addRecent(payload);
     if (type === 'history') { $('recent').textContent = ''; payload.forEach(addRecent); }
     if (type === 'remove') payload.ids.forEach(id => document.querySelector(`.rc[data-id="${CSS.escape(id)}"]`)?.remove());
@@ -2326,6 +2408,35 @@ document.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => {
 });
 function loadChatFrame() { if (!$('chatFrame').src) $('chatFrame').src = '/chat.html?embed=1'; }
 const addonByName = n => state?.addons?.find(a => a.name === n);
+// ── VaultCast+ tools (Widgets page) ──
+const plusAddon = n => addonByName(n)?.settings || {};
+const savePlus = async (n, patch, flag) => { await api('/api/addons', { [n]: { enabled: true, settings: { ...plusAddon(n), ...patch } } }); if (flag) { $(flag).textContent = 'Saved ✓'; setTimeout(() => $(flag).textContent = '', 1600); } await load(); };
+const plusNow = {
+  poll(st) { const p = st?.poll; $('pollNow').textContent = !p ? 'No poll running.' : `${p.open ? 'Running' : 'Finished'}: ${p.question} · ${p.total} vote${p.total === 1 ? '' : 's'} · ` + p.options.map(o => `${o.n}) ${o.text} ${o.votes}`).join('  '); },
+  gw(st) { const g = st?.giveaway; $('gwNow').textContent = !g ? 'No giveaway running.' : g.rolling ? 'Picking a winner…' : g.winner ? `Winner: ${g.winner.name} (${g.winner.platform}) · ${g.count} entered` : `${g.open ? 'Open' : 'Closed'}: ${g.prize} · ${g.count} entered · type ${g.keyword}`; },
+  ht(st) { const t = st?.train; $('htNow').textContent = !t ? 'No hype train right now.' : `${t.ended ? 'Finished' : 'Running'} · level ${t.level} · ${t.points} points` + (t.top.length ? ' · top: ' + t.top.map(x => x.name).join(', ') : ''); },
+  cr(st) { const c = st?.credits; $('crNow').textContent = !c ? '' : c.sections.length ? 'This stream so far: ' + c.sections.map(x => `${x.names.length} ${x.title.toLowerCase()}`).join(' · ') : 'Nobody to thank yet this stream.'; }
+};
+function fillPlusTools() {
+  const ht = plusAddon('hypetrain'), cr = plusAddon('credits'), sp = plusAddon('spotlight');
+  $('htStart').value = ht.startAfter ?? 3; $('htWithin').value = ht.withinMinutes ?? 5; $('htSecs').value = ht.seconds ?? 120; $('htPer').value = ht.pointsPerLevel ?? 20; $('htThank').checked = ht.thank !== false;
+  $('crTitle').value = cr.title ?? 'Thanks for watching!'; $('crSub').value = cr.subtitle ?? ''; $('crSpeed').value = cr.speed ?? 60; $('crSpeedV').textContent = $('crSpeed').value;
+  $('spSecs').value = sp.seconds ?? 10;
+}
+$('plusLockGo').onclick = () => { go('settings'); document.querySelector('.subnav [data-sub="plus"]')?.click(); };
+$('pollStart').onclick = () => addonCall('polls', 'start', { question: $('pollQ').value, options: $('pollOpts').value.split('\n'), seconds: Number($('pollSecs').value) });
+$('pollEnd').onclick = () => addonCall('polls', 'end'); $('pollHide').onclick = () => addonCall('polls', 'hide'); $('pollTest').onclick = () => addonCall('polls', 'test');
+$('gwStart').onclick = () => addonCall('giveaway', 'start', { prize: $('gwPrize').value, keyword: $('gwKey').value, who: $('gwWho').value });
+$('gwClose').onclick = () => addonCall('giveaway', 'close'); $('gwDraw').onclick = () => addonCall('giveaway', 'draw');
+$('gwHide').onclick = () => addonCall('giveaway', 'hide'); $('gwTest').onclick = () => addonCall('giveaway', 'test');
+$('htSave').onclick = () => savePlus('hypetrain', { startAfter: Number($('htStart').value) || 3, withinMinutes: Number($('htWithin').value) || 5, seconds: Number($('htSecs').value) || 120, pointsPerLevel: Number($('htPer').value) || 20, thank: $('htThank').checked }, 'htSaved');
+$('htTest').onclick = () => addonCall('hypetrain', 'test'); $('htEnd').onclick = () => addonCall('hypetrain', 'end');
+$('crSpeed').oninput = () => $('crSpeedV').textContent = $('crSpeed').value;
+$('crSave').onclick = () => savePlus('credits', { title: $('crTitle').value, subtitle: $('crSub').value, speed: Number($('crSpeed').value) }, 'crSaved');
+$('crRoll').onclick = () => addonCall('credits', 'roll'); $('crTest').onclick = () => addonCall('credits', 'test');
+$('crReset').onclick = () => confirm('Start a fresh list? Everyone from this stream so far is cleared from the credits.') && addonCall('credits', 'reset');
+$('spSave').onclick = () => savePlus('spotlight', { seconds: Number($('spSecs').value) || 0 }, 'spSaved');
+$('spTest').onclick = () => addonCall('spotlight', 'test'); $('spHide').onclick = () => addonCall('spotlight', 'hide');
 // ── Widgets page: blocks that open when you click them (one open at a time) ──
 function openTile(t, quiet) {
   const open = !t.classList.contains('open');

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — End Credits</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  /* Plays when this source loads (put it in your "Ending" scene and tick "Refresh browser when scene becomes active"),
+     or when you click Roll credits in VaultCast.  ?loop=1 plays forever  ?scale=1.2  ?bg=1 dark background */
+  body.bg { background:radial-gradient(circle at 50% 30%, #1a1712, #0b0b0d 70%); }
+  #view { position:absolute; inset:0; overflow:hidden;
+    -webkit-mask-image:linear-gradient(transparent, #000 12%, #000 88%, transparent); mask-image:linear-gradient(transparent, #000 12%, #000 88%, transparent); }
+  #roll { position:absolute; left:0; right:0; top:100%; text-align:center; will-change:transform; }
+  .logo { width:calc(90px * var(--scale)); filter:drop-shadow(0 4px 16px rgba(247,201,72,.4)); }
+  h1 { font-size:calc(52px * var(--scale)); font-weight:900; color:var(--gold); margin:calc(14px * var(--scale)) 0 calc(4px * var(--scale)); text-shadow:0 2px 12px rgba(0,0,0,.6); }
+  .sub { font-size:calc(20px * var(--scale)); color:var(--dim); }
+  section { margin-top:calc(56px * var(--scale)); }
+  h2 { font-size:calc(22px * var(--scale)); letter-spacing:.2em; color:var(--gold); font-weight:800; margin-bottom:calc(14px * var(--scale)); }
+  .names { display:flex; flex-wrap:wrap; justify-content:center; gap:calc(10px * var(--scale)) calc(26px * var(--scale)); max-width:calc(900px * var(--scale)); margin:0 auto; }
+  .n { display:inline-flex; align-items:center; gap:8px; font-size:calc(26px * var(--scale)); font-weight:700; color:var(--bone); text-shadow:0 2px 8px rgba(0,0,0,.7); }
+  .n img { width:calc(20px * var(--scale)); height:calc(20px * var(--scale)); }
+  .end { margin-top:calc(80px * var(--scale)); font-size:calc(18px * var(--scale)); color:var(--dim); padding-bottom:calc(40px * var(--scale)); }
+  .end b { color:var(--gold); }
+</style>
+</head>
+<body>
+<div id="view"><div id="roll"></div></div>
+<script type="module">
+import { q, el, icon, connect } from '/widgets/common.js';
+if (q.get('bg') === '1') document.body.classList.add('bg');
+const loop = q.get('loop') === '1';
+const view = document.getElementById('view'), roll = document.getElementById('roll');
+let data = null, anim = null, wantPlay = true;
+
+function build() {
+  roll.textContent = '';
+  const logo = el('img', 'logo'); logo.src = '/icons/logo.png'; logo.onerror = () => logo.remove();
+  roll.append(logo, el('h1', 'display', data.title || 'Thanks for watching!'));
+  if (data.subtitle) roll.append(el('div', 'sub', data.subtitle));
+  for (const sec of data.sections) {
+    const s = el('section'); s.append(el('h2', 'display', sec.title));
+    const names = el('div', 'names');
+    for (const x of sec.names) { const n = el('span', 'n'); n.append(icon(x.platform, ''), el('span', null, x.name)); names.append(n); }
+    s.append(names); roll.append(s);
+  }
+  const end = el('div', 'end'); end.append('Powered by ', el('b', null, 'VaultCast')); roll.append(end);
+}
+function play() {
+  if (!data) { wantPlay = true; return; }
+  wantPlay = false;
+  build();
+  anim?.cancel();
+  const dist = view.clientHeight + roll.offsetHeight;
+  anim = roll.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-dist}px)` }],
+    { duration: dist / (data.speed || 60) * 1000, easing: 'linear', fill: 'forwards', iterations: loop ? Infinity : 1 });
+}
+connect((type, payload) => {
+  if (type === 'addon:credits:state') { data = payload?.credits || null; if (!data) { anim?.cancel(); roll.textContent = ''; } else if (wantPlay) play(); }
+  if (type === 'addon:credits:roll') play();
+});
+</script>
+</body>
+</html>

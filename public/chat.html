@@ -191,6 +191,7 @@ function add(m) {
   const acts = document.createElement('div'); acts.className = 'acts';
   const btn = (label, title, fn, danger) => { const b = document.createElement('button'); b.textContent = label; b.title = title; if (danger) b.className = 'danger'; b.onclick = e => { e.stopPropagation(); fn(); }; acts.append(b); };
   btn('📌', 'Pin to the Pinned widget', () => api('/api/addon/pinned/pin', { id: m.id }).then(() => toast('Pinned ✓', 'ok')));
+  btn('⭐', 'Show on stream (VaultCast+)', () => api('/api/addon/spotlight/show', { id: m.id }).then(r => r?.ok === false ? toast(r.error, 'bad') : toast('On stream ✓', 'ok')));
   if (MODABLE.includes(m.platform) && m.kind !== 'event') {
     btn('🗑', 'Delete message', () => mod('delete', m), true);
     btn('10m', 'Time out 10 minutes', () => mod('timeout', m, 600), true);

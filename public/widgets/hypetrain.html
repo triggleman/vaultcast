@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VaultCast — Hype Train</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/widgets/vault.css">
+<style>
+  /* ?scale=1.2  ?align=bottom */
+  #wrap { position:absolute; inset:0; display:flex; align-items:flex-start; padding:calc(10px * var(--scale)); }
+  body.bottom #wrap { align-items:flex-end; }
+  .card { width:100%; position:relative; overflow:hidden;
+    padding:calc(12px * var(--scale)) calc(16px * var(--scale)) calc(14px * var(--scale));
+    background:linear-gradient(120deg, rgba(48,22,6,.96), rgba(14,11,10,.95) 65%);
+    border:1px solid rgba(255,140,40,.45); border-radius:calc(14px * var(--scale));
+    box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 30px rgba(255,120,20,.18); animation:in .55s cubic-bezier(.2,.9,.25,1.2) both; }
+  .card.out { animation:out .4s ease-in both; }
+  .card.bump { animation:bump .5s ease; }
+  .head { display:flex; align-items:center; gap:calc(12px * var(--scale)); }
+  .loco { font-size:calc(34px * var(--scale)); line-height:1; animation:chug .6s ease-in-out infinite alternate; filter:drop-shadow(0 2px 6px rgba(255,120,20,.6)); }
+  .ended .loco { animation:none; }
+  .title { flex:1; }
+  .title .tag { font-size:calc(13px * var(--scale)); color:#ffb35c; letter-spacing:.16em; font-weight:700; }
+  .title .lv { font-size:calc(30px * var(--scale)); font-weight:900; line-height:1; color:var(--bone); }
+  .title .lv b { color:var(--gold); }
+  .clock { font-size:calc(22px * var(--scale)); font-weight:800; font-variant-numeric:tabular-nums; color:var(--bone); }
+  .track { position:relative; margin-top:calc(10px * var(--scale)); height:calc(16px * var(--scale)); border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .track i { position:absolute; inset:0 auto 0 0; width:0; border-radius:99px; transition:width .7s cubic-bezier(.2,.8,.2,1);
+    background:linear-gradient(90deg, #ff5a1f, #ffb020, var(--gold)); background-size:200% 100%; animation:flow 1.6s linear infinite; }
+  .track i::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(110deg, transparent 0 10px, rgba(255,255,255,.18) 10px 14px); }
+  .time { margin-top:calc(6px * var(--scale)); height:calc(4px * var(--scale)); border-radius:99px; background:rgba(255,255,255,.06); overflow:hidden; }
+  .time i { display:block; height:100%; width:100%; background:rgba(255,255,255,.45); transform-origin:left; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:calc(10px * var(--scale)); }
+  .tops { display:flex; gap:calc(8px * var(--scale)); flex-wrap:wrap; }
+  .chip { display:flex; align-items:center; gap:6px; font-size:calc(14px * var(--scale)); font-weight:700; background:rgba(0,0,0,.35); padding:3px 10px 3px 6px; border-radius:99px; }
+  .chip img { width:calc(16px * var(--scale)); height:calc(16px * var(--scale)); }
+  .last { font-size:calc(13px * var(--scale)); color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .last b { color:#ffb35c; }
+  .ended .title .tag { color:var(--gold); }
+  @keyframes in { from { opacity:0; transform:translateX(-40px); } to { opacity:1; transform:none; } }
+  @keyframes out { to { opacity:0; transform:translateX(40px); } }
+  @keyframes bump { 30% { transform:scale(1.03); box-shadow:0 0 0 2px #ffb020, 0 0 40px rgba(255,140,20,.6); } }
+  @keyframes chug { from { transform:translateY(0) rotate(-2deg); } to { transform:translateY(-2px) rotate(2deg); } }
+  @keyframes flow { to { background-position:-200% 0; } }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<script type="module">
+import { q, el, icon, connect } from '/widgets/common.js';
+if (q.get('align') === 'bottom') document.body.classList.add('bottom');
+const wrap = document.getElementById('wrap');
+let card = null, train = null, lastLevel = 0, lastPoints = 0;
+
+function build() {
+  card = el('div', 'card');
+  const head = el('div', 'head');
+  const title = el('div', 'title'); title.append(el('div', 'tag display', 'Hype train'), el('div', 'lv display'));
+  head.append(el('span', 'loco', '🚂'), title, el('span', 'clock display'));
+  const track = el('div', 'track'); track.append(el('i'));
+  const time = el('div', 'time'); time.append(el('i'));
+  const row = el('div', 'row'); row.append(el('div', 'tops'), el('div', 'last'));
+  card.append(head, track, time, row);
+  wrap.append(card);
+}
+function update(t) {
+  card.classList.toggle('ended', t.ended);
+  const lv = card.querySelector('.lv'); lv.textContent = t.ended ? 'Finished at ' : 'Level '; lv.append(el('b', null, t.level));
+  card.querySelector('.tag').textContent = t.ended ? 'Hype train · thank you!' : 'Hype train · every platform counts';
+  card.querySelector('.track i').style.width = (t.ended ? 100 : Math.max(4, t.progress * 100)) + '%';
+  const tops = card.querySelector('.tops'); tops.textContent = '';
+  t.top.forEach((x, i) => { const c = el('span', 'chip'); c.append(el('span', null, ['🥇', '🥈', '🥉'][i]), icon(x.platform, ''), el('span', null, x.name)); tops.append(c); });
+  const last = card.querySelector('.last'); last.textContent = '';
+  if (t.last && !t.ended) last.append(el('b', null, `+${t.last.points}`), ` ${t.last.name}`);
+  if (t.points > lastPoints && lastPoints) { card.classList.remove('bump'); void card.offsetWidth; card.classList.add('bump'); }
+  lastPoints = t.points; lastLevel = t.level;
+  tick();
+}
+function tick() {
+  if (!card || !train) return;
+  const left = Math.max(0, (train.endsAt - Date.now()) / 1000);
+  card.querySelector('.clock').textContent = train.ended ? '' : `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}`;
+  card.querySelector('.time i').style.transform = `scaleX(${train.ended ? 0 : Math.min(1, left / (train.seconds || 120))})`;
+}
+setInterval(tick, 250);
+
+function show(state) {
+  const t = state?.train || null;
+  if (!t && card) { const old = card; old.classList.add('out'); old.addEventListener('animationend', () => old.remove(), { once: true }); card = null; lastPoints = 0; }
+  if (t && !card) build();
+  train = t;
+  if (t) update(t);
+}
+connect((type, payload) => { if (type === 'addon:hypetrain:state') show(payload); });
+</script>
+</body>
+</html>
