@@ -17,7 +17,7 @@ const PUBLIC_KEY = process.env.VAULTCAST_PLUS_PUBKEY ||
 // Polar checkout link, filled in at launch
 export const CHECKOUT_URL = process.env.VAULTCAST_PLUS_CHECKOUT || 'https://buy.polar.sh/polar_cl_vhvRepmviFZrugFsL15WVHcqPmaAWflah6Bth41wZfD';
 // Optional separate checkout link for the yearly plan (empty = the same link offers both plans)
-export const CHECKOUT_YEARLY = process.env.VAULTCAST_PLUS_CHECKOUT_YEARLY || '';
+export const CHECKOUT_YEARLY = process.env.VAULTCAST_PLUS_CHECKOUT_YEARLY || 'https://buy.polar.sh/polar_cl_pVVx4I1Z1zAWyL5GRZkwgYTaA6WExqnXsqNAN3FcVMc';
 export const PRICES = { monthly: '$2.99', yearly: '$24.99', yearlyPerMonth: '$2.08', save: '30%' };
 const SERVER = () => process.env.VAULTCAST_PLUS_SERVER || BUILTIN_AUTH_SERVER;
 const FILE = path.join(DATA_DIR, 'plus.json');
