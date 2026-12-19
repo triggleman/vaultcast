@@ -3,6 +3,7 @@
 const NAMES = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble' };
 const ICONS = { twitch: '🟣', youtube: '🔴', kick: '🟢', tiktok: '🎵', rumble: '🟩' };
 const GOLD = 0xF7C948;
+const COLORS = { twitch: 0x9146FF, youtube: 0xFF0033, kick: 0x53FC18, tiktok: 0xFE2C55, rumble: 0x85C742 };
 export const WEBHOOK_RE = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/;
 
 export default {
@@ -11,7 +12,9 @@ export default {
   enabledByDefault: true,
 
   defaults: {
-    webhook: '',                 // the channel's webhook URL
+    webhook: '',                 // main channel: the recap, and platforms without a channel of their own
+    hooks: { twitch: '', youtube: '', kick: '', tiktok: '', rumble: '' },   // a channel per platform (optional)
+    roles: { twitch: '', youtube: '', kick: '', tiktok: '', rumble: '' },   // a role to ping in that platform's post (optional)
     name: '',                    // "{name} is live" (blank = your channel name)
     golive: true,
     goliveText: '{name} is live! Come hang out 👇',
@@ -52,24 +55,31 @@ export default {
     const fmtDur = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? `${h}h ${m % 60}m` : `${m}m`; };
 
     // ── talking to Discord ──
-    async function hook(method, path, body) {
-      if (!WEBHOOK_RE.test(s.webhook || '')) throw new Error('Add your Discord webhook link first.');
-      const res = await fetch(s.webhook + path, { method, headers: { 'Content-Type': 'application/json' },
+    const ownHook = p => WEBHOOK_RE.test(s.hooks?.[p] || '') ? s.hooks[p] : null;
+    const mainHook = () => WEBHOOK_RE.test(s.webhook || '') ? s.webhook : null;
+    const urlFor = dest => dest === 'main' ? mainHook() : ownHook(dest);
+    async function hook(method, path, body, dest = 'main') {
+      const url = urlFor(dest);
+      if (!url) throw new Error('Add your Discord webhook link first.');
+      const res = await fetch(url + path, { method, headers: { 'Content-Type': 'application/json' },
         body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(10000) });
       if (res.status === 429) { const r = await res.json().catch(() => ({})); throw new Error(`Discord says slow down (try again in ${Math.ceil(r.retry_after || 1)}s).`); }
       if (res.status === 404 || res.status === 401) throw new Error("That webhook link doesn't work anymore. It may have been deleted in Discord.");
       if (!res.ok) throw new Error(`Discord answered ${res.status}`);
       return res.status === 204 ? {} : res.json();
     }
-    const ping = () => {
+    const ping = dest => {
+      const role = dest && dest !== 'main' && /^\d{5,25}$/.test(s.roles?.[dest] || '') ? s.roles[dest] : null;
+      if (role) return { content: `<@&${role}>`, allowed_mentions: { roles: [role] } };
       if (s.ping === 'everyone') return { content: '@everyone', allowed_mentions: { parse: ['everyone'] } };
       if (s.ping === 'here') return { content: '@here', allowed_mentions: { parse: ['everyone'] } };
       if (s.ping === 'role' && /^\d{5,25}$/.test(s.roleId || '')) return { content: `<@&${s.roleId}>`, allowed_mentions: { roles: [s.roleId] } };
       return { content: '', allowed_mentions: { parse: [] } };
     };
 
+    const mainPlatforms = sess => sess.platforms.filter(p => !ownHook(p));
     function goliveEmbed(sess, ended) {
-      const plats = sess.platforms;
+      const plats = mainPlatforms(sess).length ? mainPlatforms(sess) : sess.platforms;
       const info = hub.liveInfo?.twitch || hub.liveInfo?.kick || {};
       const title = (ended ? '{name} was live' : s.goliveText || '{name} is live!').replaceAll('{name}', myName()).slice(0, 250);
       const links = plats.map(p => { const l = linkOf(p) || sess.links?.[p]; return l ? `${ICONS[p]} **[${NAMES[p]}](${l})**` : `${ICONS[p]} ${NAMES[p]}`; });
@@ -85,6 +95,23 @@ export default {
       // Twitch gives a live preview picture; fall back to the YouTube thumbnail
       const tw = plats.includes('twitch') && channelOf('twitch'), yt = plats.includes('youtube') && hub.ytLiveId;
       if (!ended && (tw || yt)) e.image = { url: tw ? `https://static-cdn.jtvnw.net/previews-ttv/live_user_${String(tw).toLowerCase()}-1280x720.jpg?t=${sess.started}` : `https://i.ytimg.com/vi/${yt}/maxresdefault_live.jpg` };
+      return e;
+    }
+
+    // A platform's own channel: "ToadFx is live on Twitch!" in that platform's color
+    function platformEmbed(sess, p, ended) {
+      const info = hub.liveInfo?.[p] || {}, link = linkOf(p) || sess.links?.[p];
+      const msg = String(s.goliveText || '').replaceAll('{name}', myName()).replace(/^.*?\bis live!?\s*/i, '').trim();
+      const e = {
+        title: `${ended ? `${myName()} was live on` : `${myName()} is live on`} ${NAMES[p]}${ended ? '' : '!'}`.slice(0, 250),
+        color: ended ? 0x555555 : COLORS[p], url: link || undefined,
+        description: [ended ? '' : msg, info.title || sess.title ? `**${String(info.title || sess.title).slice(0, 300)}**` : '', link && !ended ? `${ICONS[p]} **[Watch on ${NAMES[p]}](${link})**` : ''].filter(Boolean).join('\n\n'),
+        fields: [], footer: { text: 'VaultCast · Made by ToadFx' }, timestamp: new Date(sess.started).toISOString()
+      };
+      if (info.game) e.fields.push({ name: 'Playing', value: String(info.game).slice(0, 200), inline: true });
+      if (ended) e.fields.push({ name: 'Streamed for', value: fmtDur(sess.ended - sess.started), inline: true });
+      if (!ended && p === 'twitch' && channelOf('twitch')) e.image = { url: `https://static-cdn.jtvnw.net/previews-ttv/live_user_${String(channelOf('twitch')).toLowerCase()}-1280x720.jpg?t=${sess.started}` };
+      if (!ended && p === 'youtube' && hub.ytLiveId) e.image = { url: `https://i.ytimg.com/vi/${hub.ytLiveId}/maxresdefault_live.jpg` };
       return e;
     }
 
@@ -114,29 +141,47 @@ export default {
 
     // ── the stream session ──
     const freshStats = () => ({ messages: 0, follow: 0, sub: 0, giftsub: 0, bits: 0, money: 0, coins: 0, raids: 0, chatters: {}, supporters: {} });
+    // One post per destination: each platform with its own channel, plus one in the main channel for the rest
+    async function post(sess, dest) {
+      const body = dest === 'main' ? { embeds: [goliveEmbed(sess)] } : { embeds: [platformEmbed(sess, dest)] };
+      try {
+        const m = await hook('POST', '?wait=true', { ...ping(dest), username: 'VaultCast', ...body }, dest);
+        sess.msgs[dest] = m.id; save();
+      } catch (e) { ctx.log(`go-live post (${dest}) failed: ` + e.message); ctx.toast({ title: 'DISCORD', text: "Couldn't post the go-live message: " + e.message, duration: 8 }); }
+    }
+    async function announce(sess, plats) {
+      if (!s.golive) return;
+      let posted = 0;
+      for (const p of plats) if (ownHook(p) && !sess.msgs[p]) { await post(sess, p); posted++; }
+      if (plats.some(p => !ownHook(p)) && mainHook()) {
+        if (sess.msgs.main) await updateAnnouncement(false, 'main');
+        else { await post(sess, 'main'); posted++; }
+      }
+      if (posted) ctx.toast({ title: 'DISCORD', text: 'Go-live announcement posted.', duration: 5 });
+    }
     async function startSession(plats) {
-      const sess = data.session = { started: Date.now(), platforms: plats, peak: 0, stats: freshStats(), msgId: null, offlineSince: null, links: {} };
+      const sess = data.session = { started: Date.now(), platforms: plats, peak: 0, stats: freshStats(), msgs: {}, offlineSince: null, links: {} };
       plats.forEach(p => { sess.links[p] = linkOf(p); });
       sess.title = (hub.liveInfo?.twitch || hub.liveInfo?.kick)?.title || null;
       save();
-      if (!s.golive || !s.webhook) return;
-      try {
-        const m = await hook('POST', '?wait=true', { ...ping(), username: 'VaultCast', embeds: [goliveEmbed(sess)] });
-        sess.msgId = m.id; save();
-        ctx.toast({ title: 'DISCORD', text: 'Go-live announcement posted.', duration: 5 });
-      } catch (e) { ctx.log('go-live post failed: ' + e.message); ctx.toast({ title: 'DISCORD', text: "Couldn't post the go-live message: " + e.message, duration: 8 }); }
+      await announce(sess, plats);
     }
-    async function updateAnnouncement(ended) {
-      const sess = data.session; if (!sess?.msgId || !s.webhook) return;
+    async function updateAnnouncement(ended, only) {
+      const sess = data.session; if (!sess?.msgs) return;
       if (ended && !s.markEnded) return;
-      try { await hook('PATCH', `/messages/${sess.msgId}`, { embeds: [goliveEmbed(sess, ended)], allowed_mentions: { parse: [] } }); }
-      catch (e) { ctx.log('could not update the announcement: ' + e.message); }
+      for (const [dest, id] of Object.entries(sess.msgs)) {
+        if (only && dest !== only) continue;
+        if (!urlFor(dest)) continue;
+        const embed = dest === 'main' ? goliveEmbed(sess, ended) : platformEmbed(sess, dest, ended);
+        try { await hook('PATCH', `/messages/${id}`, { embeds: [embed], allowed_mentions: { parse: [] } }, dest); }
+        catch (e) { ctx.log(`could not update the ${dest} announcement: ` + e.message); }
+      }
     }
     async function endSession() {
       const sess = data.session; if (!sess) return;
       sess.ended = sess.offlineSince || Date.now();
       await updateAnnouncement(true);
-      if (s.recap && s.webhook && sess.ended - sess.started > 2 * 60_000) {         // skip 1-minute test streams
+      if (s.recap && mainHook() && sess.ended - sess.started > 2 * 60_000) {         // skip 1-minute test streams
         try { await hook('POST', '', { username: 'VaultCast', embeds: [recapEmbed(sess)], allowed_mentions: { parse: [] } }); }
         catch (e) { ctx.log('recap post failed: ' + e.message); }
       }
@@ -150,10 +195,11 @@ export default {
       try {
         const live = livePlatforms(), sess = data.session;
         if (!sess) { if (live.length) await startSession(live); return; }
+        sess.msgs ||= sess.msgId ? { main: sess.msgId } : {};          // sessions saved by 1.13.0
         const total = live.reduce((t, p) => t + (Number(hub.viewers?.[p]) || 0), 0);
         if (total > sess.peak) sess.peak = total;
         const added = live.filter(p => !sess.platforms.includes(p));
-        if (added.length) { sess.platforms.push(...added); added.forEach(p => { sess.links[p] = linkOf(p); }); save(); await updateAnnouncement(false); }
+        if (added.length) { sess.platforms.push(...added); added.forEach(p => { sess.links[p] = linkOf(p); }); save(); await announce(sess, added); }
         if (live.length) { if (sess.offlineSince) { sess.offlineSince = null; save(); } }
         else {
           sess.offlineSince ||= Date.now(); save();
@@ -195,18 +241,28 @@ export default {
 
     // ── dashboard buttons ──
     ctx.action('test', async () => {
-      const fake = { started: Date.now() - 5000, platforms: Object.keys(NAMES).filter(p => s.platforms?.[p] !== false && channelOf(p)).slice(0, 3), links: {} };
-      if (!fake.platforms.length) fake.platforms = ['twitch'];
-      fake.platforms.forEach(p => { fake.links[p] = linkOf(p); });
-      const e = goliveEmbed(fake); e.title = '[TEST] ' + e.title; delete e.image;
-      await hook('POST', '', { username: 'VaultCast', embeds: [e], allowed_mentions: { parse: [] } });
-      return { ok: true };
+      const all = Object.keys(NAMES).filter(p => s.platforms?.[p] !== false);
+      const fake = { started: Date.now() - 5000, platforms: all, links: {} };
+      all.forEach(p => { fake.links[p] = linkOf(p); });
+      let sent = 0;
+      for (const p of all) if (ownHook(p)) {
+        const e = platformEmbed(fake, p); e.title = '[TEST] ' + e.title; delete e.image;
+        await hook('POST', '', { username: 'VaultCast', embeds: [e], allowed_mentions: { parse: [] } }, p); sent++;
+      }
+      const rest = all.filter(p => !ownHook(p) && channelOf(p));
+      if (mainHook() && (rest.length || !sent)) {
+        const e = goliveEmbed({ ...fake, platforms: rest.length ? rest : all.slice(0, 1) }); e.title = '[TEST] ' + e.title; delete e.image;
+        await hook('POST', '', { username: 'VaultCast', embeds: [e], allowed_mentions: { parse: [] } }); sent++;
+      }
+      if (!sent) throw new Error('Add a webhook link first.');
+      return { ok: true, sent };
     });
     ctx.action('testRecap', async () => {
       const fake = { started: Date.now() - 2.5 * 3600_000, ended: Date.now(), platforms: ['twitch', 'youtube', 'tiktok'], peak: 87,
         stats: { messages: 1342, follow: 23, sub: 6, giftsub: 10, bits: 2500, money: 15, coins: 3400, raids: 1,
           chatters: { a: { name: 'PixelDrifter', n: 212 }, b: { name: 'luna.gg', n: 168 }, c: { name: 'NovaBlaze', n: 97 } },
           supporters: { a: { name: 'NovaBlaze', n: 50 }, b: { name: 'PixelDrifter', n: 30 } } } };
+      if (!mainHook()) throw new Error('The recap posts in the main channel. Add its webhook link at the top first.');
       const e = recapEmbed(fake); e.title = '[TEST] ' + e.title;
       await hook('POST', '', { username: 'VaultCast', embeds: [e], allowed_mentions: { parse: [] } });
       return { ok: true };

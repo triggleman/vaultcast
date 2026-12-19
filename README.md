@@ -192,6 +192,7 @@ Each widget is its own Browser Source, so you can place and size it anywhere in 
 
 - Paste a channel's **webhook link** (Edit Channel → Integrations → Webhooks → Copy Webhook URL). No bot needed.
 - **Go-live announcement:** one post with a link for each platform you're live on, your title, game and a preview picture, with an optional @everyone, @here or role ping. It adds platforms as they go live, and changes to "was live" when you finish.
+- **A channel per platform (optional):** give Twitch, YouTube, Kick, TikTok or Rumble its own webhook (e.g. #twitch, #youtube) and its post goes there, in that platform's color, with an optional role to ping. Platforms left blank use the main channel, which also gets the recap.
 - **Stream recap:** when every platform has been offline for 5 minutes (you can change this), VaultCast posts how long you streamed, peak viewers, chat messages, new followers and subs, bits, Super Chats, TikTok coins, raids, top chatters and top supporters.
 
 **TikTok LIVE** (Widgets → TikTok LIVE)
