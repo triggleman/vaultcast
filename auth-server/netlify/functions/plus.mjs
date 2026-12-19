@@ -31,9 +31,7 @@ async function signingKey() {
   if (!pem) {
     const { privateKey } = crypto.generateKeyPairSync('ed25519');
     pem = privateKey.export({ type: 'pkcs8', format: 'pem' });
-    // onlyIfNew: if two requests race, the first key wins and both use it
-    await store.set('signing-key', pem, { onlyIfNew: true });
-    pem = await store.get('signing-key');
+    await store.set('signing-key', pem);
   }
   return crypto.createPrivateKey(pem);
 }
@@ -114,6 +112,7 @@ export default async function handler(req) {
     if (route === '/plus/deactivate') return await deactivate({ key, activation });
     return new Response('Not found', { status: 404 });
   } catch (e) {
+    console.error('plus', route, e?.stack || e);
     return json({ error: e.status ? e.message : 'Something went wrong. Try again in a minute.' }, e.status || 500);
   }
 }
