@@ -1,19 +1,280 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VaultCast · Every chat. One broadcast.</title><meta name="description" content="Free desktop app that merges Twitch, YouTube, Kick, TikTok and Rumble chat into one OBS overlay with alerts, goals and pinned messages.">
-<link rel="icon" href="logo.png"><link rel="stylesheet" href="style.css"></head><body>
-<div class="wrap">
-<nav><img src="logo.png" alt=""><b>VAULT<span>CAST</span></b><div class="links"><a href="https://github.com/triggleman/vaultcast">GitHub</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div></nav>
-<div class="hero"><img src="logo.png" alt="VaultCast logo"><h1>Every chat.<br><span>One broadcast.</span></h1>
-<p>A free desktop app for streamers. VaultCast merges your Twitch, YouTube, Kick, TikTok and Rumble chats into one OBS overlay, with alerts, goals, widgets and chat moderation.</p>
-<div class="btns"><a class="btn gold" href="https://github.com/triggleman/vaultcast/releases/latest/download/VaultCast-Windows-Setup.exe">Download for Windows</a>
-<a class="btn" href="https://github.com/triggleman/vaultcast/releases/latest/download/VaultCast-Mac.dmg">Download for Mac</a></div></div>
-<div class="grid">
-<div class="card"><b>Five chats, one overlay</b><span>Twitch, YouTube, Kick, TikTok and Rumble in a single OBS Browser Source.</span></div>
-<div class="card"><b>One-click login</b><span>Link your accounts with the platform's own sign-in page. No developer keys.</span></div>
-<div class="card"><b>Alerts, goals, pins</b><span>Alert box with themes and sounds, a goal bar, and pinned messages across every chat.</span></div>
-<div class="card"><b>Runs on your PC</b><span>Your logins and settings stay on your computer. Free, and updates itself.</span></div>
-</div></div>
-<section class="yt"><h2>Using VaultCast with YouTube</h2>
-<p>When you log in with YouTube, VaultCast uses your account only to show which channel is connected, find your live stream, post chat messages you send from VaultCast, and delete messages or time out or ban viewers when you click those buttons. Everything stays on your computer. Read the <a href="/privacy">privacy policy</a> for details. By using VaultCast's YouTube features you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>.</p></section>
-<footer>VaultCast · Made by ToadFx · <a href="/privacy">Privacy policy</a> · <a href="/terms">Terms of service</a></footer>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VaultCast · Every chat. One stream.</title>
+<meta name="description" content="Free desktop app that merges Twitch, YouTube, Kick, TikTok and Rumble chat into one OBS overlay, with alerts, widgets and moderation.">
+<meta property="og:title" content="VaultCast · Every chat. One stream.">
+<meta property="og:description" content="Free app that puts your Twitch, YouTube, Kick, TikTok and Rumble chats in one OBS overlay, with alerts and widgets.">
+<meta property="og:image" content="https://vaultcast-auth.netlify.app/img/chat.webp">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#0A0A0C;color:#EDEAE2;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.5}
+a{color:#F7C948}a:hover{color:#FFE08A}
+img{max-width:100%;height:auto}
+.in{max-width:1200px;margin:0 auto;padding:0 24px}
+.band{background:#0F0F12;border-top:1px solid #1C1B21;border-bottom:1px solid #1C1B21}
+h1,h2,.num,.price{font-family:'Space Grotesk',sans-serif}
+h2{margin:0;font-size:42px;line-height:1.1;letter-spacing:-.01em}
+.lead{margin:0;font-size:18px;color:#B9B4A8;line-height:1.55}
+.head{display:flex;flex-direction:column;gap:12px;max-width:700px;margin-bottom:40px}
+.sec{padding-top:88px;padding-bottom:88px}
+.btn{display:inline-block;font-weight:600;font-size:16px;padding:15px 22px;border-radius:12px;text-decoration:none;color:#EDEAE2;border:1px solid #34312A}
+.btn:hover{color:#fff;border-color:#57524A}
+.btn.gold{background:#F7C948;color:#16130A;font-weight:700;border-color:#F7C948}
+.btn.gold:hover{background:#FFD866;color:#16130A}
+.pill{align-self:flex-start;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#F7C948;border:1px solid rgba(247,201,72,.35);border-radius:999px;padding:6px 14px}
+/* nav */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;padding:22px 24px;max-width:1200px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#EDEAE2;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px}
+.logo img{width:36px;height:36px;object-fit:contain}
+header nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-left:auto;font-size:15px}
+header nav a{color:#B9B4A8;text-decoration:none;padding:6px 0}
+header nav a:hover{color:#EDEAE2}
+header .btn{padding:11px 20px;font-size:15px;border-radius:10px}
+/* hero */
+.hero{display:flex;flex-wrap:wrap;align-items:center;gap:56px;padding:56px 0 56px}
+.hero>div{flex:1 1 460px;min-width:0}
+.hero .copy{display:flex;flex-direction:column;gap:24px}
+.hero h1{margin:0;font-weight:700;font-size:clamp(44px,6vw,76px);line-height:1.02;letter-spacing:-.02em}
+.hero .copy p{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.small{font-size:14px;color:#8A857A}
+.stage{position:relative;border-radius:20px;border:1px solid #26242C;background:#121216;padding:28px 28px 40px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.live{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8A857A;margin-bottom:16px}
+.live i{width:8px;height:8px;border-radius:50%;background:#3DDC84}
+.stage .chat{display:block;width:92%}
+.stage .alert{position:absolute;right:14px;bottom:-26px;width:58%;animation:float 2.6s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-8px)}}
+/* works with */
+.works{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px 34px;padding:28px 24px 72px}
+.works span{font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#8A857A}
+.works div{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;color:#D9D5CB}
+.works img{width:28px;height:28px;object-fit:contain}
+/* cards */
+.cards{display:flex;flex-wrap:wrap;gap:16px}
+.card{flex:1 1 340px;min-width:0;background:#141418;border:1px solid #222128;border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:4px 0 0;font-size:19px}
+.card p{margin:0;font-size:15.5px;line-height:1.55;color:#B9B4A8}
+.ico{width:44px;height:44px;border-radius:12px;background:rgba(247,201,72,.1);display:flex;align-items:center;justify-content:center}
+.num{font-size:40px;font-weight:700;color:#F7C948}
+/* shots */
+.shots{display:flex;flex-wrap:wrap;gap:16px}
+.shot{flex:1 1 340px;min-width:0;margin:0;background:#141418;border:1px solid #222128;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.shot .pic{height:210px;background:#1B1B21;display:flex;align-items:center;justify-content:center;padding:20px}
+.shot .pic img{max-height:170px;object-fit:contain}
+.shot figcaption{padding:18px 22px 22px;display:flex;flex-direction:column;gap:6px}
+.shot b{font-size:17px}.shot span{font-size:15px;color:#B9B4A8}
+.plusgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:44px}
+.plusgrid .shot{border-color:#2E2A1E}
+.plusgrid .pic{height:200px}.plusgrid .pic img{max-height:164px}
+/* plus */
+.soon{align-self:flex-start;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#16130A;background:#F7C948;border-radius:999px;padding:6px 14px}
+.plusrow{display:flex;flex-wrap:wrap;gap:32px}
+.plusrow>div{flex:1 1 440px;min-width:0}
+.perks{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 20px}
+.perks li{display:flex;gap:10px;font-size:15px;color:#D9D5CB}
+.perks svg{flex:none;margin-top:2px}
+.perks b{color:#EDEAE2}
+.plans{display:flex;flex-wrap:wrap;gap:16px;align-content:flex-start}
+.plan{flex:1 1 200px;min-width:0;border:1px solid #2A2830;border-radius:18px;padding:26px;background:#141418;display:flex;flex-direction:column;gap:8px;position:relative}
+.plan.best{border-color:#F7C948;background:rgba(247,201,72,.06)}
+.plan .tag{position:absolute;top:-12px;right:18px;background:#F7C948;color:#16130A;font-size:12px;font-weight:700;letter-spacing:.06em;border-radius:999px;padding:4px 10px}
+.price{font-size:44px;font-weight:700}.price small{font-family:Inter,sans-serif;font-size:16px;color:#8A857A;font-weight:500}
+/* faq */
+.faq{max-width:860px;margin:0 auto;padding:88px 24px;display:flex;flex-direction:column;gap:14px}
+.faq h2{margin-bottom:16px}
+.faq details{border:1px solid #222128;border-radius:14px;padding:18px 22px;background:#141418}
+.faq summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:#F7C948;font-size:22px;line-height:1}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{margin:10px 0 0;font-size:15.5px;line-height:1.55;color:#B9B4A8}
+/* cta + youtube + footer */
+.cta{display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:96px 24px}
+.cta img{width:84px;height:84px;object-fit:contain}
+.cta h2{font-size:clamp(36px,5vw,56px);letter-spacing:-.02em;line-height:1.05}
+.yt{max-width:860px;margin:0 auto;padding:0 24px 64px}
+.yt h2{font-size:22px;margin-bottom:8px;font-family:Inter,sans-serif}
+.yt p{margin:0;font-size:15px;color:#B9B4A8;line-height:1.6}
+footer{border-top:1px solid #1C1B21}
+footer .in{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;padding:28px 24px;font-size:14px;color:#8A857A}
+footer nav{display:flex;flex-wrap:wrap;gap:22px;margin-left:auto}
+footer a{color:#8A857A}
+@media (max-width:600px){h2{font-size:34px}.sec{padding-top:64px;padding-bottom:64px}header nav{width:100%;margin-left:0;order:3}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="#top"><img src="logo.png" alt="">VaultCast</a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#overlays">Overlays</a>
+    <a href="#plus">VaultCast+</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://github.com/triggleman/vaultcast">GitHub</a>
+  </nav>
+  <a class="btn gold" href="#download">Download free</a>
+</header>
+
+<main id="top">
+<div class="in">
+  <section class="hero">
+    <div class="copy">
+      <div class="pill">Free · Windows, Mac &amp; Linux</div>
+      <h1>Every chat.<br>One stream.</h1>
+      <p class="lead">VaultCast brings your Twitch, YouTube, Kick, TikTok and Rumble chats together in one overlay, with alerts, widgets and moderation, all in one free app.</p>
+      <div class="btns">
+        <a class="btn gold" href="https://github.com/triggleman/vaultcast/releases/latest/download/VaultCast-Windows-Setup.exe">Download for Windows</a>
+        <a class="btn" href="https://github.com/triggleman/vaultcast/releases/latest/download/VaultCast-Mac.dmg">Mac</a>
+        <a class="btn" href="https://github.com/triggleman/vaultcast/releases/latest/download/VaultCast-Linux.AppImage">Linux</a>
+      </div>
+      <p class="small">No account needed. Log in to your platforms with one click.</p>
+    </div>
+    <div>
+      <div class="stage">
+        <div class="live"><i></i>On stream right now</div>
+        <img class="chat" src="img/chat.webp" alt="VaultCast chat overlay showing messages from Twitch, TikTok, YouTube and Kick, with gifters glowing" width="1024" height="882">
+        <img class="alert" src="img/alerts.webp" alt="A new follower alert" width="1400" height="470">
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="works" aria-label="Works with">
+  <span>Works with</span>
+  <div><img src="img/twitch.png" alt="">Twitch</div>
+  <div><img src="img/youtube.png" alt="">YouTube</div>
+  <div><img src="img/kick.png" alt="">Kick</div>
+  <div><img src="img/tiktok.png" alt="">TikTok</div>
+  <div><img src="img/rumble.png" alt="">Rumble</div>
+</section>
+
+<section id="features" class="band">
+  <div class="in sec">
+    <div class="head">
+      <h2>Everything your stream needs</h2>
+      <p class="lead">The tools other apps charge for, or only do for one platform, in one place. Free.</p>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><h3>One chat for every platform</h3><p>Every message in one live feed, tagged by platform. Put it on stream or pop it out onto a second monitor.</p></div>
+      <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><h3>Alerts your way</h3><p>Follows, subs, gifts, raids and tips with sound. Pick a built-in look or upload your own image, video or design.</p></div>
+      <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg></div><h3>Widgets</h3><p>Goal bars, event lists, viewer counts for each platform, and a Now playing music widget with album art.</p></div>
+      <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><h3>TikTok LIVE extras</h3><p>Top gifters and likes, like and gift goals, floating hearts, and lightning around your gifters in chat.</p></div>
+      <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Moderation and commands</h3><p>Delete, time out and ban from one place. Commands and timed messages, or import yours from Nightbot.</p></div>
+      <div class="card"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5zM19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></div><h3>Text to speech</h3><p>Chat read out loud with your computer’s voices. Choose who gets read: everyone, subs, followers or gifters.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="overlays" class="in sec">
+  <div class="head">
+    <h2>What your viewers see</h2>
+    <p class="lead">Real overlays from the app. Each one is a link you paste into OBS, and every look can be changed in the dashboard.</p>
+  </div>
+  <div class="shots">
+    <figure class="shot"><div class="pic"><img src="img/alerts.webp" alt="A new follower alert card" ></div><figcaption><b>Alerts</b><span>Follows, subs, gifts and raids from every platform, with sound.</span></figcaption></figure>
+    <figure class="shot"><div class="pic"><img src="img/events.webp" alt="A list of recent subs, gifts, Super Chats and raids" ></div><figcaption><b>Event list</b><span>Recent supporters from every platform, in one list on screen.</span></figcaption></figure>
+    <figure class="shot"><div class="pic"><img src="img/goal.webp" alt="A sub goal bar at 5 of 10 subs" ></div><figcaption><b>Goal bar</b><span>Subs, followers, likes or gifts, counted across platforms.</span></figcaption></figure>
+    <figure class="shot"><div class="pic"><img src="img/nowplaying.webp" alt="A now playing card with song name and progress" ></div><figcaption><b>Now playing</b><span>Shows the song you are playing, with album art.</span></figcaption></figure>
+    <figure class="shot"><div class="pic"><img src="img/viewers.webp" alt="Viewer counts for five platforms side by side" ></div><figcaption><b>Viewer counts</b><span>Live viewers on each platform, or one total.</span></figcaption></figure>
+  </div>
+</section>
+
+<section id="how" class="band">
+  <div class="in sec">
+    <div class="head"><h2>Live in three steps</h2></div>
+    <div class="cards">
+      <div class="card"><div class="num">01</div><h3>Download and open</h3><p>Grab the free installer for Windows, Mac or Linux. A setup guide walks you through the rest.</p></div>
+      <div class="card"><div class="num">02</div><h3>Log in with one click</h3><p>Pick Twitch, Kick or both, then add YouTube, TikTok and Rumble whenever you like.</p></div>
+      <div class="card"><div class="num">03</div><h3>Add it to OBS</h3><p>Copy a link, paste it into a Browser source and go live. Your chat, alerts and widgets are on stream.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="plus" class="in sec">
+  <div class="head">
+    <div class="soon">Coming soon</div>
+    <h2 style="font-size:48px">VaultCast<span style="color:#F7C948">+</span></h2>
+    <p class="lead">The free app stays free. VaultCast+ is an optional upgrade with tools that get your chat involved, from every platform at once.</p>
+  </div>
+  <div class="plusgrid">
+    <figure class="shot"><div class="pic"><img src="img/poll.webp" alt="A poll with three games and vote bars" ></div><figcaption><b>Polls</b><span>Chat votes by typing a number, on every platform at once.</span></figcaption></figure>
+    <figure class="shot"><div class="pic"><img src="img/giveaway.webp" alt="A giveaway wheel with entrant names" ></div><figcaption><b>Giveaways</b><span>Spin a wheel, a slot reel, a name shuffle or a reveal.</span></figcaption></figure>
+    <figure class="shot"><div class="pic"><img src="img/hypetrain.webp" alt="A level 2 hype train with top supporters" ></div><figcaption><b>Hype train</b><span>Subs, gifts and tips from any platform keep it going.</span></figcaption></figure>
+    <figure class="shot"><div class="pic"><img src="img/battery.webp" alt="A like battery filled to 76 percent" ></div><figcaption><b>TikTok like battery</b><span>Fills up as likes come in, with gift battles and a gift wheel.</span></figcaption></figure>
+  </div>
+  <div class="plusrow">
+    <div>
+      <h3 style="margin:0;font-size:20px">Everything in VaultCast+</h3>
+      <ul class="perks">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>X live chat</b> alongside your other platforms</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Polls</b> with four looks</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Giveaways</b> add any number of names, subs only or everyone</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Hype train</b> that counts every platform</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>End credits</b> thanking your subs and gifters</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Show on stream</b> put any chat message up big</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Webcam borders</b> for 16:9 and 4:3 cameras</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>11 theme packs</b> that restyle every overlay at once</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>TikTok overlays</b> battery, battles, gift wheel and gift actions</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F7C948" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span><b>Vertical layout</b> for TikTok and Shorts streams</span></li>
+      </ul>
+    </div>
+    <div class="plans">
+      <div class="plan"><span style="font-size:14px;font-weight:600;color:#B9B4A8">Monthly</span><div class="price">$2.99<small> / month</small></div><span class="small">Cancel any time.</span></div>
+      <div class="plan best"><span class="tag">SAVE 30%</span><span style="font-size:14px;font-weight:600;color:#F7C948">Yearly</span><div class="price">$24.99<small> / year</small></div><span style="font-size:14px;color:#B9B4A8">That’s about $2.08 a month.</span></div>
+      <p class="small" style="flex:1 1 100%;margin:0">Launching soon inside the app. Download VaultCast now and you’ll see it the day it goes live, with nothing to reinstall.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="band" style="border-bottom:0">
+  <div class="faq">
+    <h2>Questions</h2>
+    <details><summary>Is VaultCast really free?</summary><p>Yes. Chat, alerts, widgets, moderation and text to speech are free, with no account and no watermark. That won’t change.</p></details>
+    <details><summary>What is VaultCast+?</summary><p>An optional upgrade, coming soon, with extra tools like polls, giveaways, a hype train, X chat, webcam borders and theme packs. $2.99 a month or $24.99 a year.</p></details>
+    <details><summary>Which platforms does it support?</summary><p>Twitch, YouTube, Kick, TikTok LIVE and Rumble, all at the same time. X live chat is coming with VaultCast+.</p></details>
+    <details><summary>Do I need to log in to YouTube?</summary><p>No. Type your channel name and VaultCast reads your chat. Log in only to send messages and moderate.</p></details>
+    <details><summary>Is my account safe?</summary><p>Your logins and settings stay on your computer. VaultCast never sees your passwords.</p></details>
+    <details><summary>Does it work with OBS and Streamlabs?</summary><p>Yes. Anything that takes a Browser source works, including OBS, Streamlabs Desktop and Meld.</p></details>
+  </div>
+</section>
+
+<section id="download" class="cta">
+  <img src="logo.png" alt="VaultCast crown logo">
+  <h2>Stream everywhere.<br>Miss nothing.</h2>
+  <p class="lead">Free to download. Updates itself. Set up in two minutes.</p>
+  <div class="btns" style="justify-content:center">
+    <a class="btn gold" href="https://github.com/triggleman/vaultcast/releases/latest/download/VaultCast-Windows-Setup.exe">Download for Windows</a>
+    <a class="btn" href="https://github.com/triggleman/vaultcast/releases/latest">Mac &amp; Linux</a>
+  </div>
+</section>
+
+<section class="yt">
+  <h2>Using VaultCast with YouTube</h2>
+  <p>When you log in with YouTube, VaultCast uses your account only to show which channel is connected, find your live stream, post chat messages you send from VaultCast, and delete messages or time out or ban viewers when you click those buttons. Everything stays on your computer. Read the <a href="/privacy">privacy policy</a> for details. By using VaultCast's YouTube features you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>.</p>
+</section>
+</main>
+
+<footer>
+  <div class="in">
+    <span>© 2026 VaultCast · Made by <b style="color:#F7C948">ToadFx</b></span>
+    <nav>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="https://github.com/triggleman/vaultcast">GitHub</a>
+      <a href="mailto:toadfxgaming@gmail.com">Contact</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
