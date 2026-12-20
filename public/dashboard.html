@@ -968,7 +968,7 @@ label { font-size:12px; letter-spacing:0; }
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">⚔️</span><span class="wt-txt"><b>Battle bar <span class="wt-size">800 × 160</span></b><small>Team 1 vs Team 2. Chat typing 1 or 2 (any platform) and TikTok gifts push the bar.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
             <div class="url"><input type="text" id="u-battle" readonly><button class="ghost" data-copy="u-battle">Copy</button></div>
-            <div class="wpv" style="aspect-ratio:800/170;max-width:520px"><iframe data-pv="/widgets/battle.html?demo=1&amp;scale=.75" title="Preview"></iframe></div>
+            <div class="wpv" style="aspect-ratio:800/170;max-width:520px"><iframe data-pv="/widgets/battle.html?demo=1&amp;scale=.75" id="battlePv" title="Preview"></iframe></div>
             <div class="grid2"><div><label>Team 1</label><input type="text" id="ttpT1" maxlength="30"></div><div><label>Team 2</label><input type="text" id="ttpT2" maxlength="30"></div></div>
             <div class="row"><label style="margin:0">Lasts</label><input type="number" id="ttpSecs" min="15" max="3600" style="width:100px"><span class="note" style="margin:0">seconds</span></div>
             <div class="row"><button id="ttpBattle">Start battle</button><button class="ghost" id="ttpEndBattle">End now</button><button class="ghost" id="ttpBattleTest">Test</button></div>
@@ -2717,18 +2717,28 @@ $('packAcc').addEventListener('change', async () => { const r = await addonCall(
 $('packTest').onclick = () => { for (let i = 0; i < 3; i++) setTimeout(() => api('/api/test', {}), i * 400); };
 // Looks and draw styles (VaultCast+): pick one, the preview and OBS follow
 const LOOK_NAMES = { vault: 'Vault', clean: 'Clean Dark', light: 'Clean Light', minimal: 'Minimal' };
+// The giveaway preview shows the prize, word and who-can-enter typed in the block
+let gwCur = { d: 'wheel', l: 'vault' };
+const gwSrc = (d, l) => `/widgets/giveaway.html?demo=1&scale=.72&draw=${d}&style=${l}&prize=${encodeURIComponent($('gwPrize').value.trim())}&key=${encodeURIComponent($('gwKey').value.trim())}&who=${$('gwWho').value}`;
+let gwPvT = null;
+const gwPvNow = () => { clearTimeout(gwPvT); gwPvT = setTimeout(() => setPv('gwPv', gwSrc(gwCur.d, gwCur.l)), 400); };
+['gwPrize', 'gwKey'].forEach(id => $(id).addEventListener('input', gwPvNow)); $('gwWho').addEventListener('change', gwPvNow);
 const setPv = (id, src) => { const f = $(id); if (!f || f.dataset.pv === src) return; f.dataset.pv = src; if (f.getAttribute('src')) f.src = src; };
 function fillLooks() {
   const ht = plusAddon('hypetrain').style || 'vault', tt = plusAddon('ttplus').batteryStyle || 'vault', gw = plusAddon('giveaway'), gl = gw.style || 'vault', gd = gw.draw || 'wheel';
   chips('htLooks', LOOK_NAMES, ht, async k => { setPv('htPv', `/widgets/hypetrain.html?demo=1&scale=.8&style=${k}`); const r = await addonCall('hypetrain', 'style', { style: k }); if (r?.ok) load(); });
   setPv('htPv', `/widgets/hypetrain.html?demo=1&scale=.8&style=${ht}`);
-  chips('battLooks', LOOK_NAMES, tt, async k => { setPv('battPv', `/widgets/battery.html?demo=1&style=${k}`); const r = await addonCall('ttplus', 'save', { batteryStyle: k }); if (r?.ok) load(); });
-  setPv('battPv', `/widgets/battery.html?demo=1&style=${tt}`);
-  const gwSrc = (d, l) => `/widgets/giveaway.html?demo=1&scale=.72&draw=${d}&style=${l}`;
-  chips('gwDraws', { wheel: '🎡 Wheel', slots: '🎰 Slot reel', shuffle: '🔀 Name shuffle', reveal: '✨ Reveal' }, gd, async k => { setPv('gwPv', gwSrc(k, gl)); const r = await addonCall('giveaway', 'settings', { draw: k }); if (r?.ok) load(); });
-  chips('gwLooks', LOOK_NAMES, gl, async k => { setPv('gwPv', gwSrc(gd, k)); const r = await addonCall('giveaway', 'settings', { style: k }); if (r?.ok) load(); });
+  const tp = plusAddon('ttplus'), bt = tp.battle || {}, battTarget = Number(tp.batteryLikes) || 1000;
+  chips('battLooks', LOOK_NAMES, tt, async k => { setPv('battPv', `/widgets/battery.html?demo=1&style=${k}&target=${battTarget}`); const r = await addonCall('ttplus', 'save', { batteryStyle: k }); if (r?.ok) load(); });
+  setPv('battPv', `/widgets/battery.html?demo=1&style=${tt}&target=${battTarget}`);
+  setPv('battlePv', `/widgets/battle.html?demo=1&scale=.75&t1=${encodeURIComponent(bt.team1 || 'Team 1')}&t2=${encodeURIComponent(bt.team2 || 'Team 2')}`);
+  gwCur = { d: gd, l: gl };
+  chips('gwDraws', { wheel: '🎡 Wheel', slots: '🎰 Slot reel', shuffle: '🔀 Name shuffle', reveal: '✨ Reveal' }, gd, async k => { gwCur.d = k; setPv('gwPv', gwSrc(k, gl)); const r = await addonCall('giveaway', 'settings', { draw: k }); if (r?.ok) load(); });
+  chips('gwLooks', LOOK_NAMES, gl, async k => { gwCur.l = k; setPv('gwPv', gwSrc(gd, k)); const r = await addonCall('giveaway', 'settings', { style: k }); if (r?.ok) load(); });
   setPv('gwPv', gwSrc(gd, gl));
   if (document.activeElement !== $('gwWho')) $('gwWho').value = gw.who || 'everyone';
+  if (gw.keyword && document.activeElement !== $('gwKey') && $('gwKey').value === '!join') $('gwKey').value = gw.keyword;
+  setPv('gwPv', gwSrc(gd, gl));
 }
 $('gwWho').addEventListener('change', () => addonCall('giveaway', 'settings', { who: $('gwWho').value }));
 $('gwAdd').onclick = async () => {

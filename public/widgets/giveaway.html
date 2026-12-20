@@ -147,7 +147,7 @@ if (q.get('demo') === '1') {          // preview: people join, a winner is drawn
   const step = () => {
     t++; if (t > 22) { t = 1; cycle++; }
     const entries = people.slice(0, Math.min(10, t + 2)).map(([name, platform]) => ({ name, platform }));
-    const base = { prize: 'Steam gift card', keyword: '!join', who: 'everyone', count: entries.length, recent: entries.slice(-5).reverse() };
+    const base = { prize: q.get('prize') || 'Steam gift card', keyword: q.get('key') || '!join', who: q.get('who') === 'subs' ? 'subs' : 'everyone', count: entries.length, recent: entries.slice(-5).reverse() };
     if (t <= 8) render({ ...base, open: true });
     else if (t <= 15) render({ ...base, open: false, rolling: { style: draw, names: entries.map(e => e.name), index: 3, id: 'demo' + cycle } });
     else render({ ...base, open: false, winner: entries[3] });

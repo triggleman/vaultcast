@@ -64,6 +64,11 @@ if (q.get('demo') === '1') {          // preview: sample credits on a loop
   const once = () => { build(); anim?.cancel(); const dist = view.clientHeight + roll.offsetHeight;
     anim = roll.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${-dist}px)` }], { duration: dist / data.speed * 1000, easing: 'linear', iterations: Infinity }); };
   setTimeout(once, 300);
+  // Use your own title and subtitle from the dashboard
+  connect((type, payload) => {
+    const c = type === 'addon:credits:state' && payload?.credits; if (!c) return;
+    if (c.title !== data.title || (c.subtitle || '') !== (data.subtitle || '')) { data.title = c.title; data.subtitle = c.subtitle; once(); }
+  });
 } else connect((type, payload) => {
   if (type === 'addon:credits:state') { data = payload?.credits || null; if (!data) { anim?.cancel(); roll.textContent = ''; } else if (wantPlay) play(); }
   if (type === 'addon:credits:roll') play();

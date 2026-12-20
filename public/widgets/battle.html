@@ -52,7 +52,7 @@ function tick() {
 setInterval(tick, 500);
 if (q.get('demo') === '1') {          // preview: a battle that runs, ends and starts again
   let b = null;
-  const reset = () => { b = { team1: 'Warzone', team2: 'Fortnite', score1: 0, score2: 0, endsAt: Date.now() + 20000, open: true, winner: null }; };
+  const reset = () => { b = { team1: q.get('t1') || 'Team 1', team2: q.get('t2') || 'Team 2', score1: 0, score2: 0, endsAt: Date.now() + 20000, open: true, winner: null }; };
   reset();
   setInterval(() => {
     if (b.open) { b.score1 += Math.round(Math.random() * 40); b.score2 += Math.round(Math.random() * 40);

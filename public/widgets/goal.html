@@ -237,12 +237,20 @@ if (q.get('demo') === '1') {
   // Preview loop for the dashboard's style picker
   const D = { 'tiktok-likes': ['LIKE GOAL', 'likes', 10000, 1000], 'tiktok-gifts': ['GIFT GOAL', 'coins', 1000, 100] }[source] || ['SUB GOAL', 'subs', 10, 1];
   // The dashboard passes your own goal and title, so the preview shows your numbers
-  const target = Math.max(1, Number(q.get('target')) || D[2]), stepN = target / 10;
+  const D_SRC = source === 'tiktok-likes' || source === 'tiktok-gifts';
+  const target = Math.max(1, Number(q.get('target')) || D[2]); let stepN = target / 10;
   let n = 3;
   const base = { title: q.get('title') || D[0], unit: D[1], target, money: false, style: q.get('style'), color: q.get('color') };
   const cur = () => Math.round(n * stepN);
   show({ ...base, current: cur() });
   setInterval(() => { n = n >= 10 ? 3 : n + 1; show({ ...base, current: cur() }); }, 1400);
+  // The main goal's preview follows your goal's title, type and size from the dashboard
+  if (!D_SRC) connect((type, p) => {
+    if (type !== 'addon:goal:state' || !p) return;
+    Object.assign(base, { title: p.title || base.title, unit: p.unit || base.unit, money: !!p.money });
+    const t = Number(p.target) || base.target; if (t !== base.target) { base.target = t; stepN = t / 10; }
+    show({ ...base, current: cur() });
+  });
 } else if (source === 'tiktok-likes' || source === 'tiktok-gifts') {
   connect((type, payload) => { if (type === 'addon:tiktok:state') show(payload[source === 'tiktok-likes' ? 'likeGoal' : 'giftGoal']); });
 } else {
