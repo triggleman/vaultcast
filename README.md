@@ -4,6 +4,8 @@
 
 **Every chat. One broadcast.**
 
+🌐 **Website:** [vaultcast-auth.netlify.app](https://vaultcast-auth.netlify.app) · Free multistream chat overlay for OBS
+
 One chat overlay for **Twitch, YouTube, Kick, TikTok and Rumble**, styled in the Vault Broadcast look, with a plug-in folder for add-ons.
 
 *Made by ToadFx*
