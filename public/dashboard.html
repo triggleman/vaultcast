@@ -2907,8 +2907,8 @@ function ttPreviews() {
   const set = (id, src) => { if (!$(id).src.endsWith(src)) $(id).src = src; };
   set('ttPrevG', bp('gifters')); set('ttPrevL', bp('likers'));
   set('ttPrevH', `/widgets/hearts.html?demo=1&side=center${tt.heartColor ? '&color=' + encodeURIComponent(tt.heartColor) : ''}`);
-  const gp = (src, style, color) => `/widgets/goal.html?demo=1&source=${src}&style=${style || 'vault'}${color ? '&color=' + encodeURIComponent(color) : ''}`;
-  set('ttPrevLG', gp('tiktok-likes', tt.likeStyle, tt.likeColor)); set('ttPrevGG', gp('tiktok-gifts', tt.giftStyle, tt.giftColor));
+  const gp = (src, style, color, target, title) => `/widgets/goal.html?demo=1&source=${src}&style=${style || 'vault'}${color ? '&color=' + encodeURIComponent(color) : ''}&target=${Number(target) || ''}&title=${encodeURIComponent(title || '')}`;
+  set('ttPrevLG', gp('tiktok-likes', tt.likeStyle, tt.likeColor, tt.likeTarget || 10000, tt.likeTitle)); set('ttPrevGG', gp('tiktok-gifts', tt.giftStyle, tt.giftColor, tt.giftTarget || 1000, tt.giftTitle));
 }
 function fillTikTok() {
   const a = addonByName('tiktok'); if (!a) { $('ttCard').hidden = true; return; }
