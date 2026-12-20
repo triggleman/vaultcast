@@ -76,6 +76,7 @@
   <span class="grow"></span>
   <input id="search" placeholder="Filter…" autocomplete="off">
   <button id="fsDown" title="Smaller text">A−</button><button id="fsUp" title="Bigger text">A+</button>
+  <button id="clearChat" title="Clear this chat and your on-stream chat overlay (nothing is deleted on Twitch, YouTube and the rest)">🧹 Clear</button>
   <button id="popout" title="Open in its own window (for a second monitor)">⧉ Pop out</button>
 </div>
 <div id="list"><div class="empty" id="empty">Chat from every platform shows up here.<br>Hover a message to pin, delete, time out or ban.</div></div>
@@ -115,6 +116,11 @@ function toast(text, kind) {
 function setFs(n) { fs = Math.max(11, Math.min(26, n)); document.documentElement.style.setProperty('--fs', fs + 'px'); localStorage.setItem('vc-chat-fs', fs); }
 setFs(fs);
 $('fsUp').onclick = () => setFs(fs + 1); $('fsDown').onclick = () => setFs(fs - 1);
+// Clear: wipes test messages from this window, the dashboard and the overlay in OBS
+$('clearChat').onclick = async () => {
+  if (!confirm('Clear the chat here and on your stream overlay?\n\nThis only clears VaultCast. Nothing is deleted on Twitch, YouTube or the other platforms.')) return;
+  await fetch('/api/clear', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
+};
 $('popout').onclick = () => window.open('/chat.html', 'vaultcast-chat', 'popup,width=460,height=820');
 
 function renderPf() {
@@ -269,6 +275,7 @@ function connect() {
     const { type, payload } = JSON.parse(e.data);
     if (type === 'history') { list.querySelectorAll('.m').forEach(x => x.remove()); replaying = true; payload.forEach(add); replaying = false; }
     if (type === 'message') add(payload);
+    if (type === 'clear') list.querySelectorAll('.m').forEach(x => x.remove());
     if (type === 'remove') payload.ids.forEach(id => list.querySelector(`.m[data-id="${CSS.escape(id)}"]`)?.classList.add('deleted'));
     if (type === 'viewers') { viewers = payload || {}; renderPf(); }
     if (type === 'status') { status = payload || {}; renderPf(); }

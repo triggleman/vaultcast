@@ -52,8 +52,10 @@ if (q.get('demo') === '1') {          // preview: sample goal, gifts and chat
   let likes = 6200; const chat = [['tiktok', 'luna.tv', 'that clutch was insane 🔥'], ['twitch', 'Kai_Plays', 'first time here 👋'], ['tiktok', 'nova', 'how long are you on?'], ['youtube', 'MrBlaze', 'GG!'], ['kick', 'ZeroCool', 'lets gooo']];
   let i = 0;
   $('kn').textContent = 'luna.tv · 🪙 12,800'; $('tk').textContent = '🎁 luna.tv sent Rose x25   ·   🦁 MrBlaze sent Lion   ·   🍩 nova sent Donut x3';
+  let T = 10000;   // your like goal, once the dashboard sends it
+  connect((type, p) => { const g = type === 'addon:tiktok:state' && p.likeGoal; if (g) { $('gt').textContent = '❤️ ' + (g.title || 'Like goal'); if (Number(g.target) > 0 && Number(g.target) !== T) { T = Number(g.target); likes = Math.round(T * .62); } } });
   setInterval(() => {
-    likes = likes >= 10000 ? 6200 : likes + 180; $('gn').textContent = `${likes.toLocaleString()} / 10,000`; $('gb').style.width = likes / 100 + '%';
+    likes = likes >= T ? Math.round(T * .62) : likes + Math.max(1, Math.round(T * .018)); $('gn').textContent = `${likes.toLocaleString()} / ${T.toLocaleString()}`; $('gb').style.width = Math.min(100, likes / T * 100) + '%';
     const [pl, n, t] = chat[i++ % chat.length]; const m = el('div', 'm'); m.append(icon(pl, 'p'), el('b', null, n), t);
     $('chat').append(m); while ($('chat').children.length > 6) $('chat').firstElementChild.remove(); hearts(3);
   }, 1400);
@@ -69,6 +71,7 @@ if (q.get('demo') === '1') {          // preview: sample goal, gifts and chat
     gifts.unshift(`🎁 ${p.name} sent ${p.gift}${p.count > 1 ? ' x' + p.count : ''}`); gifts = gifts.slice(0, 6);
     $('tk').textContent = gifts.join('   ·   ');
   }
+  if (type === 'clear') $('chat').textContent = '';
   if (type === 'message' && p.kind !== 'event' && p.text && (!only.length || only.includes(p.platform))) {
     const m = el('div', 'm'); m.append(icon(p.platform, 'p'), el('b', null, p.user?.name || ''), p.text);
     $('chat').append(m); while ($('chat').children.length > 8) $('chat').firstElementChild.remove();

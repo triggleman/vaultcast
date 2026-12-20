@@ -1012,7 +1012,7 @@ label { font-size:12px; letter-spacing:0; }
         <div class="wtile" data-w="ttextras">
           <button class="wt-head" type="button" aria-expanded="false"><span class="wt-ico">⚡</span><span class="wt-txt"><b>TikTok chat extras</b><small>“X joined” lines, gifter effects in chat, and resetting the counts.</small></span><span class="wt-chev">▾</span></button>
           <div class="wt-body" hidden>
-          <div class="wpv" style="aspect-ratio:16/9;max-width:440px"><iframe data-pv="/overlay.html?demo=1&amp;scale=.6&amp;fade=0&amp;max=5" title="Preview"></iframe></div>
+          <div class="wpv" style="aspect-ratio:16/9;max-width:440px"><iframe data-pv="/overlay.html?demo=1&amp;scale=.6&amp;fade=0&amp;max=5" id="ttPrevX" title="Preview"></iframe></div>
           <div class="row" style="flex-wrap:wrap;gap:16px;margin-top:-4px">
           <label class="toggle"><input type="checkbox" id="ttJoins"> Show "X joined" in chat</label>
           <label class="toggle"><input type="checkbox" id="ttJoinsOverlay"> Also on the OBS chat overlay</label>
@@ -2220,6 +2220,7 @@ function live() {
     if (type === 'addon:credits:state') plusNow.cr(payload);
     if (type === 'message') addRecent(payload);
     if (type === 'history') { $('recent').textContent = ''; payload.forEach(addRecent); }
+    if (type === 'clear') $('recent').textContent = '';
     if (type === 'remove') payload.ids.forEach(id => document.querySelector(`.rc[data-id="${CSS.escape(id)}"]`)?.remove());
     if (type === 'status' && state) { state.status = payload; updateStatus(payload); }
     if (type === 'message' && state) { state.stats.total++; state.stats.byPlatform[payload.platform] = (state.stats.byPlatform[payload.platform] || 0) + 1; renderStats(state.stats); }
@@ -2916,6 +2917,8 @@ function ttPreviews() {
   const bp = b => `/widgets/tiktok-top.html?demo=1&board=${b}&style=${tt.boardStyle || 'list'}&count=${Math.min(5, Number(tt.topCount) || 5)}&title=${tt.boardTitle === false ? 0 : 1}&scale=.7${tt.boardColor ? '&color=' + encodeURIComponent(tt.boardColor) : ''}`;
   const set = (id, src) => { if (!$(id).src.endsWith(src)) $(id).src = src; };
   set('ttPrevG', bp('gifters')); set('ttPrevL', bp('likers'));
+  const xp = `/overlay.html?demo=1&scale=.6&fade=0&max=5&fx=${tt.gifterFx || 'lightning'}&glow=${tt.gifterGlow === false ? 0 : 1}`;
+  if ($('ttPrevX').dataset.pv !== xp) { $('ttPrevX').dataset.pv = xp; if ($('ttPrevX').getAttribute('src')) $('ttPrevX').src = xp; }
   set('ttPrevH', `/widgets/hearts.html?demo=1&side=center${tt.heartColor ? '&color=' + encodeURIComponent(tt.heartColor) : ''}`);
   const gp = (src, style, color, target, title) => `/widgets/goal.html?demo=1&source=${src}&style=${style || 'vault'}${color ? '&color=' + encodeURIComponent(color) : ''}&target=${Number(target) || ''}&title=${encodeURIComponent(title || '')}`;
   set('ttPrevLG', gp('tiktok-likes', tt.likeStyle, tt.likeColor, tt.likeTarget || 10000, tt.likeTitle)); set('ttPrevGG', gp('tiktok-gifts', tt.giftStyle, tt.giftColor, tt.giftTarget || 1000, tt.giftTitle));

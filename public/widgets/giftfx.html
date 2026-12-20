@@ -100,9 +100,11 @@ function play({ effects = [], gift, name }) {
   b.append(n, ` sent ${gift || 'a gift'}!`); b.classList.add('on'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('on'), 3500);
 }
 if (DEMO) {                            // preview: each effect in turn (no sound)
-  const s = [['Rose', ['hearts']], ['Lion', ['lightning', 'flash']], ['Universe', ['confetti']], ['Donut', ['rumble']]]; let i = 0;
+  let s = [['Rose', ['hearts']], ['Lion', ['lightning', 'flash']], ['Universe', ['confetti']], ['Donut', ['rumble']]]; let i = 0;
+  // Show your own gifts and effects from the dashboard
+  connect((type, p) => { if (type === 'addon:ttplus:state' && p.actions?.length) s = p.actions.map(a => [a.gift, a.effects]); });
   const next = () => { const [gift, effects] = s[i++ % s.length]; play({ gift, effects, name: 'luna.tv' }); };
-  next(); setInterval(next, 3200);
+  setTimeout(() => { next(); setInterval(next, 3200); }, 700);   // a moment for your settings to arrive
 } else connect((type, p) => { if (type === 'addon:ttplus:fx') play(p); });
 </script>
 </body>

@@ -36,7 +36,8 @@ export default {
       locked: !has(),
       battery: { charge, target: Math.max(10, Number(s.batteryLikes) || 1000), style: s.batteryStyle || 'vault' },
       battle: battle && { ...battle, team: undefined },
-      wheel: { segments: (s.wheel?.segments || []).slice(0, 12), gift: s.wheel?.gift || '' }
+      wheel: { segments: (s.wheel?.segments || []).slice(0, 12), gift: s.wheel?.gift || '' },
+      actions: (s.actions || []).filter(a => a?.gift && a.effects?.length).slice(0, 20).map(a => ({ gift: a.gift, effects: a.effects }))   // for the dashboard preview
     });
     const publish = () => ctx.setState(view());
 

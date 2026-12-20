@@ -367,8 +367,11 @@ function connect() {
   ws.onclose = () => setTimeout(connect, 2000);
 }
 if (q.get('demo') === '1') {          // preview: sample chat with a TikTok gifter and their glow
-  const s = [['twitch', 'Kai_Plays', 'lets gooo', null], ['tiktok', 'luna.tv', 'that clutch was insane 🔥', { coins: 1200, tier: 'gold', fx: 'lightning' }],
-    ['youtube', 'MrBlaze', 'GG!', null], ['tiktok', 'nova', 'how long are you on?', { coins: 150, tier: 'purple', fx: 'fire' }], ['kick', 'ZeroCool', 'clip it!!', null]];
+  // ?fx= and ?glow=0 come from the dashboard, so the preview shows the gifter effect you picked
+  const fx = ['lightning', 'fire', 'flash', 'glow'].includes(q.get('fx')) ? q.get('fx') : null, glow = q.get('glow') !== '0';
+  const g = (coins, tier, def) => glow ? { coins, tier, fx: fx || def } : null;
+  const s = [['twitch', 'Kai_Plays', 'lets gooo', null], ['tiktok', 'luna.tv', 'that clutch was insane 🔥', g(1200, 'gold', 'lightning')],
+    ['youtube', 'MrBlaze', 'GG!', null], ['tiktok', 'nova', 'how long are you on?', g(150, 'purple', 'fire')], ['kick', 'ZeroCool', 'clip it!!', null]];
   let i = 0;
   const next = () => { const [platform, name, text, gifter] = s[i % s.length];
     render({ id: 'demo' + i++, platform, user: { name, roles: {} }, text, parts: [{ type: 'text', text }], ts: Date.now(), ...(gifter ? { gifter } : {}) });
