@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /plus/
+Disallow: /stats
+Disallow: /ping
+
+Sitemap: https://vaultcast-auth.netlify.app/sitemap.xml
