@@ -16,6 +16,9 @@ import { findChannel } from './src/ytlookup.js';
 import { TTS_DIR } from './src/tts.js';
 import { startUsagePing } from './src/usage.js';
 import { plus } from './src/plus.js';
+import { Obs } from './src/obs.js';
+import { Clips } from './src/clips.js';
+import { zipToTarGz } from './src/ziptotar.js';
 import { FileStore } from './src/accounts/store.js';
 import twitch from './src/connectors/twitch.js';
 import youtube from './src/connectors/youtube.js';
@@ -35,6 +38,8 @@ accounts.checkBroker(true);
 const addons = new AddonManager(hub, config);
 addons.onSave = () => saveConfig(config);
 const running = {};
+const obs = new Obs();
+const clips = new Clips({ hub, accounts, userId: USER, config, saveConfig, obs });
 
 // Chat sending is available to add-ons through the hub
 hub.sendChat = (platform, text) => accounts.send(USER, platform, text);
@@ -273,6 +278,61 @@ app.post('/api/import-commands', async (req, res) => {
   try { res.json({ ok: true, commands: await importCommands(String(req.body?.source || ''), String(req.body?.channel || '')) }); }
   catch (e) { res.json({ ok: false, error: e.message }); }
 });
+// ── Voice clips & markers (VaultCast+) ──
+const wrap = fn => async (req, res) => { try { res.json({ ok: true, result: await fn(req) }); } catch (e) { res.status(400).json({ error: e.message }); } };
+app.get('/api/clips', wrap(() => clips.state()));
+app.post('/api/clips/settings', wrap(req => clips.saveSettings(req.body || {})));
+app.post('/api/clips/trigger', wrap(req => clips.trigger(req.body?.kind, { note: req.body?.note, source: req.body?.source === 'voice' ? 'voice' : 'button' })));
+app.post('/api/clips/check', wrap(() => clips.recheck()));
+app.post('/api/clips/start-replay', wrap(() => clips.startReplay()));
+app.post('/api/clips/note', wrap(req => clips.editNote(req.body?.id, req.body?.note || '')));
+app.post('/api/clips/remove', wrap(req => clips.remove(req.body?.id)));
+app.post('/api/clips/clear', wrap(() => clips.clear()));
+app.post('/api/clips/show-file', wrap(async req => {
+  const it = clips.items.find(i => i.id === req.body?.id);
+  if (!it?.file) throw new Error('No saved file for this clip');
+  const { shell } = await import('electron').catch(() => ({}));
+  if (!shell) throw new Error('Open the file from: ' + it.file);
+  shell.showItemInFolder(it.file); return true;
+}));
+// The offline speech model (Vosk, small English, ~40 MB), downloaded once into your data folder
+const VOICE_DIR = path.join(DATA_DIR, 'voice');
+const VOICE_MODEL = path.join(VOICE_DIR, 'vosk-model-small-en-us-0.15.zip');
+const VOICE_TGZ = path.join(VOICE_DIR, 'model.tar.gz');
+const VOICE_URL = 'https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip';
+let voiceDl = null;
+function voiceModelReady() { try { return fs.statSync(VOICE_TGZ).size > 30e6; } catch { return false; } }
+async function downloadVoiceModel() {
+  if (voiceModelReady()) return;
+  if (voiceDl) return voiceDl;
+  voiceDl = (async () => {
+    fs.mkdirSync(VOICE_DIR, { recursive: true });
+    if (fs.existsSync(VOICE_MODEL) && fs.statSync(VOICE_MODEL).size > 30e6) { zipToTarGz(VOICE_MODEL, VOICE_TGZ); return; }
+    const res = await fetch(VOICE_URL).catch(() => null);
+    if (!res?.ok || !res.body) throw new Error('Couldn\u2019t download the speech model. Check your internet and turn Listen off and on to try again.');
+    const total = Number(res.headers.get('content-length')) || 40e6;
+    const tmp = VOICE_MODEL + '.part'; const out = fs.createWriteStream(tmp);
+    let got = 0, lastPct = -1;
+    for await (const chunk of res.body) {
+      got += chunk.length; if (!out.write(chunk)) await new Promise(r => out.once('drain', r));
+      const pct = Math.floor(got / total * 100); if (pct !== lastPct) { lastPct = pct; hub.broadcast('clips:model', { pct }); }
+    }
+    await new Promise(r => out.end(r));
+    if (got < 30e6) throw new Error('The voice model download was cut short. Try again.');
+    fs.renameSync(tmp, VOICE_MODEL);
+    hub.broadcast('clips:model', { pct: 100, unpacking: true });
+    zipToTarGz(VOICE_MODEL, VOICE_TGZ + '.part'); fs.renameSync(VOICE_TGZ + '.part', VOICE_TGZ);
+    fs.rmSync(VOICE_MODEL, { force: true });
+  })().finally(() => { voiceDl = null; });
+  return voiceDl;
+}
+app.post('/api/clips/model', wrap(async req => {
+  if (req.body?.reset) { for (const f of [VOICE_TGZ, VOICE_MODEL]) fs.rmSync(f, { force: true }); return { reset: true }; }
+  await downloadVoiceModel(); return { ready: true };
+}));
+app.get('/voice/model.tar.gz', (req, res) => voiceModelReady() ? res.sendFile(VOICE_TGZ) : res.status(404).send('not downloaded'));
+app.get('/vendor/vosk.js', (req, res) => res.sendFile(path.join(ROOT, 'node_modules', 'vosk-browser', 'dist', 'vosk.js')));
+
 app.post('/api/mod', async (req, res) => {
   const b = req.body || {};
   if (!['delete', 'timeout', 'ban', 'unban'].includes(b.action)) return res.status(400).json({ ok: false, error: 'unknown action' });
@@ -433,7 +493,7 @@ await startConnectors();
 startViewerPolling({ hub, accounts, userId: USER, config });
 nowPlaying.start();
 startUsagePing({ config, version: APP_VERSION });
-plus.onChange(st => { hub.broadcast('plus', st); if (config.platforms.x?.enabled) startConnector('x'); });
+plus.onChange(st => { hub.broadcast('plus', st); clips.onPlusChange(); });
 plus.start();
 
 export const ready = new Promise((resolve, reject) => {

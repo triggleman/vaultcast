@@ -11,7 +11,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DATA_DIR } from '../config.js';
-import { plus } from '../plus.js';
 
 const PARTITION = 'persist:vaultcast-x';
 const CHECK_LIVE = 60;        // seconds between "are you live?" checks
@@ -136,7 +135,6 @@ export default function x(hub, cfg) {
     clearTimeout(timer);
     try {
       if (!(await electron())) return set('disabled', 'X chat needs the VaultCast desktop app');
-      if (!plus.has('x')) return set('disabled', 'X live chat is part of VaultCast+');
       const url = await findBroadcast();
       if (url === 'signin') return set('disabled', 'sign in to X above');
       if (!url) { set('offline', `not live on X · checking every ${CHECK_LIVE}s`); timer = setTimeout(check, CHECK_LIVE * 1000); return; }

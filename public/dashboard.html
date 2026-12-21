@@ -524,6 +524,7 @@ label { font-size:12px; letter-spacing:0; }
   <nav class="railnav">
     <button data-go="home"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>Home</button>
     <button data-go="connections"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17H7a5 5 0 0 1 0-10h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><path d="M8 12h8"/></svg></span>Connections</button>
+    <button data-go="clips"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9"/><path d="M14.5 14.5 20 20"/><path d="M8.1 8.1 12 12"/></svg></span>Clips</button>
     <button data-go="overlay"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span>Overlay</button>
     <button data-go="alerts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>Alerts</button>
     <button data-go="widgets"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span>Widgets</button>
@@ -663,6 +664,82 @@ label { font-size:12px; letter-spacing:0; }
       <div class="platforms" id="platforms"></div>
       <div class="row" style="display:none"><button id="savePlatforms">Save &amp; reconnect</button><span id="saved">Saved ✓</span></div>
     </div>
+    </div>
+  </section>
+
+  <section class="page" data-page="clips" hidden>
+    <div class="phead"><h1>Clips &amp; markers</h1><span>Say “clip that” or “mark that” while you stream. VaultCast does the rest.</span></div>
+    <div class="pbody" id="clipsPage">
+      <div class="cl-lock" id="clLock" hidden><div><b>Voice clips &amp; markers are part of VaultCast+.</b><span>Clip the moment with your voice, mark moments with a note, and jump back to them after the stream.</span></div><button id="clLockGo">See VaultCast+</button></div>
+
+      <div class="cl-grid">
+        <div class="card cl-now">
+          <div class="cl-mic">
+            <div class="cl-orb" id="clOrb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></div>
+            <div class="cl-mictxt"><b id="clVoiceTitle">Voice is off</b><small id="clVoiceSub">Turn it on to clip and mark with your voice.</small><div class="cl-level"><i id="clLevel"></i></div></div>
+            <label class="toggle cl-listen"><input type="checkbox" id="clVoice"></label>
+          </div>
+          <div class="cl-row"><span class="cl-lbl">Microphone</span><select id="clMic"><option value="">Default microphone</option></select></div>
+          <div class="cl-heard" id="clHeard" hidden>Heard: <span></span></div>
+          <div class="cl-actions">
+            <button id="clClipNow">Clip now</button>
+            <div class="cl-markbox"><input type="text" id="clNote" placeholder="Note for this moment (optional)" maxlength="140"><button class="ghost" id="clMarkNow">Mark now</button></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Phrases</h2>
+          <p class="note">What you say to VaultCast. Short, clear phrases work best.</p>
+          <div class="cl-row"><span class="cl-lbl">To clip</span><input type="text" id="clPhClip" maxlength="40" placeholder="clip that"></div>
+          <div class="cl-row"><span class="cl-lbl">To mark</span><input type="text" id="clPhMark" maxlength="40" placeholder="mark that"></div>
+          <p class="note">Add a note by saying it right after, like <b id="clEx">“mark that, crazy clutch”</b>.</p>
+          <div class="row"><button class="ghost sm" id="clPhSave">Save phrases</button><button class="ghost sm" id="clPhReset">Use the defaults</button><span class="note" id="clPhMsg"></span></div>
+        </div>
+
+        <div class="card">
+          <h2>What happens</h2>
+          <div class="cl-opts">
+            <label class="toggle cl-opt"><span><b>Clip on Twitch</b><small>A Twitch clip of the last 30 seconds, while you’re live.</small></span><input type="checkbox" id="clOptTw"></label>
+            <label class="toggle cl-opt"><span><b>Save an OBS replay</b><small>A video file of the last moments, for any platform. Needs the OBS Replay Buffer.</small></span><input type="checkbox" id="clOptObs"></label>
+            <label class="toggle cl-opt"><span><b>Add a Twitch stream marker</b><small>When you mark, so it shows in your VOD and Highlighter.</small></span><input type="checkbox" id="clOptMk"></label>
+            <label class="toggle cl-opt"><span><b>Play a sound</b><small>A soft chime so you know it worked, heard only by you.</small></span><input type="checkbox" id="clOptSound"></label>
+          </div>
+          <div class="cl-warn" id="clTwWarn" hidden><span>Log in to Twitch again so VaultCast can make clips and markers.</span><button class="sm" id="clTwRelog">Log in to Twitch</button></div>
+          <p class="note" id="clTwNote"></p>
+        </div>
+
+        <div class="card cl-obs">
+          <div class="sethead" style="margin:0 0 6px"><h2 style="margin:0">OBS Replay Buffer</h2><button class="ghost sm" id="clObsCheck">Check again</button></div>
+          <p class="note">For “clip that” to save a video, OBS needs its Replay Buffer on. VaultCast checks it for you.</p>
+          <div class="cl-checks">
+            <div class="cl-check" id="clCk1"><i></i><div><b>Connected to OBS</b><small></small></div></div>
+            <div class="cl-check" id="clCk2"><i></i><div><b>Replay Buffer turned on in OBS</b><small></small></div></div>
+            <div class="cl-check" id="clCk3"><i></i><div><b>Replay Buffer running</b><small></small></div><button class="sm" id="clStartRb" hidden>Start it</button></div>
+          </div>
+          <label class="toggle cl-opt" style="margin-top:6px"><span><b>Start the Replay Buffer for me</b><small>Whenever OBS opens.</small></span><input type="checkbox" id="clAutoRb"></label>
+          <details class="cl-setup" id="clSetup">
+            <summary>How to set up OBS (2 minutes, one time)</summary>
+            <ol>
+              <li>In OBS, open <b>Tools → WebSocket Server Settings</b>. Check <b>Enable WebSocket server</b>, click <b>Show Connect Info</b> and copy the <b>Server Password</b> into the box below.</li>
+              <li>Open <b>Settings → Output</b>, find <b>Replay Buffer</b> and check <b>Enable Replay Buffer</b>. Set <b>Maximum Replay Time</b> to 30–60 seconds. Click OK.</li>
+              <li>Come back here and click <b>Check again</b>. VaultCast starts the Replay Buffer for you, or click <b>Start Replay Buffer</b> in OBS’s Controls.</li>
+            </ol>
+            <p class="note">Replays save to your OBS recording folder (Settings → Output → Recording Path).</p>
+          </details>
+          <div class="cl-conn">
+            <div><span class="cl-lbl">Address</span><input type="text" id="clObsHost" placeholder="127.0.0.1"></div>
+            <div><span class="cl-lbl">Port</span><input type="number" id="clObsPort" placeholder="4455"></div>
+            <div><span class="cl-lbl">Password</span><input type="password" id="clObsPass" placeholder="From OBS → Show Connect Info" autocomplete="off"></div>
+            <button class="ghost sm" id="clObsSave">Save &amp; connect</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card cl-list">
+        <div class="sethead" style="margin:0 0 10px"><div><h2 style="margin:0">Your clips &amp; marks</h2><p class="note" style="margin:4px 0 0">Newest first. Click a note to change it.</p></div>
+          <div class="row" style="margin:0"><button class="ghost sm" id="clChapters">Copy as YouTube chapters</button><button class="ghost sm" id="clClear">Clear all</button></div></div>
+        <div id="clItems"></div>
+      </div>
     </div>
   </section>
 
@@ -1695,7 +1772,7 @@ function ytChannelBlock(cfg) {
 // ── Connections: your platforms as blocks (click to open), and + blocks to add the rest ──
 var openPlat = (() => { try { return localStorage.getItem('vc-ptile') || null; } catch { return null; } })();
 const PLAT_BLURB = { twitch: 'Twitch chat, alerts and viewers.', kick: 'Kick chat, alerts and viewers.', youtube: 'YouTube chat, Super Chats and viewers.',
-  tiktok: 'TikTok LIVE chat, gifts, likes and follows.', rumble: 'Rumble chat and rants.', x: 'X live chat. ★ VaultCast+' };
+  tiktok: 'TikTok LIVE chat, gifts, likes and follows.', rumble: 'Rumble chat and rants.', x: 'X live chat. Needs the desktop app.' };
 const STATE_WORDS = { connected: 'Connected', connecting: 'Connecting…', offline: 'Offline', error: 'Problem', disabled: 'Needs setup', waiting: 'Waiting for LIVE' };
 function setOpenPlat(key) { openPlat = key; try { key ? localStorage.setItem('vc-ptile', key) : localStorage.removeItem('vc-ptile'); } catch {} }
 function platSummary(key) {
@@ -2321,6 +2398,7 @@ function live() {
     if (type === 'nowplaying') { if (!payload?.art) api('/api/spotify').then(i => { spInfo = i; showNowPlaying(payload); }); else showNowPlaying(payload); }
     if (type === 'app:update') showUpdate(payload);
     if (type === 'plus') renderPlus(payload);
+    window.vcClipsWs?.(type, payload);
     if (type === 'status' || type === 'alerts:outputs') setTimeout(renderHome, 0);
     if (type === 'alerts:outputs') alertOutputs = payload.count || 0;
     if (type === 'alerts:outputs') $('obsSoundNote').textContent = payload.count ? `🔊 ${payload.count === 1 ? 'Your OBS alert box is' : payload.count + ' alert boxes are'} open, so the sound plays there and the preview stays quiet (no double sound).` : '';
@@ -2359,7 +2437,7 @@ function live() {
 // ═══════════ Control Center: pages, Home, themes, patch notes, search ═══════════
 let alertOutputs = 0, lastGoal = null, lastPinned = null;
 const PLAT_COLORS = { twitch:'#9146FF', youtube:'#FF0033', kick:'#53FC18', tiktok:'#25F4EE', rumble:'#85C742', x:'#E7E9EA' };
-const PAGES = { home:'Home', connections:'Connections', overlay:'Overlay', alerts:'Alerts', widgets:'Widgets', chat:'Chat', addons:'Add-ons', settings:'Settings' };
+const PAGES = { home:'Home', connections:'Connections', clips:'Clips', overlay:'Overlay', alerts:'Alerts', widgets:'Widgets', chat:'Chat', addons:'Add-ons', settings:'Settings' };
 
 function go(page, focusId) {
   document.getElementById('railPlus')?.classList.remove('active');
@@ -3534,6 +3612,7 @@ addEventListener('keydown', e => {
 load().then(() => { refreshURL(); live(); setTimeout(() => window.maybeOnboard?.(), 400); });
 </script>
 <script src="/onboarding.js"></script>
+<script src="/clips.js"></script>
 <script src="/ui-clean.js"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ export default {
   label: 'Twitch',
   kind: 'oauth',
   setupUrl: 'https://dev.twitch.tv/console/apps',
-  scopes: ['user:read:chat', 'user:write:chat', 'moderator:manage:chat_messages', 'moderator:manage:banned_users'],
+  scopes: ['user:read:chat', 'user:write:chat', 'moderator:manage:chat_messages', 'moderator:manage:banned_users', 'clips:edit', 'channel:manage:broadcast'],
   usePkce: false,
 
   authorizeUrl({ clientId, redirectUri, state }) {

@@ -30,7 +30,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 940, minWidth: 980, minHeight: 640,
     title: 'VaultCast', icon: ICON, backgroundColor: '#0b0b0d', show: false, autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, sandbox: true }
+    webPreferences: { contextIsolation: true, sandbox: true, backgroundThrottling: false }   // keeps voice clips listening while the window is hidden in the tray
   });
   win.setMenuBarVisibility(false);
   win.loadURL(`${base}/dashboard.html`);

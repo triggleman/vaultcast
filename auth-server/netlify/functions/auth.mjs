@@ -23,7 +23,7 @@ const env = k => (globalThis.Netlify?.env?.get?.(k) ?? process.env[k] ?? '').tri
 
 export const PROVIDERS = {
   twitch: {
-    id: 'TWITCH', scopes: 'user:read:chat user:write:chat moderator:manage:chat_messages moderator:manage:banned_users', pkce: false,
+    id: 'TWITCH', scopes: 'user:read:chat user:write:chat moderator:manage:chat_messages moderator:manage:banned_users clips:edit channel:manage:broadcast', pkce: false,
     authorize: 'https://id.twitch.tv/oauth2/authorize', token: 'https://id.twitch.tv/oauth2/token',
     extra: { force_verify: 'true' }
   },
