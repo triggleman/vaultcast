@@ -295,6 +295,23 @@ label { font-size:12px; letter-spacing:0; }
 .pinbox { border-left:2px solid var(--gold); padding:4px 0 4px 12px; color:var(--dim); font-size:13px; } .pinbox b { color:var(--bone); }
 .band { display:grid; grid-template-columns: minmax(0,1fr) 190px; gap:16px; border-top:1px solid var(--line2); padding-top:18px; margin-top:22px !important; }
 .band.row2 { display:block; }
+/* Potential revenue (only the streamer sees this) */
+.rev { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap:22px; border-top:1px solid var(--line2); padding-top:18px; margin-top:22px; }
+.rev h2 small { color:var(--mute); font-weight:500; font-size:13px; margin-left:8px; }
+.revtotal { font-family:'Space Grotesk',Inter,sans-serif; font-size:52px; font-weight:700; color:#3DDC84; line-height:1; margin:10px 0 6px; letter-spacing:-.02em; }
+.revnote { color:var(--mute); font-size:12.5px; line-height:1.5; }
+.revplats { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.revplat { display:flex; align-items:center; gap:7px; background:var(--panel2, #16161b); border:1px solid var(--line2); border-radius:10px; padding:7px 11px; font-size:14px; }
+.revplat img { width:16px; height:16px; object-fit:contain; } .revplat b { font-variant-numeric:tabular-nums; }
+.revplat span { color:var(--mute); font-size:12px; }
+.revlist { display:flex; flex-direction:column; gap:6px; max-height:220px; overflow:auto; }
+.revitem { display:flex; align-items:center; gap:9px; font-size:14px; padding:7px 10px; border-radius:9px; background:var(--panel2, #16161b); }
+.revitem img { width:15px; height:15px; object-fit:contain; } .revitem .rl { color:var(--mute); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.revitem .rv { color:#3DDC84; font-weight:700; font-variant-numeric:tabular-nums; }
+.revset { display:grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap:10px 14px; margin-top:12px; }
+.revset label { display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--mute); }
+.revset input[type=number] { width:100%; box-sizing:border-box; }
+@media (max-width: 900px) { .rev { grid-template-columns: 1fr; } }
 .chartwrap { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; }
 #hChart { width:100%; height:150px; display:block; }
 .legend > div { border-left:2px solid var(--c); padding:2px 0 2px 10px; margin-bottom:8px; }
@@ -568,6 +585,40 @@ label { font-size:12px; letter-spacing:0; }
           <h2 class="sideh" style="margin-top:22px">Pinned</h2>
           <div class="pinbox" id="hPinned">Nothing pinned.</div>
           <button class="ghost sm" data-go="widgets" style="margin-top:10px">Open widgets →</button>
+        </div>
+      </div>
+
+      <div class="rev" id="hRev">
+        <div>
+          <h2>Potential revenue <small>this stream · only you see this</small></h2>
+          <div class="revtotal" id="hRevTotal">$0.00</div>
+          <div class="revnote" id="hRevSince">Subs, gift subs, bits, Super Chats, memberships, TikTok gifts and Rumble rants, after each platform's cut.</div>
+          <div class="revplats" id="hRevPlats"></div>
+          <div class="row" style="margin-top:14px; gap:8px">
+            <button class="ghost sm" id="hRevReset">Start from $0</button>
+            <button class="ghost sm" id="hRevSetBtn">Your payouts…</button>
+          </div>
+          <div id="hRevSet" hidden>
+            <div class="revset">
+              <label>Twitch Tier 1 sub ($)<input type="number" step="0.01" min="0" data-rk="twitchTier1"></label>
+              <label>Twitch Tier 2 sub ($)<input type="number" step="0.01" min="0" data-rk="twitchTier2"></label>
+              <label>Twitch Tier 3 sub ($)<input type="number" step="0.01" min="0" data-rk="twitchTier3"></label>
+              <label>Twitch Prime sub ($)<input type="number" step="0.01" min="0" data-rk="twitchPrime"></label>
+              <label>Twitch per bit ($)<input type="number" step="0.001" min="0" data-rk="twitchBit"></label>
+              <label>YouTube Super Chat share (%)<input type="number" step="1" min="0" max="100" data-rk="youtubeShare"></label>
+              <label>YouTube membership ($)<input type="number" step="0.01" min="0" data-rk="youtubeMember"></label>
+              <label>Kick sub ($)<input type="number" step="0.01" min="0" data-rk="kickSub"></label>
+              <label>TikTok per coin ($)<input type="number" step="0.0001" min="0" data-rk="tiktokCoin"></label>
+              <label>Rumble rant share (%)<input type="number" step="1" min="0" max="100" data-rk="rumbleShare"></label>
+              <label>Rumble sub ($)<input type="number" step="0.01" min="0" data-rk="rumbleSub"></label>
+              <label style="flex-direction:row; align-items:center; gap:8px; color:var(--text)"><input type="checkbox" data-rk="showInChat"> Show +$ in the chat window</label>
+            </div>
+            <div class="revnote" style="margin-top:10px">What <b>you</b> get after the platform's cut, in US dollars. Defaults: Twitch Affiliate 50/50 and $0.01 per bit, YouTube 70%, Kick 95% of a $5 sub, TikTok about half a cent per coin, Rumble rants 80%. Partner Plus or a custom deal? Change the numbers. It's an estimate: taxes, refunds, app-store fees and exchange rates change the real payout.</div>
+          </div>
+        </div>
+        <div>
+          <h2 style="font-size:15px">Latest</h2>
+          <div class="revlist" id="hRevList"><div class="note">Paid events show up here with what they're worth to you.</div></div>
         </div>
       </div>
 
@@ -2196,6 +2247,34 @@ async function load() {
   renderHome(); maybeShowNotes(); showUpdate(state.update); fillCommands(); fillTimers(); fillWidgetSettings();
 }
 
+// ── Potential revenue (Home) ──
+const revEsc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function showRevenue(r) {
+  if (!r) return;
+  $('hRevTotal').textContent = money(r.total);
+  const mins = Math.max(0, Math.round((Date.now() - (r.startedAt || Date.now())) / 60000));
+  $('hRevSince').textContent = `Since ${mins < 60 ? mins + ' min' : Math.floor(mins / 60) + ' h ' + (mins % 60) + ' min'} ago · an estimate after each platform's cut.`;
+  const plats = Object.entries(r.by || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  $('hRevPlats').innerHTML = plats.map(([p, v]) => `<div class="revplat"><img src="/icons/${p}.png" alt=""><b>${money(v)}</b><span>${PLATFORMS[p]?.label || p}</span></div>`).join('');
+  $('hRevList').innerHTML = (r.recent || []).length ? r.recent.map(x => `<div class="revitem"><img src="/icons/${x.platform}.png" alt=""><b>${revEsc(x.name)}</b><span class="rl">${revEsc(x.label)}</span><span class="rv">+${money(x.value)}</span></div>`).join('')
+    : '<div class="note">Paid events show up here with what they\'re worth to you.</div>';
+}
+function fillRevenueSettings() {
+  const st = state?.addons?.find?.(a => a.name === 'revenue')?.settings || {};
+  document.querySelectorAll('[data-rk]').forEach(el => {
+    const v = st[el.dataset.rk]; if (v === undefined) return;
+    if (el.type === 'checkbox') el.checked = !!v; else if (document.activeElement !== el) el.value = v;
+  });
+}
+$('hRevReset').onclick = async () => { if (confirm('Start the revenue estimate from $0?')) await addonCall('revenue', 'reset'); };
+$('hRevSetBtn').onclick = () => { $('hRevSet').hidden = !$('hRevSet').hidden; fillRevenueSettings(); };
+document.querySelectorAll('[data-rk]').forEach(el => el.addEventListener('change', async () => {
+  const k = el.dataset.rk, v = el.type === 'checkbox' ? el.checked : Number(el.value);
+  const r = await addonCall('revenue', 'settings', { [k]: v });
+  if (r?.ok && r.result?.settings) { const a = state?.addons?.find?.(a => a.name === 'revenue'); if (a) a.settings = r.result.settings; }
+}));
+
 function live() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   ws.onmessage = e => {
@@ -2211,6 +2290,7 @@ function live() {
     if (type === 'alerts:outputs') alertOutputs = payload.count || 0;
     if (type === 'alerts:outputs') $('obsSoundNote').textContent = payload.count ? `🔊 ${payload.count === 1 ? 'Your OBS alert box is' : payload.count + ' alert boxes are'} open, so the sound plays there and the preview stays quiet (no double sound).` : '';
     if (type === 'addon:goal:state') showGoal(payload);
+    if (type === 'addon:revenue:state') showRevenue(payload);
     ttsMessage(type, payload);
     if (type === 'addon:tiktok:state') showTikTokTotals(payload);
     if (type === 'addon:pinned:state') showPinned(payload);

@@ -66,7 +66,7 @@ export default function tiktok(hub, cfg) {
       if (giftType === 1 && !d.repeatEnd) return;
       hub.emit('tiktok', { type: 'gift', user: userFrom(d.user), giftId: pick(d.giftId, d.extendedGiftInfo?.id), giftName, count, coins: coins * count, image });
       hub.push({ platform: 'tiktok', kind: 'event', user: userFrom(d.user), text: '',
-        event: { type: 'gift', label: `sent ${giftName}${count > 1 ? ' ×' + count : ''}`, amount: count } });
+        event: { type: 'gift', label: `sent ${giftName}${count > 1 ? ' ×' + count : ''}`, amount: count, coins: coins * count } });
     });
 
     conn.on(WebcastEvent.FOLLOW, d => hub.push({ platform: 'tiktok', kind: 'event',

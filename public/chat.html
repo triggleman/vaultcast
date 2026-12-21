@@ -66,6 +66,12 @@
   .card .sub { color: var(--dim); font-size: 12px; margin-bottom: 8px; }
   .card .hist { max-height: 160px; overflow: auto; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line2); margin: 6px 0 10px; padding: 4px 0; font-size: 12.5px; }
   .card .hist div { padding: 3px 0; color: var(--bone); } .card .row { display: flex; flex-wrap: wrap; gap: 5px; }
+  /* Potential revenue: only the streamer sees this window */
+  .rev { color: #3DDC84; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid #3DDC8455; background: #3DDC8414; border-radius: 999px; padding: 3px 10px; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .rev[hidden] { display: none; }
+  .val { color: #3DDC84; font-weight: 700; font-size: .9em; margin-left: 6px; font-variant-numeric: tabular-nums; }
+  .revpop { position: fixed; z-index: 8; right: 10px; top: 48px; width: 250px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 40px #000b; padding: 12px; display: none; font-size: 13px; }
+  .revpop.on { display: block; } .revpop b { color: #3DDC84; } .revpop .r { display: flex; align-items: center; gap: 7px; padding: 4px 0; } .revpop .r img { width: 15px; } .revpop .r span { flex: 1; } .revpop small { color: var(--dim); display: block; margin-top: 8px; line-height: 1.4; }
   .empty { color: var(--dim); text-align: center; padding: 40px 20px; font-size: 13px; }
 </style>
 </head>
@@ -74,6 +80,7 @@
   <span class="title">Live chat</span>
   <div class="pf" id="pf"></div>
   <span class="grow"></span>
+  <span class="rev" id="rev" title="Potential revenue this stream, after each platform's cut (only you see this)" hidden>$0.00</span>
   <input id="search" placeholder="Filter…" autocomplete="off">
   <button id="fsDown" title="Smaller text">A−</button><button id="fsUp" title="Bigger text">A+</button>
   <button id="clearChat" title="Clear this chat and your on-stream chat overlay (nothing is deleted on Twitch, YouTube and the rest)">🧹 Clear</button>
@@ -193,6 +200,7 @@ function add(m) {
   body.append(who, document.createTextNode(m.kind === 'event' ? ' ' : ': '));
   if (m.kind === 'event') body.append(document.createTextNode((m.event?.label || '') + (m.text ? ' · ' : '')));
   body.append(parts(m));
+  if (m.kind === 'event' && m.event?.value > 0 && showVal) { const v = document.createElement('span'); v.className = 'val'; v.textContent = '+' + money(m.event.value); v.title = 'About what this is worth to you, after the platform\'s cut'; body.append(v); }
 
   const acts = document.createElement('div'); acts.className = 'acts';
   const btn = (label, title, fn, danger) => { const b = document.createElement('button'); b.textContent = label; b.title = title; if (danger) b.className = 'danger'; b.onclick = e => { e.stopPropagation(); fn(); }; acts.append(b); };
@@ -269,6 +277,30 @@ async function loadState() {
   renderPf();
 }
 
+// ── Potential revenue ──
+let showVal = true;
+const money = n => '$' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const revPop = document.createElement('div'); revPop.className = 'revpop'; document.body.append(revPop);
+const PNAME = { twitch: 'Twitch', youtube: 'YouTube', kick: 'Kick', tiktok: 'TikTok', rumble: 'Rumble', x: 'X' };
+function showRev(r) {
+  if (!r) return;
+  showVal = r.showInChat !== false;
+  $('rev').hidden = false; $('rev').textContent = money(r.total);
+  revPop.textContent = '';
+  const h = document.createElement('div'); h.innerHTML = 'Potential revenue this stream: '; const b = document.createElement('b'); b.textContent = money(r.total); h.append(b); revPop.append(h);
+  for (const [p, v] of Object.entries(r.by || {}).sort((a, b) => b[1] - a[1])) {
+    if (!(v > 0)) continue;
+    const row = document.createElement('div'); row.className = 'r';
+    const img = document.createElement('img'); img.src = `/icons/${p}.png`; img.alt = '';
+    const name = document.createElement('span'); name.textContent = PNAME[p] || p;
+    const val = document.createElement('b'); val.textContent = money(v);
+    row.append(img, name, val); revPop.append(row);
+  }
+  const n = document.createElement('small'); n.textContent = 'An estimate after each platform\'s cut. Change your payouts on the dashboard Home page.'; revPop.append(n);
+}
+$('rev').onclick = e => { e.stopPropagation(); revPop.classList.toggle('on'); };
+addEventListener('click', e => { if (!revPop.contains(e.target)) revPop.classList.remove('on'); });
+
 function connect() {
   const ws = new WebSocket(`ws://${location.host}/ws`);
   ws.onmessage = e => {
@@ -278,6 +310,7 @@ function connect() {
     if (type === 'clear') list.querySelectorAll('.m').forEach(x => x.remove());
     if (type === 'remove') payload.ids.forEach(id => list.querySelector(`.m[data-id="${CSS.escape(id)}"]`)?.classList.add('deleted'));
     if (type === 'viewers') { viewers = payload || {}; renderPf(); }
+    if (type === 'addon:revenue:state') showRev(payload);
     if (type === 'status') { status = payload || {}; renderPf(); }
     if (type === 'accounts') loadState();
   };

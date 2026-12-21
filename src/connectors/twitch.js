@@ -78,8 +78,13 @@ export default function twitch(hub, cfg) {
 
     const subEvent = (tags, label, text = '', amount = 1, type = 'sub') => hub.push({
       platform: 'twitch', kind: 'event', user: userFrom(tags), text: text || '',
-      parts: buildParts(text || '', tags.emotes), event: { type, label, amount }
+      parts: buildParts(text || '', tags.emotes), event: { type, label, amount, ...subPlan(tags) }
     });
+    // Sub tier, for the revenue estimate: 'Prime', '1000', '2000' or '3000'
+    const subPlan = tags => {
+      const plan = String(tags['msg-param-sub-plan'] || '');
+      return plan === 'Prime' ? { prime: true, tier: 1 } : { tier: plan === '3000' ? 3 : plan === '2000' ? 2 : 1 };
+    };
     client.on('subscription', (ch, user, method, text, tags) =>
       subEvent(tags, `subscribed${method?.prime ? ' with Prime' : ''}`, text));
     client.on('resub', (ch, user, months, text, tags) =>
