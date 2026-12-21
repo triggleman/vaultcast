@@ -218,6 +218,8 @@ body { font: 14px/1.45 'Inter', system-ui, sans-serif; overflow:hidden; }
 .chip .dot { width:7px; height:7px; }
 .tbright { margin-left:auto; display:flex; align-items:center; gap:14px; }
 .chk[hidden] { display:none; }
+.tbi { width:16px; height:16px; display:block; flex:none; }
+.search .tbi { width:14px; height:14px; }
 .chk.ok { color:var(--ok); border-color:color-mix(in srgb, var(--ok) 55%, transparent); }
 .chk.bad { color:#ff8a8a; }
 .chk:disabled { opacity:.7; cursor:default; }
@@ -548,17 +550,17 @@ label { font-size:12px; letter-spacing:0; }
 <div class="shell">
 <div class="topbar">
   <div class="brand"><small>VAULTCAST</small><b>Control Center</b></div>
-  <button class="search" id="searchBtn"><span>⌕ Search</span><kbd>Ctrl K</kbd></button>
+  <button class="search" id="searchBtn"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
   <div class="chips" id="topChips"></div>
   <div class="tbright">
     <button class="ghost sm chk" id="updCheckTop">⟳ Check for updates</button>
     <button class="updpill" id="updPill" hidden></button>
-    <div class="dashmenu"><button class="ghost sm bell" id="bellBtn" title="Notifications">🔔<i class="dot" hidden></i></button>
+    <div class="dashmenu"><button class="ghost sm bell" id="bellBtn" title="Notifications" aria-label="Notifications"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i class="dot" hidden></i></button>
       <div class="dmpop notipop" id="bellPop" hidden></div></div>
     <div class="dashmenu"><button class="ghost sm" id="dashBtn">Dashboards ▾</button>
       <div class="dmpop" id="dashPop" hidden></div></div>
     <button class="ghost sm" id="tbNotes">What's new</button>
-    <div class="dashmenu"><button class="ghost sm" id="helpBtn" title="Help: setup guide and tour">?</button>
+    <div class="dashmenu"><button class="ghost sm" id="helpBtn" title="Help: setup guide and tour" aria-label="Help"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg></button>
       <div class="dmpop" id="helpPop" hidden></div></div>
     <span class="credit">Made by <b>ToadFx</b></span>
   </div>
@@ -1402,6 +1404,7 @@ function setUiStyle(u) {
   document.documentElement.dataset.ui = u;
   try { localStorage.setItem('vc-ui', u); } catch {}
   document.querySelectorAll('#uiSeg button').forEach(b => b.classList.toggle('on', b.dataset.ui === u));
+  window.vcApplyUiIcons?.();
 }
 document.querySelectorAll('#uiSeg button').forEach(b => b.onclick = () => setUiStyle(b.dataset.ui));
 setUiStyle(document.documentElement.dataset.ui);
@@ -3508,5 +3511,6 @@ addEventListener('keydown', e => {
 load().then(() => { refreshURL(); live(); setTimeout(() => window.maybeOnboard?.(), 400); });
 </script>
 <script src="/onboarding.js"></script>
+<script src="/ui-clean.js"></script>
 </body>
 </html>
