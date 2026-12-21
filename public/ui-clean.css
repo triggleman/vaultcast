@@ -257,3 +257,166 @@ html[data-ui="clean"] .wt-txt b { font-weight:600; letter-spacing:-.01em; }
 html[data-ui="clean"] .wt-txt small { color:var(--dim); }
 html[data-ui="clean"] .wt-size { background:var(--fill); color:var(--dim); font-size:11px; padding:2px 7px; }
 html[data-ui="clean"] .plustools.locked .wt-txt b::after { content:'Plus'; background:color-mix(in srgb, var(--gold) 20%, transparent); color:var(--gold); font-size:11px; font-weight:600; }
+
+/* ══ Clean, part 3: built the way Apple builds apps today ══
+   1. Two layers. Navigation (sidebar, toolbar) is a floating glass layer; content is solid and calm underneath.
+   2. Light, Dark or Automatic, with Apple's own grays.
+   3. Capsule-shaped controls, larger concentric corners, one accent color.
+   4. Home leads with four big numbers, like a product page leads with one clear fact. */
+
+@font-face { font-family:'VC Inter'; font-style:normal; font-weight:100 900; font-display:swap; src:url(/fonts/InterVariable.woff2) format('woff2'); }
+html[data-ui^="clean"] {
+  --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "VC Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ui-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "VC Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --r-xl:22px; --r-lg:20px; --r-md:14px; --r-sm:10px;
+  --glass: color-mix(in srgb, var(--panel) 70%, transparent);
+  --glass-edge: color-mix(in srgb, var(--bone) 11%, transparent);
+  --glass-shadow: 0 10px 34px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.06);
+  font-optical-sizing:auto;
+}
+/* Apple light: #f5f5f7 page, white surfaces, #1d1d1f text, Apple blue */
+html[data-ui^="clean"][data-theme="light"] {
+  --vault:#f5f5f7; --panel:#ffffff; --card:#ffffff; --card2:#fbfbfd; --input:#ffffff;
+  --line:rgba(0,0,0,.1); --line2:rgba(0,0,0,.06); --ghost:rgba(0,0,0,.05);
+  --gold:#0071e3; --ink:#ffffff; --bone:#1d1d1f; --dim:#6e6e73; --header:#f5f5f7;
+  --ok:#248a3d; --ok-bg:rgba(52,199,89,.14); --bad:#d70015; --bad-bg:rgba(255,59,48,.1);
+  --glass: rgba(255,255,255,.72); --glass-edge: rgba(0,0,0,.07);
+  --glass-shadow: 0 10px 30px rgba(0,0,0,.07), inset 0 1px 0 rgba(255,255,255,.9);
+}
+html[data-ui="clean"][data-theme="vault"], html[data-ui="clean"]:not([data-theme]) { --glass: rgba(36,36,40,.62); --glass-edge: rgba(255,255,255,.1); }
+
+/* Window: a faint wash of the accent so the glass has something to sit on */
+html[data-ui="clean"] .app { background:
+  radial-gradient(900px 520px at 0% 0%, color-mix(in srgb, var(--gold) 9%, transparent), transparent 62%),
+  radial-gradient(800px 600px at 100% 100%, color-mix(in srgb, var(--gold) 4%, transparent), transparent 60%), var(--vault); }
+html[data-ui="clean"] body { background:var(--vault); }
+
+/* Floating glass sidebar (macOS Tahoe) */
+html[data-ui="clean"] .rail { margin:10px 0 10px 10px; height:calc(100vh - 20px); box-sizing:border-box; width:224px; padding:12px 10px;
+  border-radius:var(--r-xl); border:1px solid var(--glass-edge); background:var(--glass); box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter: saturate(180%) blur(40px); backdrop-filter: saturate(180%) blur(40px); }
+html[data-ui="clean"] .railtop { padding:6px 8px 10px; }
+html[data-ui="clean"] .railbottom { border-top:0; }
+html[data-ui="clean"] .railsec { font:600 11px/1 var(--ui-font); color:var(--dim); letter-spacing:.01em; padding:16px 11px 6px; }
+html[data-ui="clean"] .railsec:first-child { padding-top:4px; }
+html:not([data-ui="clean"]) .railsec { display:none; }
+html[data-ui="clean"] .rail button { height:34px; border-radius:11px; }
+html[data-ui="clean"] .rail button.on, html[data-ui="clean"] .rail button.railplus.active { background: color-mix(in srgb, var(--bone) 10%, transparent); }
+html[data-ui="clean"] .rail button.on .ic { color:var(--gold); }
+@media (max-width: 1100px) {
+  html[data-ui="clean"] .rail { width:76px; }
+  html[data-ui="clean"] .railsec { display:none; }
+  html[data-ui="clean"] .rail button { height:auto; }
+}
+
+/* Toolbar: no bar at all, just glass capsules floating over the content */
+html[data-ui="clean"] .topbar { height:64px; padding:0 22px 0 16px; background:transparent; border:0; -webkit-backdrop-filter:none; backdrop-filter:none; }
+html[data-ui="clean"] .search, html[data-ui="clean"] .chips, html[data-ui="clean"] .tbright {
+  background:var(--glass); border:1px solid var(--glass-edge); box-shadow:var(--glass-shadow); border-radius:999px;
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); }
+html[data-ui="clean"] .search { height:38px; box-sizing:border-box; padding:0 8px 0 14px; min-width:230px; }
+html[data-ui="clean"] .search:hover { background:var(--glass); filter:brightness(1.08); }
+html[data-ui="clean"] .search kbd { border-radius:999px; padding:3px 8px; }
+html[data-ui="clean"] .chips { height:38px; box-sizing:border-box; padding:3px; align-items:center; }
+html[data-ui="clean"] .chip { border-radius:999px; height:30px; box-sizing:border-box; }
+html[data-ui="clean"] .tbright { height:38px; box-sizing:border-box; padding:3px; gap:2px; margin-left:auto; align-items:center; }
+html[data-ui="clean"] .tbright button, html[data-ui="clean"] .tbright .btnlink { border-radius:999px; height:30px; padding:0 12px; }
+html[data-ui="clean"] .bell, html[data-ui="clean"] #helpBtn { width:32px; height:30px; padding:0; }
+/* Content scrolls softly under the toolbar (scroll edge effect) */
+html[data-ui="clean"] #pages { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 22px); mask-image: linear-gradient(to bottom, transparent 0, #000 22px); }
+
+/* Pages: large titles, generous air */
+html[data-ui="clean"] .page, html[data-ui="clean"] section.page { padding:0 40px 72px; }
+html[data-ui="clean"] .phead { padding:22px 0 24px; }
+html[data-ui="clean"] .phead h1 { font:700 34px/1.1 var(--ui-display); letter-spacing:-.03em; }
+html[data-ui="clean"] .phead span { font-size:15px; margin-top:6px; }
+
+/* Content layer: solid surfaces, no borders in light, hairlines in dark */
+html[data-ui="clean"] .card, html[data-ui="clean"] section.card, html[data-ui="clean"] .wtile, html[data-ui="clean"] .ptile,
+html[data-ui="clean"] .pcard, html[data-ui="clean"] .addon, html[data-ui="clean"] .widget, html[data-ui="clean"] .acc,
+html[data-ui="clean"] .livebox, html[data-ui="clean"] .chartwrap, html[data-ui="clean"] .feed, html[data-ui="clean"] #hRev, html[data-ui="clean"] .quick button { border-radius:var(--r-lg); }
+html[data-ui="clean"][data-theme="light"] :is(.card, section.card, .wtile, .ptile, .pcard, .addon, .widget, .acc, .chartwrap, .feed, #hRev, .quick button, .gl) {
+  border-color:transparent !important; box-shadow:0 1px 2px rgba(0,0,0,.04), 0 0 0 .5px rgba(0,0,0,.05); }
+html[data-ui="clean"][data-theme="light"] .livebox { background:#f5f5f7; border-color:transparent; }
+html[data-ui="clean"][data-theme="light"] .wtile:hover, html[data-ui="clean"][data-theme="light"] .quick button:hover { box-shadow:0 8px 24px rgba(0,0,0,.08), 0 0 0 .5px rgba(0,0,0,.05); }
+
+/* Capsule controls */
+html[data-ui="clean"] button { border-radius:999px; }
+html[data-ui="clean"] :is(.quick button, .tcard, .themegrid button, .wt-head, .pt-head, .rail button, .subnav button, .search, .modal .opt, .evlist button, .gl) { border-radius:var(--r-md); }
+html[data-ui="clean"] .rail button { border-radius:11px; }
+html[data-ui="clean"] .subnav button { border-radius:var(--r-sm); }
+html[data-ui="clean"] .quick button { border-radius:var(--r-lg); }
+html[data-ui="clean"] input[type=text], html[data-ui="clean"] input[type=password], html[data-ui="clean"] input[type=number],
+html[data-ui="clean"] input[type=search], html[data-ui="clean"] select { border-radius:var(--r-sm); }
+html[data-ui="clean"][data-theme="light"] :is(input[type=text], input[type=password], input[type=number], input[type=search], textarea, select) { background:#fff; border-color:rgba(0,0,0,.12); }
+html[data-ui="clean"][data-theme="light"] :is(.card, .wtile, .pcard, #hRev) :is(input[type=text], input[type=password], input[type=number], input[type=search], textarea, select) { background:#f5f5f7; border-color:transparent; }
+/* Segmented controls: capsule track, capsule thumb */
+html[data-ui="clean"] .ctabs, html[data-ui="clean"] .seg { border-radius:999px; padding:3px; background:var(--fill); }
+html[data-ui="clean"] .ctabs button, html[data-ui="clean"] .seg button { border-radius:999px; }
+html[data-ui="clean"][data-theme="light"] :is(.ctabs, .seg) button.on { background:#fff; color:#1d1d1f; box-shadow:0 1px 3px rgba(0,0,0,.12), 0 0 0 .5px rgba(0,0,0,.04); }
+
+/* Home: at a glance */
+html[data-ui="clean"] .glance { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:14px; margin-bottom:22px; }
+html[data-ui="clean"] .gl { background:var(--panel); border:1px solid var(--line2); border-radius:var(--r-lg); padding:18px 20px 16px; display:flex; flex-direction:column; gap:6px; min-width:0;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+html[data-ui="clean"] .gl[data-k="rev"], html[data-ui="clean"] .gl[data-k="chats"] { cursor:pointer; }
+html[data-ui="clean"] .gl[data-k="rev"]:hover, html[data-ui="clean"] .gl[data-k="chats"]:hover { transform:translateY(-2px); }
+html[data-ui="clean"] .gll { display:flex; align-items:center; gap:9px; font:600 13px var(--ui-font); color:var(--dim); letter-spacing:-.005em; }
+html[data-ui="clean"] .glic { width:24px; height:24px; border-radius:7px; }
+html[data-ui="clean"] .glic svg { width:14px; height:14px; }
+html[data-ui="clean"] .gl b { font:700 40px/1.05 var(--ui-display); letter-spacing:-.035em; font-variant-numeric:tabular-nums; color:var(--bone); margin-top:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html[data-ui="clean"] .gl[data-k="rev"] b { color:var(--ok); }
+html[data-ui="clean"] .gl small { font-size:13px; color:var(--dim); }
+html[data-ui="clean"] .gl.ok small { color:var(--ok); }
+@media (max-width: 1200px) { html[data-ui="clean"] .glance { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+html:not([data-ui="clean"]) .glance { display:none; }
+/* The status card no longer repeats what the numbers above already say */
+html[data-ui="clean"] .herostat, html[data-ui="clean"] #hViewers { display:none; }
+html[data-ui="clean"] .herochips { margin-top:0; }
+html[data-ui="clean"] .hero { padding:22px 24px; }
+
+/* Lists read like Apple's inset grouped tables */
+html[data-ui="clean"] .ready > div + div { border-top:1px solid var(--line2); }
+html[data-ui="clean"] .ready > div { border-bottom:0; }
+html[data-ui="clean"] h2, html[data-ui="clean"] .sideh { font:600 19px/1.25 var(--ui-display); letter-spacing:-.02em; }
+
+/* Popovers and sheets use the glass layer too */
+html[data-ui="clean"] .dmpop, html[data-ui="clean"] .notipop, html[data-ui="clean"] .aboutpop {
+  background:var(--glass); border:1px solid var(--glass-edge); border-radius:var(--r-lg); box-shadow:0 24px 60px rgba(0,0,0,.35);
+  -webkit-backdrop-filter: saturate(180%) blur(40px); backdrop-filter: saturate(180%) blur(40px); }
+html[data-ui="clean"][data-theme="light"] :is(.dmpop, .notipop, .aboutpop) { box-shadow:0 24px 60px rgba(0,0,0,.14); }
+html[data-ui="clean"] .modal > div { border-radius:26px; }
+html[data-ui="clean"][data-theme="light"] .modal { background:rgba(0,0,0,.2); }
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-ui="clean"] :is(.rail, .search, .chips, .tbright, .dmpop, .notipop, .aboutpop) { background:var(--panel); -webkit-backdrop-filter:none; backdrop-filter:none; }
+}
+
+/* Home status card: one clean row of numbers, then your accounts and two actions */
+html[data-ui="clean"] .hero { display:flex; flex-direction:column; align-items:stretch; gap:18px; padding:22px 24px 20px; }
+html[data-ui="clean"] .livebox { order:-1; background:none !important; border:0 !important; padding:0; min-width:0; box-shadow:none !important; }
+html[data-ui="clean"] .lbtitle { font:600 19px/1.25 var(--ui-display); letter-spacing:-.02em; color:var(--bone); margin-bottom:14px; }
+html[data-ui="clean"] .lbgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(72px, 1fr)); gap:0; }
+html[data-ui="clean"] .lbgrid > div { padding:0 14px; text-align:left; display:flex; flex-direction:column; gap:2px; }
+html[data-ui="clean"] .lbgrid > div:first-child { padding-left:0; }
+html[data-ui="clean"] .lbgrid > div + div { border-left:1px solid var(--line2); }
+html[data-ui="clean"] .lbgrid b { font-size:28px; }
+html[data-ui="clean"] .lbgrid small { color:var(--dim); }
+html[data-ui="clean"] .heroL { border-top:1px solid var(--line2); padding-top:16px; }
+html[data-ui="clean"] .heroL > div { flex-direction:row !important; align-items:center; justify-content:space-between; gap:14px; width:100%; flex-wrap:wrap; }
+html[data-ui="clean"] .heroL .row { margin-top:0 !important; }
+
+/* Toolbar capsule: plain buttons inside, the capsule is the surface */
+html[data-ui="clean"] .tbright button.ghost, html[data-ui="clean"] .tbright .btnlink { background:transparent; }
+html[data-ui="clean"] .tbright button.ghost:hover { background:var(--fill); }
+
+/* Settings → Appearance: Style and Appearance sit in one grouped card, like System Settings */
+html[data-ui="clean"] [data-subpage="appearance"] > .sethead:nth-of-type(1), html[data-ui="clean"] [data-subpage="appearance"] > .sethead:nth-of-type(2) {
+  background:var(--panel); padding:16px 18px; margin:0 !important; align-items:center; }
+html[data-ui="clean"] [data-subpage="appearance"] > .sethead:nth-of-type(1) { border-radius:var(--r-lg) var(--r-lg) 0 0; }
+html[data-ui="clean"] [data-subpage="appearance"] > .sethead:nth-of-type(2) { border-radius:0 0 var(--r-lg) var(--r-lg); border-top:1px solid var(--line2); margin-bottom:28px !important; }
+html[data-ui="clean"] [data-subpage="appearance"] > .sethead h2 { font-size:15px; }
+html[data-ui="clean"][data-theme="light"] [data-subpage="appearance"] > .sethead:is(:nth-of-type(1), :nth-of-type(2)) { box-shadow:0 0 0 .5px rgba(0,0,0,.05); }
+html[data-ui="clean"] .seg button { padding:6px 14px; }
+html[data-ui="clean"] .homegrid > .hero { align-self:start; }
+html[data-ui="clean"] .hero { flex-wrap:nowrap; } html[data-ui="clean"] .hero > * { flex:none; }
