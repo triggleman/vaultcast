@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VaultCast — Dashboard</title>
 <link rel="icon" type="image/png" href="/favicon.png">
-<script>try { document.documentElement.dataset.theme = localStorage.getItem('vc-theme') || 'vault'; } catch { document.documentElement.dataset.theme = 'vault'; }
+<script>try { const t = localStorage.getItem('vc-theme') || 'vault'; document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'vault' : 'light') : t; } catch { document.documentElement.dataset.theme = 'vault'; }
 try { document.documentElement.dataset.ui = localStorage.getItem('vc-ui') || 'clean'; } catch { document.documentElement.dataset.ui = 'clean'; }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1283,6 +1283,8 @@ label { font-size:12px; letter-spacing:0; }
           <div data-subpage="appearance">
             <div class="sethead" style="margin-bottom:18px"><div><h2 style="margin:0">Style</h2><p class="note" style="margin:4px 0 0">Clean is the new look. Classic is the original VaultCast style.</p></div>
               <div class="seg" id="uiSeg"><button data-ui="clean">Clean</button><button data-ui="classic">Classic</button></div></div>
+            <div class="sethead" style="margin-bottom:18px"><div><h2 style="margin:0">Appearance</h2><p class="note" style="margin:4px 0 0">Automatic follows your computer's light or dark setting.</p></div>
+              <div class="seg" id="apSeg"><button data-ap="light">Light</button><button data-ap="dark">Dark</button><button data-ap="auto">Automatic</button></div></div>
             <div class="sethead"><div><h2 style="margin:0">Theme</h2><p class="note" style="margin:4px 0 0">Applies right away and is remembered. Your OBS overlays keep their own look.</p></div><span class="note" id="themeCount"></span></div>
             <div class="themegrid" id="themeGrid"></div>
             <select id="appTheme" hidden></select><div id="swatches" hidden></div>
@@ -1386,13 +1388,26 @@ const $ = id => document.getElementById(id);
 // ---------- app theme ----------
 const APP_THEMES = { vault:'#F7C948', dark:'#5B8CFF', midnight:'#5865F2', twilight:'#A970FF', groove:'#1DB954', ocean:'#2DD4BF', crimson:'#E63946', forest:'#7BD389', arctic:'#88C0D0',
   sunset:'#FF7A59', synthwave:'#FF4FD8', ember:'#FF8A1F', cyber:'#FCEE0A', sakura:'#FF9EC7', light:'#2563EB', paper:'#B7791F', frost:'#0EA5E9' };
+// Appearance like macOS: Light, Dark or Automatic (follows the computer's setting)
+const mqDark = matchMedia('(prefers-color-scheme: dark)');
+const LIGHT_THEMES = ['light', 'paper', 'frost'];
 function setAppTheme(t) {
-  if (!APP_THEMES[t]) t = 'vault';
-  document.documentElement.dataset.theme = t;
+  const auto = t === 'auto';
+  if (!auto && !APP_THEMES[t]) t = 'vault';
+  const real = auto ? (mqDark.matches ? 'vault' : 'light') : t;
+  document.documentElement.dataset.theme = real;
   try { localStorage.setItem('vc-theme', t); } catch {}
-  $('appTheme').value = t;
-  document.querySelectorAll('#swatches i').forEach(i => i.classList.toggle('on', i.dataset.t === t));
+  $('appTheme').value = real;
+  document.querySelectorAll('#swatches i').forEach(i => i.classList.toggle('on', i.dataset.t === real));
+  const mode = auto ? 'auto' : LIGHT_THEMES.includes(real) ? 'light' : 'dark';
+  document.querySelectorAll('#apSeg button').forEach(b => b.classList.toggle('on', b.dataset.ap === mode));
 }
+mqDark.addEventListener('change', () => { try { if (localStorage.getItem('vc-theme') === 'auto') { setAppTheme('auto'); renderThemeGrid?.(); setTimeout(() => window.drawChart?.(), 50); } } catch {} });
+document.querySelectorAll('#apSeg button').forEach(b => b.onclick = () => {
+  const cur = document.documentElement.dataset.theme;
+  const t = b.dataset.ap === 'auto' ? 'auto' : b.dataset.ap === 'light' ? (LIGHT_THEMES.includes(cur) ? cur : 'light') : (LIGHT_THEMES.includes(cur) ? 'vault' : cur);
+  setAppTheme(t); renderThemeGrid(); setTimeout(() => window.drawChart?.(), 50);
+});
 for (const [t, c] of Object.entries(APP_THEMES)) {
   const i = document.createElement('i'); i.dataset.t = t; i.style.background = c; i.title = t; i.onclick = () => setAppTheme(t);
   $('swatches').append(i);
@@ -1408,7 +1423,7 @@ function setUiStyle(u) {
 }
 document.querySelectorAll('#uiSeg button').forEach(b => b.onclick = () => setUiStyle(b.dataset.ui));
 setUiStyle(document.documentElement.dataset.ui);
-setAppTheme(document.documentElement.dataset.theme);
+setAppTheme((() => { try { return localStorage.getItem('vc-theme') || 'vault'; } catch { return 'vault'; } })());
 let state = null;
 
 // VaultCast+
@@ -2280,6 +2295,7 @@ function showRevenue(r) {
   $('hRevPlats').innerHTML = plats.map(([p, v]) => `<div class="revplat"><img src="/icons/${p}.png" alt=""><b>${money(v)}</b><span>${PLATFORMS[p]?.label || p}</span></div>`).join('');
   $('hRevList').innerHTML = (r.recent || []).length ? r.recent.map(x => `<div class="revitem"><img src="/icons/${x.platform}.png" alt=""><b>${revEsc(x.name)}</b><span class="rl">${revEsc(x.label)}</span><span class="rv">+${money(x.value)}</span></div>`).join('')
     : '<div class="note">Paid events show up here with what they\'re worth to you.</div>';
+  window.vcGlance?.();
 }
 function fillRevenueSettings() {
   const st = state?.addons?.find?.(a => a.name === 'revenue')?.settings || {};
@@ -2473,10 +2489,11 @@ function renderHome() {
   document.querySelectorAll('.ver').forEach(e => e.textContent = state.version || '');
   const plats = Object.keys(PLATFORMS);
   const enabled = plats.filter(p => state.config.platforms[p]?.enabled);
-  const live = plats.filter(p => state.status[p]?.state === 'connected');
+  const live = plats.filter(p => state.status[p]?.state === 'connected' && state.config.platforms[p]?.enabled);
   $('hDot').className = 'dot ' + (live.length ? 'connected' : 'offline');
   $('hDot').parentElement.className = 'herostat ' + (live.length ? 'connected' : 'offline');
   $('hConn').textContent = live.length ? `Reading ${live.length} of ${enabled.length} chats` : enabled.length ? 'No chats live yet' : 'No chats turned on';
+  window.vcHomeData = { live: live.filter(p => enabled.includes(p)).map(p => PLATFORMS[p].label), enabled: enabled.length, viewers: { ...(typeof viewersNow !== 'undefined' ? viewersNow : state.viewers || {}) }, messages: state.stats?.total ?? 0 };
   // logged-in accounts
   const acc = $('hAccounts'); acc.textContent = '';
   for (const p of plats) {
@@ -2527,6 +2544,7 @@ function renderHome() {
   const pin = $('hPinned'); pin.textContent = '';
   if (lastPinned?.pinned) { const b = document.createElement('b'); b.textContent = (lastPinned.pinned.user?.name || '') + ': '; pin.append(b, lastPinned.pinned.text || ''); }
   else pin.textContent = 'Nothing pinned.';
+  window.vcGlance?.();
   // current settings strip
   const opt = id => $(id)?.selectedOptions?.[0]?.textContent || '–';
   const strip = [

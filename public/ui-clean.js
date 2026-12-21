@@ -84,8 +84,44 @@
       if (clean) b.querySelector('.sublbl').textContent = b.dataset.origText.replace(/^[^\p{L}\p{N}]+/u, '').trim();
     });
   }
-  window.vcApplyUiIcons = apply;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+
+  // ── Sidebar groups, like the section headers in a macOS sidebar ──
+  function railGroups() {
+    const nav = document.querySelector('.rail .railnav:not(.railbottom)');
+    if (!nav || nav.querySelector('.railsec')) return;
+    const head = (before, text) => { const b = nav.querySelector(`[data-go="${before}"]`); if (!b) return; const h = document.createElement('div'); h.className = 'railsec'; h.textContent = text; b.before(h); };
+    head('home', 'Stream'); head('overlay', 'On screen'); head('chat', 'Community');
+  }
+
+  // ── Home "at a glance": four big numbers, the way apple.com leads with one clear fact ──
+  const fmt = n => Number(n || 0).toLocaleString();
+  function glance() {
+    if (document.documentElement.dataset.ui !== 'clean') return;
+    const body = document.querySelector('[data-page="home"] .pbody');
+    if (!body) return;
+    let g = document.getElementById('vcGlance');
+    if (!g) {
+      g = document.createElement('div'); g.id = 'vcGlance'; g.className = 'glance';
+      const tile = (k, ic, color, label) => `<div class="gl" data-k="${k}"><div class="gll"><span class="glic sym" style="--ic:${color}">${svg(ic)}</span>${label}</div><b>–</b><small></small></div>`;
+      g.innerHTML = tile('viewers', 'eye', C.teal, 'Watching now') + tile('msgs', 'chat', C.blue, 'Chat messages') + tile('rev', 'chart', C.green, 'Potential revenue') + tile('chats', 'link', C.indigo, 'Chats');
+      g.querySelector('[data-k="rev"]').onclick = () => document.getElementById('hRev')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      g.querySelector('[data-k="chats"]').onclick = () => document.querySelector('.rail [data-go="connections"]')?.click();
+      body.prepend(g);
+    }
+    const d = window.vcHomeData || {};
+    const v = Object.values(d.viewers || {}).filter(n => n != null);
+    const set = (k, big, small) => { const t = g.querySelector(`[data-k="${k}"]`); t.querySelector('b').textContent = big; t.querySelector('small').textContent = small; };
+    set('viewers', v.length ? fmt(v.reduce((a, b) => a + Number(b || 0), 0)) : '–', v.length ? `across ${v.length} platform${v.length > 1 ? 's' : ''}` : 'Shows when you go live');
+    set('msgs', fmt(d.messages), 'this session');
+    set('rev', document.getElementById('hRevTotal')?.textContent || '$0.00', 'after platform cuts · only you');
+    const live = d.live || [];
+    set('chats', d.enabled ? `${live.length} of ${d.enabled}` : '0', live.length ? (live.length === d.enabled ? 'All connected' : 'Some aren\u2019t live yet') : 'Open Connections to start');
+    g.querySelector('[data-k="chats"]').classList.toggle('ok', !!live.length && live.length === d.enabled);
+  }
+  window.vcGlance = glance;
+  window.vcApplyUiIcons = () => { apply(); railGroups(); glance(); };
+  const all = () => { apply(); railGroups(); glance(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all); else all();
   // Quick actions and some tiles are built after load
-  setTimeout(apply, 600); setTimeout(apply, 2500);
+  setTimeout(all, 600); setTimeout(all, 2500);
 })();
