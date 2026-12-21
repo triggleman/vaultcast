@@ -6,7 +6,7 @@
 <title>VaultCast — Dashboard</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>try { const t = localStorage.getItem('vc-theme') || 'vault'; document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'vault' : 'light') : t; } catch { document.documentElement.dataset.theme = 'vault'; }
-try { document.documentElement.dataset.ui = localStorage.getItem('vc-ui') || 'clean'; } catch { document.documentElement.dataset.ui = 'clean'; }</script>
+document.documentElement.dataset.ui = 'clean';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1281,8 +1281,6 @@ label { font-size:12px; letter-spacing:0; }
         </nav>
         <div>
           <div data-subpage="appearance">
-            <div class="sethead" style="margin-bottom:18px"><div><h2 style="margin:0">Style</h2><p class="note" style="margin:4px 0 0">Clean is the new look. Classic is the original VaultCast style.</p></div>
-              <div class="seg" id="uiSeg"><button data-ui="clean">Clean</button><button data-ui="classic">Classic</button></div></div>
             <div class="sethead" style="margin-bottom:18px"><div><h2 style="margin:0">Appearance</h2><p class="note" style="margin:4px 0 0">Automatic follows your computer's light or dark setting.</p></div>
               <div class="seg" id="apSeg"><button data-ap="light">Light</button><button data-ap="dark">Dark</button><button data-ap="auto">Automatic</button></div></div>
             <div class="sethead"><div><h2 style="margin:0">Theme</h2><p class="note" style="margin:4px 0 0">Applies right away and is remembered. Your OBS overlays keep their own look.</p></div><span class="note" id="themeCount"></span></div>
@@ -1414,15 +1412,15 @@ for (const [t, c] of Object.entries(APP_THEMES)) {
 }
 $('appTheme').onchange = () => setAppTheme($('appTheme').value);
 // Style: Clean (new, default) or Classic
-function setUiStyle(u) {
-  u = u === 'classic' ? 'classic' : 'clean';
+function setUiStyle() {
+  const u = 'clean';   // 1.20: the new look is the only look
   document.documentElement.dataset.ui = u;
   try { localStorage.setItem('vc-ui', u); } catch {}
   document.querySelectorAll('#uiSeg button').forEach(b => b.classList.toggle('on', b.dataset.ui === u));
   window.vcApplyUiIcons?.();
 }
 document.querySelectorAll('#uiSeg button').forEach(b => b.onclick = () => setUiStyle(b.dataset.ui));
-setUiStyle(document.documentElement.dataset.ui);
+setUiStyle();
 setAppTheme((() => { try { return localStorage.getItem('vc-theme') || 'vault'; } catch { return 'vault'; } })());
 let state = null;
 
@@ -3261,7 +3259,7 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
   { v: '1.20.0', date: 'December 21, 2026', title: 'A brand new look', sub: 'Simple, clean and calm, with light and dark modes. Plus: see what your stream is earning.', items: [
-    ['✦', 'New look', 'A floating sidebar, big clear titles and softer cards. Prefer the old style? Settings → Appearance → Style → Classic.'],
+    ['✦', 'New look', 'A floating sidebar, big clear titles, softer cards and rounded controls.'],
     ['◐', 'Light, Dark or Automatic', 'Settings → Appearance. Automatic follows your computer\'s setting.'],
     ['＄', 'Potential revenue', 'An estimate of what this stream earned after each platform\'s cut, on Home and in the chat window. Only you see it.'],
     ['K', 'Kick KICKs', 'KICKs tips show up in chat, alerts, the hype train, credits and revenue.'],

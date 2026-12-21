@@ -434,3 +434,7 @@ html[data-ui="clean"] h2.blockh:has(+ .quick), html[data-ui="clean"] #hQuick { d
 
 /* Check for updates stays in the toolbar capsule */
 html[data-ui="clean"] .tbright #updCheckTop { font-size:13px; font-weight:500; color:var(--bone); }
+/* 1.20: Style row removed, so Appearance is a single rounded card */
+html[data-ui="clean"] [data-subpage="appearance"] > .sethead:nth-of-type(1) { border-radius:var(--r-lg); margin-bottom:28px !important; }
+html[data-ui="clean"] [data-subpage="appearance"] > .sethead:nth-of-type(2) { background:none; padding:0; border:0; border-radius:0; box-shadow:none !important; margin-bottom:12px !important; }
+html[data-ui="clean"] [data-subpage="appearance"] > .sethead:nth-of-type(2) h2 { font-size:19px; }
