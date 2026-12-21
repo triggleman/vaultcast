@@ -1,9 +1,41 @@
 import { LiveChat } from 'youtube-chat';
+import { createRequire } from 'module';
 import { PROVIDERS } from '../accounts/index.js';
 
 // No API key needed: youtube-chat reads the same live-chat feed the YouTube website uses.
 // When you're not live it waits and checks again every `retrySeconds`.
 // Viewer count: read from the public watch page (no API quota). Logged in? The API is the backup.
+// youtube-chat drops gifted-membership announcements, so read them from the raw chat data it fetches.
+// Its request code looks parseChatData up on the parser module each time, so wrapping it here is enough.
+let onGiftPurchase = null;
+try {
+  const parser = createRequire(import.meta.url)('youtube-chat/dist/parser.js');
+  if (typeof parser.parseChatData === 'function' && !parser.parseChatData.__vc) {
+    const orig = parser.parseChatData;
+    const wrapped = data => {
+      try {
+        for (const a of data?.continuationContents?.liveChatContinuation?.actions || []) {
+          const r = a?.addChatItemAction?.item?.liveChatSponsorshipsGiftPurchaseAnnouncementRenderer;
+          if (r) onGiftPurchase?.(r);
+        }
+      } catch (e) { console.warn('[youtube] gift parse:', e.message); }
+      return orig(data);
+    };
+    wrapped.__vc = true;
+    parser.parseChatData = wrapped;
+  }
+} catch (e) { console.warn('[youtube] gifted memberships not available:', e.message); }
+
+/** A "Gifted 5 memberships" announcement → { id, name, avatar, channelId, count } */
+export function parseGiftPurchase(r) {
+  const h = r?.header?.liveChatSponsorshipsHeaderRenderer || {};
+  const text = (h.primaryText?.runs || []).map(x => x.text || '').join('') || h.primaryText?.simpleText || '';
+  const count = Number((text.replace(/[,.\s](?=\d{3}\b)/g, '').match(/\d+/) || [])[0]) || 1;
+  const thumbs = h.authorPhoto?.thumbnails || [];
+  return { id: r.id, name: (h.authorName?.simpleText || 'someone').replace(/^@/, ''), avatar: thumbs[thumbs.length - 1]?.url || null,
+    channelId: r.authorExternalChannelId || null, count, ts: r.timestampUsec ? Number(r.timestampUsec) / 1000 : Date.now() };
+}
+
 async function youtubeViewers(videoId, accounts, userId) {
   try {
     const res = await fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
@@ -67,6 +99,16 @@ export default function youtube(hub, cfg, { accounts, userId } = {}) {
       if (hub.status.youtube?.state !== 'connected') return;
       console.warn('[youtube]', text);
     });
+
+    const seenGifts = new Set();
+    onGiftPurchase = r => {
+      const g = parseGiftPurchase(r);
+      if (!g.id || seenGifts.has(g.id)) return;
+      seenGifts.add(g.id); if (seenGifts.size > 500) seenGifts.clear();
+      hub.push({ platform: 'youtube', kind: 'event', sourceId: g.id, ts: g.ts,
+        user: { id: g.channelId, name: g.name, avatar: g.avatar, roles: { member: true, sub: true } },
+        text: '', event: { type: 'giftsub', label: `gifted ${g.count} membership${g.count === 1 ? '' : 's'}`, amount: g.count } });
+    };
 
     chat.on('chat', item => {
       const parts = item.message.map(m => 'text' in m

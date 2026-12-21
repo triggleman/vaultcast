@@ -35,13 +35,13 @@ const SIX_HOURS = 6 * 3600e3;
 
 export default {
   name: 'Potential Revenue',
-  description: 'Estimates what this stream earned from subs, bits, Super Chats, gifts and rants after each platform\u2019s cut. Only you see it.',
+  description: 'Estimates what this stream earned from subs, bits, KICKs, Super Chats, memberships, gifts and rants after each platform\u2019s cut. Only you see it.',
   enabledByDefault: true,
   defaults: {
     // What YOU get, in US dollars, after the platform's cut
     twitchTier1: 2.50, twitchTier2: 5.00, twitchTier3: 12.50, twitchPrime: 2.50, twitchBit: 0.01,
     youtubeShare: 70, youtubeMember: 3.49,
-    kickSub: 4.75,
+    kickSub: 4.75, kickKick: 0.0095,   // KICKs: about a cent each, 95% to you
     tiktokCoin: 0.005,
     rumbleShare: 80, rumbleSub: 5.00,
     showInChat: true          // the green "+$2.50" next to paid events in the chat window
@@ -73,6 +73,7 @@ export default {
         case 'youtube:superchat': return moneyToUsd(e.amount) * s.youtubeShare / 100;
         case 'youtube:member': return s.youtubeMember;
         case 'youtube:giftsub': return s.youtubeMember * n;
+        case 'kick:cheer': return (Number(e.amount) || 0) * (s.kickKick ?? 0.0095);
         case 'kick:sub': return s.kickSub;
         case 'kick:giftsub': return s.kickSub * n;
         case 'tiktok:gift': return (Number(e.coins) || 0) * s.tiktokCoin;

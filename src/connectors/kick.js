@@ -71,9 +71,9 @@ export default function kick(hub, cfg) {
     if (!cfg.channel && !cfg.chatroomId) return hub.setStatus('kick', 'disabled', 'no channel set');
     hub.setStatus('kick', 'connecting', cfg.channel);
 
-    let chatroomId = cfg.chatroomId;
+    let chatroomId = cfg.chatroomId, channelId = cfg.channelId;
     if (!chatroomId) {
-      try { ({ chatroomId } = await lookupChatroomId(cfg.channel)); }
+      try { ({ chatroomId, channelId } = await lookupChatroomId(cfg.channel)); }
       catch (e) {
         hub.setStatus('kick', 'error', `${/blocked/.test(e.message) ? e.message : 'Kick lookup failed'} — paste your Chatroom ID, retrying in 60s`);
         retry = setTimeout(connect, 60_000);
@@ -81,7 +81,14 @@ export default function kick(hub, cfg) {
       }
       if (!chatroomId) return hub.setStatus('kick', 'error', 'could not find chatroom id');
       cfg.chatroomId = String(chatroomId);   // remember it for next time (saved by the server)
-      hub.emit('config-learned', { platform: 'kick', chatroomId: cfg.chatroomId });
+      if (channelId) cfg.channelId = String(channelId);
+      hub.emit('config-learned', { platform: 'kick', chatroomId: cfg.chatroomId, ...(channelId ? { channelId: cfg.channelId } : {}) });
+    } else if (!channelId && cfg.channel) {
+      // KICKs arrive on the channel's own feed, which needs the channel id (older setups only saved the chatroom id)
+      try {
+        ({ channelId } = await lookupChatroomId(cfg.channel));
+        if (channelId) { cfg.channelId = String(channelId); hub.emit('config-learned', { platform: 'kick', channelId: cfg.channelId }); }
+      } catch {}
     }
 
     const url = `wss://ws-${pusher.cluster}.pusher.com/app/${pusher.key}?protocol=7&client=js&version=8.4.0&flash=false`;
@@ -91,13 +98,24 @@ export default function kick(hub, cfg) {
     // Keep-alive: quiet chats otherwise get dropped
     const keepAlive = setInterval(() => { try { ws?.readyState === 1 && ws.send(JSON.stringify({ event: 'pusher:ping', data: {} })); } catch {} }, 60_000);
 
+    // Short memory of events already shown, since some arrive on two feeds
+    const recentKeys = new Map();
+    const seen = key => {
+      const now = Date.now();
+      for (const [k, t] of recentKeys) if (now - t > 15_000) recentKeys.delete(k);
+      if (recentKeys.has(key)) return true;
+      recentKeys.set(key, now); return false;
+    };
+
     ws.on('message', raw => {
       let msg; try { msg = JSON.parse(raw.toString()); } catch { return; }
       const data = typeof msg.data === 'string' ? safeJSON(msg.data) : msg.data;
 
       switch (msg.event) {
         case 'pusher:connection_established':
-          ws.send(JSON.stringify({ event: 'pusher:subscribe', data: { auth: '', channel: `chatrooms.${chatroomId}.v2` } }));
+          // Chat, subs and bans come on chatrooms.<id>.v2, gifted subs on chatroom_<id>, KICKs on channel_<channel id>
+          for (const channel of [`chatrooms.${chatroomId}.v2`, `chatroom_${chatroomId}`, ...(channelId ? [`channel_${channelId}`] : [])])
+            ws.send(JSON.stringify({ event: 'pusher:subscribe', data: { auth: '', channel } }));
           break;
         case 'pusher_internal:subscription_succeeded':
           backoff = 2;
@@ -112,6 +130,7 @@ export default function kick(hub, cfg) {
           hub.setStatus('kick', 'error', lastClose);
           break;
         case 'App\\Events\\ChatMessageEvent': {
+          if (msg.channel && !msg.channel.endsWith('.v2')) break;   // chat only comes on the .v2 feed
           const s = data.sender || {};
           const badges = (s.identity?.badges || []).map(b => b.type);
           hub.push({
@@ -136,13 +155,26 @@ export default function kick(hub, cfg) {
           hub.remove({ platform: 'kick', userName: data?.user?.slug || data?.user?.username });
           break;
         case 'App\\Events\\SubscriptionEvent':
+          if (seen(`sub|${data.username}|${data.months || 1}`)) break;
           hub.push({ platform: 'kick', kind: 'event', user: { name: data.username },
             text: '', event: { type: 'sub', label: `subscribed · ${data.months || 1} months` } });
           break;
-        case 'App\\Events\\GiftedSubscriptionsEvent':
+        case 'App\\Events\\GiftedSubscriptionsEvent': {
+          // It can arrive on more than one feed; count it once
+          const key = `${data.gifter_username}|${(data.gifted_usernames || []).join(',')}`;
+          if (seen(key)) break;
           hub.push({ platform: 'kick', kind: 'event', user: { name: data.gifter_username },
             text: '', event: { type: 'giftsub', label: `gifted ${data.gifted_usernames?.length || 1} subs`, amount: data.gifted_usernames?.length || 1 } });
           break;
+        }
+        case 'KicksGifted': {
+          // KICKs: Kick's tips, about a cent each, so they count like bits (alerts, hype train, credits, revenue)
+          const amount = Number(data?.gift?.amount) || 0;
+          if (!amount || seen(`kicks|${data?.gift?.gift_id || ''}|${data?.sender?.username || ''}|${amount}|${data?.created_at || ''}`)) break;
+          hub.push({ platform: 'kick', kind: 'event', user: { name: data?.sender?.username || 'someone', color: data?.sender?.identity?.color || null },
+            text: String(data?.message || ''), event: { type: 'cheer', label: `sent ${amount.toLocaleString('en-US')} KICKs${data?.gift?.name ? ' · ' + data.gift.name : ''}`, amount, kicks: true } });
+          break;
+        }
       }
     });
 
