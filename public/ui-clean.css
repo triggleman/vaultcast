@@ -1,0 +1,213 @@
+/* VaultCast "Clean" look: an Apple-style pass over the dashboard.
+   Only active with <html data-ui="clean"> (the default). Settings → Appearance → Style switches back to Classic.
+   Colors still come from the theme (themes.css); this file changes type, spacing, shapes, materials and motion. */
+
+/* ── Default (Vault) theme, refined: true black, system grays, white text, gold accent ── */
+html[data-ui^="clean"][data-theme="vault"], html[data-ui^="clean"]:not([data-theme]) {
+  --vault:#000000; --panel:#1c1c1e; --card:#232326; --card2:#161618; --input:#2a2a2d;
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.06); --ghost:rgba(255,255,255,.08);
+  --gold:#F5C542; --ink:#1a1405; --bone:#f5f5f7; --dim:#98989f; --header:#000000;
+  --ok:#30d158; --ok-bg:rgba(48,209,88,.14); --bad:#ff453a; --bad-bg:rgba(255,69,58,.14);
+}
+html[data-ui^="clean"] {
+  --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --ui-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --r-lg:18px; --r-md:12px; --r-sm:10px;
+  --fill: color-mix(in srgb, var(--bone) 9%, transparent);
+  --fill-2: color-mix(in srgb, var(--bone) 14%, transparent);
+  --sep: color-mix(in srgb, var(--bone) 10%, transparent);
+  --material: color-mix(in srgb, var(--vault) 72%, transparent);
+  --ease: cubic-bezier(.25,.1,.25,1);
+}
+
+/* ── Type ── */
+html[data-ui="clean"] body { font: 14px/1.47 var(--ui-font); letter-spacing:-.006em; -webkit-font-smoothing:antialiased; background:var(--vault); }
+html[data-ui="clean"] button, html[data-ui="clean"] input, html[data-ui="clean"] select, html[data-ui="clean"] textarea,
+html[data-ui="clean"] label, html[data-ui="clean"] .brand b, html[data-ui="clean"] .pname, html[data-ui="clean"] h2 { font-family: var(--ui-font); }
+html[data-ui="clean"] h2 { font-size:17px; font-weight:600; letter-spacing:-.015em; }
+html[data-ui="clean"] h2 small { font-family:var(--ui-font); font-size:13px; }
+html[data-ui="clean"] .note { color:var(--dim); }
+/* Numbers: clean tabular figures instead of the old monospace look */
+html[data-ui="clean"] .goalnow, html[data-ui="clean"] .stat, html[data-ui="clean"] .lbgrid b, html[data-ui="clean"] .legend b,
+html[data-ui="clean"] .settingsstrip b, html[data-ui="clean"] .search kbd {
+  font-family: var(--ui-display); font-variant-numeric: tabular-nums; letter-spacing:-.01em;
+}
+
+/* ── Sidebar: macOS-style, icon + label ── */
+html[data-ui="clean"] .rail { width:212px; padding:14px 10px; gap:2px; background:var(--material); border-right:1px solid var(--line2);
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); }
+html[data-ui="clean"] .railtop { justify-content:flex-start; gap:10px; align-items:center; padding:4px 8px 18px; }
+html[data-ui="clean"] .railtop::after { content:'VaultCast'; font:600 17px/1 var(--ui-display); letter-spacing:-.02em; color:var(--bone); }
+html[data-ui="clean"] .raillogo { width:30px; height:30px; filter:none; }
+html[data-ui="clean"] .railnav { gap:2px; }
+html[data-ui="clean"] .rail button { flex-direction:row; justify-content:flex-start; gap:11px; padding:0 11px; height:36px; border-radius:var(--r-sm);
+  font:500 14px/1 var(--ui-font); letter-spacing:-.01em; color:var(--bone); transition: background-color .18s var(--ease), color .18s var(--ease); }
+html[data-ui="clean"] .rail button .ic { width:20px; display:grid; place-items:center; font-size:16px; color:var(--dim); opacity:1; }
+html[data-ui="clean"] .rail button .ic svg { width:19px; height:19px; }
+html[data-ui="clean"] .rail button:hover { background:var(--fill); }
+html[data-ui="clean"] .rail button.on, html[data-ui="clean"] .rail button.railplus.active { background: color-mix(in srgb, var(--gold) 18%, transparent); color:var(--bone); }
+html[data-ui="clean"] .rail button.on .ic { color:var(--gold); }
+html[data-ui="clean"] .rail button.on::before { display:none; }
+html[data-ui="clean"] .railbottom { border-top:1px solid var(--line2); padding-top:10px; margin-top:auto; }
+html[data-ui="clean"] .plusmk { width:19px; height:19px; border-radius:6px; font-size:14px; box-shadow:none; }
+@media (max-width: 1100px) {
+  html[data-ui="clean"] .rail { width:68px; padding:12px 8px; }
+  html[data-ui="clean"] .railtop { justify-content:center; padding:4px 0 14px; } html[data-ui="clean"] .railtop::after { display:none; }
+  html[data-ui="clean"] .rail button { flex-direction:column; height:auto; padding:8px 2px 7px; gap:4px; font-size:10.5px; justify-content:center; }
+}
+
+/* ── Top bar: translucent material ── */
+html[data-ui="clean"] .topbar { height:54px; gap:10px; padding:0 20px; background:var(--material); border-bottom:1px solid var(--line2);
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px); position:relative; z-index:5; }
+html[data-ui="clean"] .brand small { font:600 10px/1 var(--ui-font); letter-spacing:.06em; text-transform:uppercase; }
+html[data-ui="clean"] .brand b { font-size:14px; font-weight:600; letter-spacing:-.01em; }
+html[data-ui="clean"] .search { background:var(--fill); border:0; border-radius:var(--r-sm); padding:7px 12px; min-width:200px; color:var(--dim); transition: background-color .18s; }
+html[data-ui="clean"] .search:hover { background:var(--fill-2); }
+html[data-ui="clean"] .search kbd { border:0; background:var(--fill); border-radius:5px; padding:2px 6px; font-size:11px; margin-left:auto; }
+html[data-ui="clean"] .chips { border:0; background:var(--fill); border-radius:var(--r-sm); padding:2px; gap:2px; }
+html[data-ui="clean"] .chip { border:0; border-radius:8px; padding:5px 10px; color:var(--dim); font-size:12.5px; }
+html[data-ui="clean"] .chip:hover { background:var(--fill-2); }
+html[data-ui="clean"] .tbright { gap:8px; }
+html[data-ui="clean"] .tbright button, html[data-ui="clean"] .tbright .btnlink { border:0; background:transparent; color:var(--bone); border-radius:var(--r-sm); font-weight:500; }
+html[data-ui="clean"] .tbright button:hover { background:var(--fill); }
+html[data-ui="clean"] .credit { font:500 12px var(--ui-font); letter-spacing:0; text-transform:none; color:var(--dim); }
+
+/* ── Pages: large titles, no busy header band ── */
+html[data-ui="clean"] .page, html[data-ui="clean"] section.page { padding:0 36px 60px; max-width:1360px; }
+html[data-ui="clean"] .phead { display:block; padding:34px 0 22px; margin:0 0 6px; border:0; background:none; }
+html[data-ui="clean"] .phead h1 { font:700 34px/1.12 var(--ui-display); letter-spacing:-.028em; }
+html[data-ui="clean"] .phead span { display:block; margin-top:6px; font-size:15px; color:var(--dim); letter-spacing:-.01em; }
+html[data-ui="clean"] .pbody > * + * { margin-top:22px; }
+html[data-ui="clean"] .blockh, html[data-ui="clean"] .band, html[data-ui="clean"] #hRev { border-top:0; padding-top:0; margin-top:34px !important; }
+
+/* ── Cards and grouped surfaces ── */
+html[data-ui="clean"] .card, html[data-ui="clean"] section.card, html[data-ui="clean"] .wtile, html[data-ui="clean"] .ptile,
+html[data-ui="clean"] .pcard, html[data-ui="clean"] .addon, html[data-ui="clean"] .widget, html[data-ui="clean"] .acc {
+  background:var(--panel); border:1px solid var(--line2); border-radius:var(--r-lg); box-shadow:none;
+  transition: border-color .2s var(--ease), box-shadow .25s var(--ease), transform .25s var(--ease);
+}
+html[data-ui="clean"] .pcard { box-shadow:none; }
+html[data-ui="clean"] .wtile:hover, html[data-ui="clean"] .ptile.added:hover { border-color:var(--line); box-shadow:0 8px 28px rgba(0,0,0,.28); }
+html[data-ui="clean"] .wtile.open { border-color:var(--line); box-shadow:0 18px 50px rgba(0,0,0,.35); }
+html[data-ui="clean"] .livebox, html[data-ui="clean"] .chartwrap, html[data-ui="clean"] .feed, html[data-ui="clean"] .settingsstrip {
+  background:var(--panel); border:1px solid var(--line2); border-radius:var(--r-lg);
+}
+html[data-ui="clean"] .livebox { background:var(--card2); }
+html[data-ui="clean"] .feed .fm { border-bottom-color:var(--line2); padding:8px 14px; }
+html[data-ui="clean"] .settingsstrip > div { border-right-color:var(--line2); padding:14px 16px; }
+html[data-ui="clean"] .settingsstrip span { font:600 11px var(--ui-font); letter-spacing:.02em; text-transform:none; }
+
+/* ── Home ── */
+html[data-ui="clean"] .hero { padding:26px; }
+html[data-ui="clean"] .herologo { width:104px; height:104px; filter: drop-shadow(0 12px 30px color-mix(in srgb, var(--gold) 22%, transparent)); }
+html[data-ui="clean"] .heroname { font:700 30px/1 var(--ui-display); letter-spacing:-.03em; }
+html[data-ui="clean"] .heroname b { color:var(--gold); font-weight:700; }
+html[data-ui="clean"] .herochips span { border-radius:999px; }
+html[data-ui="clean"] .lbtitle { font-weight:600; font-size:13px; color:var(--dim); letter-spacing:.01em; }
+html[data-ui="clean"] .lbgrid b { border:0; background:var(--fill); border-radius:var(--r-sm); font-size:22px; font-weight:600; padding:8px 4px; }
+html[data-ui="clean"] .ready > div { border-bottom-color:var(--line2); padding:11px 0; }
+html[data-ui="clean"] .legend > div { border-left-width:3px; border-radius:2px; }
+html[data-ui="clean"] .legend b { font-size:20px; font-weight:600; }
+html[data-ui="clean"] .pinbox { border-left:3px solid var(--gold); border-radius:2px; }
+
+/* Potential revenue */
+html[data-ui="clean"] #hRev { background:var(--panel); border:1px solid var(--line2) !important; border-radius:var(--r-lg); padding:24px 26px !important; }
+html[data-ui="clean"] .rev h2 small, html[data-ui="clean"] .revnote, html[data-ui="clean"] .revplat span, html[data-ui="clean"] .revitem .rl, html[data-ui="clean"] .revset label { color:var(--dim); }
+html[data-ui="clean"] .revtotal { font:700 56px/1 var(--ui-display); letter-spacing:-.035em; color:var(--ok); font-variant-numeric:tabular-nums; }
+html[data-ui="clean"] .revplat, html[data-ui="clean"] .revitem { background:var(--fill); border:0; border-radius:var(--r-sm); }
+html[data-ui="clean"] .revitem .rv { color:var(--ok); }
+
+/* ── Controls ── */
+html[data-ui="clean"] button { border-radius:var(--r-sm); font-weight:600; letter-spacing:-.01em; padding:9px 16px;
+  transition: background-color .18s var(--ease), opacity .18s, transform .12s var(--ease), box-shadow .18s; }
+html[data-ui="clean"] button:not(.ghost):not([class*="rail"]):hover { filter:brightness(1.06); }
+html[data-ui="clean"] button:active { transform:scale(.98); }
+html[data-ui="clean"] button.ghost { background:var(--fill); border:0; color:var(--bone); }
+html[data-ui="clean"] button.ghost:hover { background:var(--fill-2); }
+html[data-ui="clean"] button.sm { padding:6px 12px; border-radius:8px; }
+html[data-ui="clean"] button:focus-visible, html[data-ui="clean"] a:focus-visible, html[data-ui="clean"] .pt-head:focus-visible {
+  outline:0; box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 45%, transparent); }
+html[data-ui="clean"] .btnlink { background:var(--fill); border:0; border-radius:var(--r-sm); }
+html[data-ui="clean"] .btnlink:hover { background:var(--fill-2); }
+html[data-ui="clean"] input[type=text], html[data-ui="clean"] input[type=password], html[data-ui="clean"] input[type=number],
+html[data-ui="clean"] input[type=search], html[data-ui="clean"] textarea, html[data-ui="clean"] select {
+  background:var(--fill); border:1px solid transparent; border-radius:var(--r-sm); padding:9px 12px; color:var(--bone);
+  transition: box-shadow .18s var(--ease), border-color .18s, background-color .18s;
+}
+html[data-ui="clean"] input:focus, html[data-ui="clean"] textarea:focus, html[data-ui="clean"] select:focus {
+  border-color: color-mix(in srgb, var(--gold) 70%, transparent); box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent); background:var(--fill-2); }
+html[data-ui="clean"] textarea { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+html[data-ui="clean"] .url input { color:var(--gold); }
+html[data-ui="clean"] select { appearance:none; -webkit-appearance:none; padding-right:32px; cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398989f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 11px center; }
+html[data-ui="clean"] select option { background:var(--panel); color:var(--bone); }
+/* Switch-style toggles, like iOS */
+html[data-ui="clean"] .toggle input[type=checkbox] { appearance:none; -webkit-appearance:none; width:38px; height:23px; border-radius:999px; background:var(--fill-2);
+  position:relative; cursor:pointer; flex:none; margin:0; transition: background-color .22s var(--ease); }
+html[data-ui="clean"] .toggle input[type=checkbox]::after { content:''; position:absolute; top:2px; left:2px; width:19px; height:19px; border-radius:50%; background:#fff;
+  box-shadow:0 2px 4px rgba(0,0,0,.25); transition: transform .22s var(--ease); }
+html[data-ui="clean"] .toggle input[type=checkbox]:checked { background:var(--ok); }
+html[data-ui="clean"] .toggle input[type=checkbox]:checked::after { transform:translateX(15px); }
+html[data-ui="clean"] input[type=checkbox], html[data-ui="clean"] input[type=radio] { accent-color:var(--gold); }
+html[data-ui="clean"] input[type=range] { accent-color:var(--gold); }
+
+/* Sub-navigation in Settings: grouped list like System Settings */
+html[data-ui="clean"] .subnav button { border-radius:var(--r-sm); padding:8px 12px; font-weight:500; }
+html[data-ui="clean"] .subnav button.on { background:color-mix(in srgb, var(--gold) 18%, transparent); box-shadow:none; }
+html[data-ui="clean"] .subh { font:600 12px var(--ui-font); letter-spacing:0; text-transform:none; }
+
+/* Popovers, menus, dialogs: frosted material */
+html[data-ui="clean"] .modal { background:rgba(0,0,0,.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html[data-ui="clean"] .modal > div, html[data-ui="clean"] .vtoast, html[data-ui="clean"] .notipop, html[data-ui="clean"] .aboutpop {
+  border-radius:var(--r-lg); border:1px solid var(--line); box-shadow:0 24px 70px rgba(0,0,0,.5);
+}
+html[data-ui="clean"] .banner { border-radius:var(--r-md); }
+
+/* Thin, quiet scrollbars */
+html[data-ui="clean"] ::-webkit-scrollbar { width:10px; height:10px; }
+html[data-ui="clean"] ::-webkit-scrollbar-thumb { background:var(--fill-2); border-radius:999px; border:3px solid transparent; background-clip:padding-box; }
+html[data-ui="clean"] ::-webkit-scrollbar-thumb:hover { background:color-mix(in srgb, var(--bone) 25%, transparent); background-clip:padding-box; }
+html[data-ui="clean"] ::-webkit-scrollbar-track { background:transparent; }
+
+/* Gentle page entrance */
+@keyframes uiIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+html[data-ui="clean"] .page:not([hidden]) { animation: uiIn .35s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { html[data-ui="clean"] .page:not([hidden]) { animation:none; } html[data-ui="clean"] * { transition:none !important; } }
+
+/* Light themes: soften shadows */
+html[data-ui="clean"][data-theme="light"] .wtile:hover, html[data-ui="clean"][data-theme="paper"] .wtile:hover, html[data-ui="clean"][data-theme="frost"] .wtile:hover { box-shadow:0 8px 24px rgba(0,0,0,.08); }
+
+/* ── Refinements ── */
+html[data-ui="clean"] .topbar .brand, html[data-ui="clean"] .tbright .credit { display:none; }
+html[data-ui="clean"] .topbar button, html[data-ui="clean"] .topbar .btnlink, html[data-ui="clean"] .chip { white-space:nowrap; }
+html[data-ui="clean"] .topbar button { padding:7px 12px; font-size:13px; }
+html[data-ui="clean"] .hero { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:24px; }
+html[data-ui="clean"] .heroL { gap:22px; min-width:0; }
+html[data-ui="clean"] .herologo { width:84px; height:84px; }
+html[data-ui="clean"] .heroviewers, html[data-ui="clean"] .heroviewers * { font-family:var(--ui-font) !important; font-variant-numeric:tabular-nums; }
+html[data-ui="clean"] .livebox { min-width:250px; }
+html[data-ui="clean"] .lbgrid { gap:14px 10px; }
+html[data-ui="clean"] .lbgrid b { background:none; padding:0 0 2px; font-size:26px; font-weight:600; letter-spacing:-.02em; }
+html[data-ui="clean"] .lbgrid small { font-size:11.5px; }
+@media (max-width: 1300px) { html[data-ui="clean"] .hero { grid-template-columns:1fr; } }
+html[data-ui="clean"] [class*="badge"], html[data-ui="clean"] .plusbadge, html[data-ui="clean"] .wt-size { white-space:nowrap; }
+html[data-ui="clean"] .plustools.locked .wt-txt b::after { display:inline-block; white-space:nowrap; border-radius:999px; padding:2px 8px; font-weight:700; letter-spacing:.02em; }
+html[data-ui="clean"] .wt-size { font-weight:500; border-radius:999px; }
+html[data-ui="clean"] .wt-chev, html[data-ui="clean"] .pt-chev { font-size:12px; }
+html[data-ui="clean"] button { white-space:nowrap; }
+
+/* ── Chat window (also inside the Chat tab and the pop-out): chat.html sets data-ui="clean-chat" ── */
+html[data-ui="clean-chat"] body { font-family:var(--ui-font); -webkit-font-smoothing:antialiased; letter-spacing:-.005em; }
+html[data-ui="clean-chat"] input, html[data-ui="clean-chat"] select { font-family:var(--ui-font); background:var(--fill); border:1px solid transparent; border-radius:var(--r-sm); }
+html[data-ui="clean-chat"] input:focus { border-color:color-mix(in srgb, var(--gold) 70%, transparent); box-shadow:0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent); outline:0; }
+html[data-ui="clean-chat"] .card, html[data-ui="clean-chat"] .revpop { border-radius:14px; border-color:var(--line); }
+html[data-ui="clean-chat"] .bar { padding:10px 12px; gap:8px; border-bottom-color:var(--line2); background:var(--material);
+  -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); }
+html[data-ui="clean-chat"] .bar .title { font:600 15px var(--ui-display); letter-spacing:-.015em; }
+html[data-ui="clean-chat"] .bar button { background:var(--fill); border:0; color:var(--bone); border-radius:8px; padding:6px 11px; font-size:12.5px; font-weight:500; }
+html[data-ui="clean-chat"] .bar button:hover { background:var(--fill-2); }
+html[data-ui="clean-chat"] .pf > * { border-radius:999px; }
+html[data-ui="clean-chat"] .foot { border-top-color:var(--line2); padding:10px 12px; }
+html[data-ui="clean-chat"] .foot button { border-radius:var(--r-sm); }
+html[data-ui="clean-chat"] .bar .rev { border-radius:999px; }

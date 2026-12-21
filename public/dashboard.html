@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VaultCast — Dashboard</title>
 <link rel="icon" type="image/png" href="/favicon.png">
-<script>try { document.documentElement.dataset.theme = localStorage.getItem('vc-theme') || 'vault'; } catch { document.documentElement.dataset.theme = 'vault'; }</script>
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('vc-theme') || 'vault'; } catch { document.documentElement.dataset.theme = 'vault'; }
+try { document.documentElement.dataset.ui = localStorage.getItem('vc-ui') || 'clean'; } catch { document.documentElement.dataset.ui = 'clean'; }</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -193,6 +194,7 @@ body { font: 14px/1.45 'Inter', system-ui, sans-serif; overflow:hidden; }
 .rail button { all:unset; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:3px; padding:9px 2px 8px; border-radius:10px;
   color:var(--dim); font:600 11px/1.1 'Inter', sans-serif; cursor:pointer; text-align:center; position:relative; }
 .rail button .ic { font-size:18px; line-height:1; color:var(--bone); opacity:.8; }
+.rail button .ic svg { width:20px; height:20px; display:block; }
 .rail button:hover { background:var(--ghost); color:var(--bone); }
 .rail button.on { background: color-mix(in srgb, var(--gold) 16%, var(--panel)); color:var(--bone); }
 .rail button.on .ic { color:var(--gold); opacity:1; }
@@ -297,19 +299,19 @@ label { font-size:12px; letter-spacing:0; }
 .band.row2 { display:block; }
 /* Potential revenue (only the streamer sees this) */
 .rev { display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap:22px; border-top:1px solid var(--line2); padding-top:18px; margin-top:22px; }
-.rev h2 small { color:var(--mute); font-weight:500; font-size:13px; margin-left:8px; }
+.rev h2 small { color:var(--dim); font-weight:500; font-size:13px; margin-left:8px; }
 .revtotal { font-family:'Space Grotesk',Inter,sans-serif; font-size:52px; font-weight:700; color:#3DDC84; line-height:1; margin:10px 0 6px; letter-spacing:-.02em; }
-.revnote { color:var(--mute); font-size:12.5px; line-height:1.5; }
+.revnote { color:var(--dim); font-size:12.5px; line-height:1.5; }
 .revplats { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 .revplat { display:flex; align-items:center; gap:7px; background:var(--panel2, #16161b); border:1px solid var(--line2); border-radius:10px; padding:7px 11px; font-size:14px; }
 .revplat img { width:16px; height:16px; object-fit:contain; } .revplat b { font-variant-numeric:tabular-nums; }
-.revplat span { color:var(--mute); font-size:12px; }
+.revplat span { color:var(--dim); font-size:12px; }
 .revlist { display:flex; flex-direction:column; gap:6px; max-height:220px; overflow:auto; }
 .revitem { display:flex; align-items:center; gap:9px; font-size:14px; padding:7px 10px; border-radius:9px; background:var(--panel2, #16161b); }
-.revitem img { width:15px; height:15px; object-fit:contain; } .revitem .rl { color:var(--mute); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.revitem img { width:15px; height:15px; object-fit:contain; } .revitem .rl { color:var(--dim); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .revitem .rv { color:#3DDC84; font-weight:700; font-variant-numeric:tabular-nums; }
 .revset { display:grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap:10px 14px; margin-top:12px; }
-.revset label { display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--mute); }
+.revset label { display:flex; flex-direction:column; gap:4px; font-size:12.5px; color:var(--dim); }
 .revset input[type=number] { width:100%; box-sizing:border-box; }
 @media (max-width: 900px) { .rev { grid-template-columns: 1fr; } }
 .chartwrap { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; }
@@ -335,6 +337,9 @@ label { font-size:12px; letter-spacing:0; }
 .quick button::after { content:'→'; position:absolute; right:12px; top:12px; color:var(--dim); }
 /* settings */
 .settingsgrid { display:grid; grid-template-columns: 220px minmax(0,1fr); gap:28px; }
+.seg { display:inline-flex; background:var(--ghost); border-radius:10px; padding:2px; gap:2px; flex:none; }
+.seg button { all:unset; cursor:pointer; padding:6px 16px; border-radius:8px; font-size:13px; font-weight:600; color:var(--dim); }
+.seg button.on { background:var(--panel); color:var(--bone); box-shadow:0 1px 3px rgba(0,0,0,.3); }
 .subnav { display:flex; flex-direction:column; gap:4px; } .subh { font-size:11px; letter-spacing:.14em; color:var(--dim); font-weight:700; margin:4px 0 8px 10px; text-transform:uppercase; }
 .subnav button { all:unset; cursor:pointer; padding:9px 12px; border-radius:8px; color:var(--bone); font-size:14px; font-weight:500; }
 .subnav button:hover { background:var(--ghost); } .subnav button.on { background:var(--panel); box-shadow: inset 2px 0 0 var(--gold); }
@@ -508,24 +513,25 @@ label { font-size:12px; letter-spacing:0; }
 .updpill.dl { animation:none; background: linear-gradient(90deg, var(--gold) var(--p, 0%), color-mix(in srgb, var(--gold) 35%, var(--vault)) var(--p, 0%)); }
 .updbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 18px; background: color-mix(in srgb, var(--gold) 14%, var(--vault)); border-bottom:1px solid color-mix(in srgb, var(--gold) 35%, transparent); font-size:13px; }
 </style>
+<link rel="stylesheet" href="/ui-clean.css">
 </head>
 <body>
 <div class="app">
 <aside class="rail" id="rail">
   <div class="railtop"><img src="/icons/logo.png" alt="VaultCast" class="raillogo" title="VaultCast"></div>
   <nav class="railnav">
-    <button data-go="home"><span class="ic">▦</span>Home</button>
-    <button data-go="connections"><span class="ic">⇄</span>Connections</button>
-    <button data-go="overlay"><span class="ic">▤</span>Overlay</button>
-    <button data-go="alerts"><span class="ic">✦</span>Alerts</button>
-    <button data-go="widgets"><span class="ic">◧</span>Widgets</button>
-    <button data-go="chat"><span class="ic">✎</span>Chat</button>
-    <button data-go="addons"><span class="ic">⧉</span>Add-ons</button>
+    <button data-go="home"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></span>Home</button>
+    <button data-go="connections"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17H7a5 5 0 0 1 0-10h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><path d="M8 12h8"/></svg></span>Connections</button>
+    <button data-go="overlay"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span>Overlay</button>
+    <button data-go="alerts"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>Alerts</button>
+    <button data-go="widgets"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg></span>Widgets</button>
+    <button data-go="chat"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12Z"/></svg></span>Chat</button>
+    <button data-go="addons"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4a2 2 0 1 0-4 0v2H6a1 1 0 0 0-1 1v4h2a2 2 0 1 1 0 4H5v4a1 1 0 0 0 1 1h4v-2a2 2 0 1 1 4 0v2h4a1 1 0 0 0 1-1v-4h-2a2 2 0 1 1 0-4h2V7a1 1 0 0 0-1-1h-4V4Z"/></svg></span>Add-ons</button>
   </nav>
   <nav class="railnav railbottom">
     <button id="railPlus" class="railplus" hidden title="VaultCast+"><span class="ic"><i class="plusmk">+</i></span>Plus</button>
-    <button data-go="settings"><span class="ic">⚙</span>Settings</button>
-    <button id="aboutBtn"><span class="ic">ⓘ</span>About</button>
+    <button data-go="settings"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></span>Settings</button>
+    <button id="aboutBtn"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5"/><path d="M12 8h.01"/></svg></span>About</button>
   </nav>
 </aside>
 <div class="aboutpop" id="aboutPop" hidden>
@@ -1273,6 +1279,8 @@ label { font-size:12px; letter-spacing:0; }
         </nav>
         <div>
           <div data-subpage="appearance">
+            <div class="sethead" style="margin-bottom:18px"><div><h2 style="margin:0">Style</h2><p class="note" style="margin:4px 0 0">Clean is the new look. Classic is the original VaultCast style.</p></div>
+              <div class="seg" id="uiSeg"><button data-ui="clean">Clean</button><button data-ui="classic">Classic</button></div></div>
             <div class="sethead"><div><h2 style="margin:0">Theme</h2><p class="note" style="margin:4px 0 0">Applies right away and is remembered. Your OBS overlays keep their own look.</p></div><span class="note" id="themeCount"></span></div>
             <div class="themegrid" id="themeGrid"></div>
             <select id="appTheme" hidden></select><div id="swatches" hidden></div>
@@ -1388,6 +1396,15 @@ for (const [t, c] of Object.entries(APP_THEMES)) {
   $('swatches').append(i);
 }
 $('appTheme').onchange = () => setAppTheme($('appTheme').value);
+// Style: Clean (new, default) or Classic
+function setUiStyle(u) {
+  u = u === 'classic' ? 'classic' : 'clean';
+  document.documentElement.dataset.ui = u;
+  try { localStorage.setItem('vc-ui', u); } catch {}
+  document.querySelectorAll('#uiSeg button').forEach(b => b.classList.toggle('on', b.dataset.ui === u));
+}
+document.querySelectorAll('#uiSeg button').forEach(b => b.onclick = () => setUiStyle(b.dataset.ui));
+setUiStyle(document.documentElement.dataset.ui);
 setAppTheme(document.documentElement.dataset.theme);
 let state = null;
 

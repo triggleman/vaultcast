@@ -6,6 +6,7 @@
 <title>VaultCast — Live chat</title>
 <link rel="icon" type="image/png" href="/favicon.png">
 <script>try { document.documentElement.dataset.theme = localStorage.getItem('vc-theme') || 'vault'; } catch {}</script>
+<script>try { document.documentElement.dataset.ui = (localStorage.getItem('vc-ui') || 'clean') === 'classic' ? 'classic' : 'clean-chat'; } catch { document.documentElement.dataset.ui = 'clean-chat'; }</script>
 <link rel="stylesheet" href="/themes.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -74,6 +75,7 @@
   .revpop.on { display: block; } .revpop b { color: #3DDC84; } .revpop .r { display: flex; align-items: center; gap: 7px; padding: 4px 0; } .revpop .r img { width: 15px; } .revpop .r span { flex: 1; } .revpop small { color: var(--dim); display: block; margin-top: 8px; line-height: 1.4; }
   .empty { color: var(--dim); text-align: center; padding: 40px 20px; font-size: 13px; }
 </style>
+<link rel="stylesheet" href="/ui-clean.css">
 </head>
 <body>
 <div class="bar">
@@ -316,7 +318,7 @@ function connect() {
   };
   ws.onclose = () => setTimeout(connect, 2000);
 }
-addEventListener('storage', e => { if (e.key === 'vc-theme') document.documentElement.dataset.theme = e.newValue || 'vault'; });
+addEventListener('storage', e => { if (e.key === 'vc-theme') document.documentElement.dataset.theme = e.newValue || 'vault'; if (e.key === 'vc-ui') document.documentElement.dataset.ui = e.newValue === 'classic' ? 'classic' : 'clean-chat'; });
 loadState().then(connect);
 </script>
 </body>
