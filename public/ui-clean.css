@@ -214,7 +214,7 @@ html[data-ui="clean-chat"] .foot button { border-radius:var(--r-sm); }
 html[data-ui="clean-chat"] .bar .rev { border-radius:999px; }
 
 /* ── Clean, part 2: a quieter top bar, iOS-style icons, simpler Home ── */
-html[data-ui="clean"] #updCheckTop, html[data-ui="clean"] #tbNotes { display:none !important; }
+html[data-ui="clean"] #tbNotes { display:none !important; }
 html[data-ui="clean"] .bell, html[data-ui="clean"] #helpBtn { width:34px; height:32px; padding:0; display:grid; place-items:center; background:transparent; color:var(--dim); }
 html[data-ui="clean"] .bell:hover, html[data-ui="clean"] #helpBtn:hover { color:var(--bone); background:var(--fill); }
 html[data-ui="clean"] .tbi { width:18px; height:18px; }
@@ -420,3 +420,17 @@ html[data-ui="clean"][data-theme="light"] [data-subpage="appearance"] > .sethead
 html[data-ui="clean"] .seg button { padding:6px 14px; }
 html[data-ui="clean"] .homegrid > .hero { align-self:start; }
 html[data-ui="clean"] .hero { flex-wrap:nowrap; } html[data-ui="clean"] .hero > * { flex:none; }
+
+/* Picker cards in grids (theme packs, looks, themes) keep the classic card shape, not capsules */
+html[data-ui="clean"] [class*="grid"] > button { border-radius:var(--r-md); white-space:normal; }
+html[data-ui="clean"] .packgrid button { padding:0; border-radius:12px; }
+html[data-ui="clean"] .packgrid button:active { transform:none; }
+/* Toolbar icon buttons sit centered in the capsule */
+html[data-ui="clean"] .tbright .bell, html[data-ui="clean"] .tbright #helpBtn { width:30px; height:30px; padding:0; border-radius:50%; display:grid; place-items:center; }
+html[data-ui="clean"] .tbright .bell .tbi, html[data-ui="clean"] .tbright #helpBtn .tbi { width:17px; height:17px; display:block; margin:0; }
+html[data-ui="clean"] .tbright .bell .dot { top:4px; right:4px; }
+/* Home: no Quick actions (everything is one click away in the sidebar) */
+html[data-ui="clean"] h2.blockh:has(+ .quick), html[data-ui="clean"] #hQuick { display:none; }
+
+/* Check for updates stays in the toolbar capsule */
+html[data-ui="clean"] .tbright #updCheckTop { font-size:13px; font-weight:500; color:var(--bone); }
