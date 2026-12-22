@@ -10,7 +10,6 @@
   const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clock = sec => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s).padStart(2, '0'); };
   const day = t => new Date(t).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
-  const words = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}' ]/gu, ' ').split(/\s+/).filter(Boolean);
   const say = (text, bad) => (window.banner ? window.banner(text, bad) : console.log(text));
 
   // ── chime (only in this window, so never on stream) ──
@@ -42,12 +41,12 @@
   }
 
   // ── voice ──
-  const V = { on: false, model: null, recs: [], stream: null, ctx: null, node: null, key: '', level: 0, markAt: 0, markTimer: null, heard: '' };
+  const V = { on: false, model: null, recs: [], stream: null, ctx: null, node: null, key: '', level: 0, markTimer: null };
   function voiceStatus(title, sub, mode) {
     $('clVoiceTitle').textContent = title; $('clVoiceSub').textContent = sub;
     $('clOrb').dataset.mode = mode || '';
   }
-  function loadScript(src) { return new Promise((res, rej) => { if (window.Vosk) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Couldn’t load the voice engine')); document.head.append(s); }); }
+  function loadScript(src, name) { return new Promise((res, rej) => { if (window[name]) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Couldn’t load the voice engine')); document.head.append(s); }); }
 
   async function stopVoice() {
     V.on = false; clearTimeout(V.markTimer);
@@ -59,19 +58,13 @@
     $('clLevel').style.width = '0%';
   }
 
-  function phraseIn(text, phrase) {
-    const t = words(text), p = words(phrase); if (!p.length) return -1;
-    for (let i = 0; i + p.length <= t.length; i++) if (p.every((w, j) => t[i + j] === w)) return i + p.length;
-    return -1;
-  }
-
   async function startVoice() {
     const s = st.settings, key = [s.mic, s.clipPhrase, s.markPhrase].join('|');
     if (V.on && V.key === key) return;
     await stopVoice(); V.on = true; V.key = key;
     try {
       voiceStatus('Getting voice ready…', 'Loading the speech engine.', 'busy');
-      await loadScript('/vendor/vosk.js');
+      await loadScript('/vendor/vosk.js', 'Vosk'); await loadScript('/voicematch.js', 'VoiceMatch');
       if (!V.model) {
         voiceStatus('Getting voice ready…', 'Downloading the speech model once (about 40 MB).', 'busy');
         const r = await post('/api/clips/model');
@@ -97,35 +90,22 @@
       fillMics();
       V.ctx = new AudioContext();
       const rate = V.ctx.sampleRate;
-      // 1) listens only for the two phrases (very reliable), 2) hears everything (for the note after "mark that")
-      const trig = new V.model.KaldiRecognizer(rate, JSON.stringify([s.clipPhrase, s.markPhrase, '[unk]']));
+      // "trig" listens for the phrases among everyday words; "free" hears full English for the note (see voicematch.js)
+      const trig = new V.model.KaldiRecognizer(rate, JSON.stringify(window.VoiceMatch.grammar([s.clipPhrase, s.markPhrase])));
       const free = new V.model.KaldiRecognizer(rate);
+      trig.setWords(true); free.setWords(true);
       V.recs = [trig, free];
-      const onText = (text, final) => {
-        if (!text) return;
-        if (phraseIn(text, s.clipPhrase) >= 0) trigger('clip', '', 'voice');
-        if (phraseIn(text, s.markPhrase) >= 0 && !V.markAt) {
-          V.markAt = Date.now();
-          V.markTimer = setTimeout(() => { if (V.markAt) { V.markAt = 0; trigger('mark', '', 'voice'); } }, 6000);   // no note heard
-        }
-      };
-      trig.on('partialresult', m => onText(m.result.partial, false));
-      trig.on('result', m => onText(m.result.text, true));
-      free.on('partialresult', m => { if (m.result.partial) showHeard(m.result.partial); });
-      free.on('result', m => {
-        const text = m.result.text; if (!text) return;
-        showHeard(text);
-        const at = phraseIn(text, s.markPhrase);
-        if (at >= 0) {                               // "mark that, crazy clutch" → note "crazy clutch"
-          clearTimeout(V.markTimer); V.markAt = 0;
-          const note = words(text).slice(at).join(' ');
-          trigger('mark', note, 'voice');
-        } else if (V.markAt) {                       // the note came as its own sentence right after
-          clearTimeout(V.markTimer); V.markAt = 0;
-          trigger('mark', words(text).join(' '), 'voice');
-        }
-        if (phraseIn(text, s.clipPhrase) >= 0) trigger('clip', '', 'voice');   // backup if the phrase-only listener missed it
+      const match = new window.VoiceMatch.Matcher({
+        clipPhrase: s.clipPhrase, markPhrase: s.markPhrase,
+        onClip: () => trigger('clip', '', 'voice'),
+        onMark: note => { clearTimeout(V.markTimer); trigger('mark', note, 'voice'); }
       });
+      trig.on('result', m => {
+        match.trig(m.result.result);
+        if (match.mark) { clearTimeout(V.markTimer); V.markTimer = setTimeout(() => match.flush(), 6000); }   // no note heard
+      });
+      free.on('partialresult', m => { if (m.result.partial) showHeard(m.result.partial); });
+      free.on('result', m => { if (m.result.text) showHeard(m.result.text); match.heard(m.result.result); });
       V.src = V.ctx.createMediaStreamSource(V.stream);
       V.node = V.ctx.createScriptProcessor(4096, 1, 1);
       V.node.onaudioprocess = e => {
@@ -170,7 +150,7 @@
     $('clVoice').checked = !!s.voice;
     if (document.activeElement !== $('clPhClip')) $('clPhClip').value = s.clipPhrase;
     if (document.activeElement !== $('clPhMark')) $('clPhMark').value = s.markPhrase;
-    $('clEx').textContent = `“${s.markPhrase}, crazy clutch”`;
+    $('clEx').textContent = `“${s.markPhrase}… crazy clutch”`;
     $('clOptTw').checked = s.twitchClip; $('clOptObs').checked = s.obsReplay; $('clOptMk').checked = s.twitchMarker; $('clOptSound').checked = s.sound; $('clAutoRb').checked = s.autoStartReplay;
     $('clTwWarn').hidden = !st.twitch.needsRelogin;
     $('clTwNote').textContent = st.twitch.loggedIn ? (st.twitch.needsRelogin ? '' : `Twitch: ${st.twitch.name}. Clips and markers work while you’re live.`) : 'Log in to Twitch on the Connections page for Twitch clips and markers. OBS replays work on every platform.';
