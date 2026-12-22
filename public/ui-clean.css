@@ -503,3 +503,7 @@ html[data-ui="clean"] [data-subpage="appearance"] > .sethead:nth-of-type(2) h2 {
 .cl-lock[hidden], .cl-warn[hidden], .cl-heard[hidden] { display:none !important; }
 .cl-conn { grid-template-columns:1fr 110px 1.3fr; }
 .cl-conn > button { grid-column:1 / -1; justify-self:end; }
+/* Check for updates: neon green when you're up to date (a deeper green on light themes, so it stays readable) */
+html[data-ui="clean"] .tbright #updCheckTop.ok { color:#39FF14; font-weight:600; text-shadow:0 0 10px rgba(57,255,20,.45); }
+html[data-ui="clean"]:is([data-theme="light"], [data-theme="paper"], [data-theme="frost"]) .tbright #updCheckTop.ok { color:var(--ok); text-shadow:none; }
+html[data-ui="clean"] .tbright #updCheckTop.bad { color:var(--bad); }
