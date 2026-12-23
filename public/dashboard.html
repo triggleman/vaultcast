@@ -3336,6 +3336,9 @@ $('hCopyOverlay').onclick = () => { navigator.clipboard.writeText($('o-url').val
 
 // Patch notes (shown once after each update, and from "What's new")
 const CHANGELOG = [
+  { v: '1.21.1', date: 'December 22, 2026', title: 'Voice clips, fixed', sub: 'No more random clips and marks while you talk.', items: [
+    ['✂', 'Only the exact phrase', 'VaultCast now needs to clearly hear every word of your phrase, followed by a short pause. It ignores the words in the middle of a sentence.'],
+    ['🔖', 'Adding a note', 'Say \u201cmark that\u201d, pause for a beat, then say your note.'] ] },
   { v: '1.21.0', date: 'December 21, 2026', title: 'Clip that', sub: 'Clip and mark moments with your voice, and X chat is now free for everyone.', items: [
     ['✂', 'Voice clips (VaultCast+)', 'Say \u201cclip that\u201d for a Twitch clip while you\'re live, plus an OBS replay saved to your computer for any platform. It\'s on the new Clips page.'],
     ['🔖', 'Markers with notes (VaultCast+)', 'Say \u201cmark that, crazy clutch\u201d to save the moment with its stream time. Copy your marks as YouTube chapters later.'],
